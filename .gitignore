@@ -1,0 +1,19 @@
+# Folder structure
+
+**/builds/
+**/cooked/
+**/saved/
+**/temp/
+
+# Visual Studio
+
+.vs/
+.vsconfig
+.vscode/
+*.sln
+*.csproj
+*.csproj.user
+*.suo
+
+# C#
+
