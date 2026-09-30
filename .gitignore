@@ -10,10 +10,6 @@
 .vs/
 .vsconfig
 .vscode/
-*.sln
-*.csproj
-*.csproj.user
-*.suo
 
 # C#
 
