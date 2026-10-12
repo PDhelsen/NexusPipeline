@@ -1,12 +1,36 @@
-namespace NexusCLI;
+using NexusCLI.Adapter;
+using NexusCLI.Presentation;
+using NexusPipeline;
 
-internal class Program
+namespace NexusCLI
 {
-	static void Main(string[] Args)
+	public class Program
 	{
-		Console.WriteLine("Hello World!");
-		Console.WriteLine(Environment.CurrentDirectory);
+		private static async Task<int> Main(string[] args)
+		{
+			int exitCode = MockPipeline.ExitCodeSuccess;
 
-		Console.ReadKey(intercept: true);
+			try
+			{
+				CommandExecutor executor = new CommandExecutor();
+				using CommandLineInterface cli = new CommandLineInterface(executor);
+
+				if (args.Length > 0)
+				{
+					exitCode = await cli.Execute(args);
+				}
+				else
+				{
+					exitCode = await cli.Run();
+				}
+			}
+			catch (Exception exception)
+			{
+				Console.Error.WriteLine(exception);
+				exitCode = MockPipeline.ExitCodeError;
+			}
+
+			return exitCode;
+		}
 	}
 }
