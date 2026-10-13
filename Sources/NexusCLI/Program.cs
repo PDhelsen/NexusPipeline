@@ -7,15 +7,19 @@ namespace NexusCLI
 {
 	public class Program
 	{
+		private static Pipeline? _pipeline;
+
 		private static async Task<int> Main(string[] args)
 		{
 			int exitCode = Constants.ExitCodeSuccess;
 
 			try
 			{
-				Pipeline pipeline = new Pipeline();
-				CommandExecutor executor = new CommandExecutor(pipeline);
-				using CommandLineInterface cli = new CommandLineInterface(executor);
+				_pipeline = new Pipeline();
+				_pipeline.Run();
+
+				var executor = _pipeline.Create<CommandExecutor>();
+				using var cli = _pipeline.Create<CommandLineInterface>(executor);
 
 				if (args.Length > 0)
 				{
@@ -30,6 +34,10 @@ namespace NexusCLI
 			{
 				Console.Error.WriteLine(exception);
 				exitCode = Constants.ExitCodeError;
+			}
+			finally
+			{
+				_pipeline?.Dispose();
 			}
 
 			return exitCode;

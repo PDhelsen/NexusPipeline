@@ -10,4 +10,12 @@ namespace NexusPipeline.Uitls
 			ExitCode = exitCode;
 		}
 	}
+
+	public sealed class FlowException : Exception
+	{
+		public FlowException(string? message)
+			: base(message)
+		{
+		}
+	}
 }

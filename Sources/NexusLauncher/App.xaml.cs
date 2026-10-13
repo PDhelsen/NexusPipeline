@@ -9,15 +9,19 @@ namespace NexusLauncher
 {
 	public partial class App : Application
 	{
+		private Pipeline? _pipeline;
+
 		protected override void OnStartup(StartupEventArgs e)
 		{
 			base.OnStartup(e);
 
 			DispatcherUnhandledException += HandleException;
 
-			Pipeline pipeline = new Pipeline();
-			OperationExecutor executor = new OperationExecutor(pipeline);
-			MainWindow window = new MainWindow(executor);
+			_pipeline = new Pipeline();
+			_pipeline.Run();
+
+			var executor = _pipeline.Create<OperationExecutor>();
+			var window = _pipeline.Create<MainWindow>(executor);
 
 			window.Show();
 		}
@@ -25,6 +29,8 @@ namespace NexusLauncher
 		protected override void OnExit(ExitEventArgs e)
 		{
 			base.OnExit(e);
+
+			_pipeline?.Dispose();
 
 			DispatcherUnhandledException -= HandleException;
 		}

@@ -1,4 +1,6 @@
 using NexusPipeline.Uitls;
+using NexusPipeline.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace NexusPipeline.Pipeline
 {
@@ -14,8 +16,31 @@ namespace NexusPipeline.Pipeline
 		string? Message = null
 	);
 
-	public class Pipeline
+	public sealed class Pipeline : IDisposable
 	{
+		public ServicesRegistry Services { get; }
+
+		public Pipeline()
+		{
+			Services = new ServicesRegistry();
+		}
+
+		public void Dispose()
+		{
+			Services.Dispose();
+		}
+
+		public void Run()
+		{
+			Services.AddSingleton(this);
+			Services.Build();
+		}
+
+		public T Create<T>(params object[] args) where T : notnull
+		{
+			return ActivatorUtilities.CreateInstance<T>(Services.Provider, args);
+		}
+
 		public async Task<PipelineResult> Execute(string[] args, CancellationToken token = default)
 		{
 			try
