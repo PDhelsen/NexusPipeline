@@ -1,6 +1,7 @@
 using NexusCLI.Adapter;
 using NexusCLI.Presentation;
-using NexusPipeline;
+using NexusPipeline.Pipeline;
+using NexusPipeline.Uitls;
 
 namespace NexusCLI
 {
@@ -8,11 +9,12 @@ namespace NexusCLI
 	{
 		private static async Task<int> Main(string[] args)
 		{
-			int exitCode = MockPipeline.ExitCodeSuccess;
+			int exitCode = Constants.ExitCodeSuccess;
 
 			try
 			{
-				CommandExecutor executor = new CommandExecutor();
+				Pipeline pipeline = new Pipeline();
+				CommandExecutor executor = new CommandExecutor(pipeline);
 				using CommandLineInterface cli = new CommandLineInterface(executor);
 
 				if (args.Length > 0)
@@ -27,7 +29,7 @@ namespace NexusCLI
 			catch (Exception exception)
 			{
 				Console.Error.WriteLine(exception);
-				exitCode = MockPipeline.ExitCodeError;
+				exitCode = Constants.ExitCodeError;
 			}
 
 			return exitCode;

@@ -1,4 +1,4 @@
-using NexusPipeline;
+using NexusPipeline.Pipeline;
 
 namespace NexusCLI.Adapter
 {
@@ -10,6 +10,13 @@ namespace NexusCLI.Adapter
 
 	public class CommandExecutor
 	{
+		private Pipeline _pipeline;
+
+		public CommandExecutor(Pipeline pipeline)
+		{
+			_pipeline = pipeline;
+		}
+
 		public Task<CommandResult> Execute(string? cmdline, CancellationToken token = default) =>
 			Execute(!string.IsNullOrEmpty(cmdline) ?
 					cmdline.Split(" ", StringSplitOptions.RemoveEmptyEntries) :
@@ -18,7 +25,7 @@ namespace NexusCLI.Adapter
 
 		public async Task<CommandResult> Execute(string[] args, CancellationToken token = default)
 		{
-			PipelineResult result = await MockPipeline.Execute(args, token);
+			PipelineResult result = await _pipeline.Execute(args, token);
 
 			string output = $"Executed: \"{string.Join(" ", args)}\" exited with code {result.ExitCode}.{Environment.NewLine}";
 			if (!string.IsNullOrEmpty(result.Message))

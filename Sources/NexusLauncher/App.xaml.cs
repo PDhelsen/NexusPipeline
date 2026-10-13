@@ -1,6 +1,7 @@
 using NexusLauncher.Adapter;
 using NexusLauncher.Presentation;
-using NexusPipeline;
+using NexusPipeline.Pipeline;
+using NexusPipeline.Uitls;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -14,7 +15,8 @@ namespace NexusLauncher
 
 			DispatcherUnhandledException += HandleException;
 
-			OperationExecutor executor = new OperationExecutor();
+			Pipeline pipeline = new Pipeline();
+			OperationExecutor executor = new OperationExecutor(pipeline);
 			MainWindow window = new MainWindow(executor);
 
 			window.Show();
@@ -31,7 +33,7 @@ namespace NexusLauncher
 		{
 			e.Handled = true;
 			MessageBox.Show(e.Exception.ToString(), "Unhandled exception", MessageBoxButton.OK, MessageBoxImage.Error);
-			Shutdown(MockPipeline.ExitCodeError);
+			Shutdown(Constants.ExitCodeError);
 		}
 	}
 }
