@@ -4,7 +4,7 @@ namespace NexusPipeline.Utils
 	{
 		public int ExitCode { get; }
 
-		public QuitException(int exitCode = Constants.ExitCodeSuccess, string? message = "Pipeline has been requested to quit.")
+		public QuitException(int exitCode = Constants.ExitCodeSuccess, string? message = null)
 			: base(message)
 		{
 			ExitCode = exitCode;

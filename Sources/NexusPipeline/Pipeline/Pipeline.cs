@@ -1,22 +1,11 @@
-using NexusPipeline.Uitls;
-using NexusPipeline.Services;
 using Microsoft.Extensions.DependencyInjection;
+using NexusPipeline.Commands;
+using NexusPipeline.Services;
+using NexusPipeline.Utils;
 using System.Reflection;
 
 namespace NexusPipeline.Pipeline
 {
-	public enum PipelineStatus
-	{
-		Succeeded, Failed, Cancelled
-	}
-
-	public readonly record struct PipelineResult(
-		PipelineStatus Status = PipelineStatus.Succeeded,
-		int ExitCode = Constants.ExitCodeSuccess,
-		bool Terminate = false,
-		string? Message = null
-	);
-
 	public sealed class Pipeline : IDisposable
 	{
 		public ServicesRegistry Services { get; }
@@ -38,13 +27,50 @@ namespace NexusPipeline.Pipeline
 				Assembly.GetEntryAssembly()!
 			};
 
-			Services.AddSingleton(this);
 			foreach (var assembly in assemblies)
 			{
 				Services.AddServices(assembly);
 			}
 
+			Services.AddSingleton(this);
 			Services.Build();
+		}
+
+		public async Task<PipelineResult> Execute(string[] args, CancellationToken token = default)
+		{
+			PipelineContext context = new PipelineContext(token);
+
+			try
+			{
+				context.CheckCancellation();
+
+				if (args == null || args.Length == 0)
+				{
+					context.RecordMessage("Skip execution because no command were requested");
+					return context.BuildResult();
+				}
+
+				await Task.Delay(1000, token);
+
+				context.UpdateStatus(result.Status);
+			}
+			catch (QuitException exception)
+			{
+				context.UpdateStatus(Status.Quitted, exception.ExitCode);
+				context.RecordMessage(exception.ToMessage());
+			}
+			catch (OperationCanceledException exception)
+			{
+				context.UpdateStatus(Status.Cancelled);
+				context.RecordMessage(exception.ToMessage());
+			}
+			catch (Exception exception)
+			{
+				context.UpdateStatus(Status.Failed);
+				context.RecordMessage(exception.ToMessage());
+			}
+
+			return context.BuildResult();
 		}
 
 		public T Create<T>(params object[] args) where T : notnull
@@ -55,41 +81,6 @@ namespace NexusPipeline.Pipeline
 		public T Create<T>(Type type, params object[] args) where T : notnull
 		{
 			return (T)ActivatorUtilities.CreateInstance(Services.Provider, type, args);
-		}
-
-		public async Task<PipelineResult> Execute(string[] args, CancellationToken token = default)
-		{
-			try
-			{
-				if (args == null || args.Length == 0)
-				{
-					return new PipelineResult(PipelineStatus.Succeeded, Constants.ExitCodeSuccess, false, "Skip execution because no command were requested");
-				}
-
-				token.ThrowIfCancellationRequested();
-				if (args[0] == "exit")
-				{
-					throw new QuitException();
-				}
-
-				await Task.Delay(1000, token);
-
-				return new PipelineResult(PipelineStatus.Succeeded);
-			}
-			catch (QuitException exception)
-			{
-				PipelineStatus status = exception.ExitCode == Constants.ExitCodeSuccess ?
-					PipelineStatus.Succeeded : PipelineStatus.Failed;
-				return new PipelineResult(status, exception.ExitCode, true, exception.Message);
-			}
-			catch (OperationCanceledException exception)
-			{
-				return new PipelineResult(PipelineStatus.Cancelled, Constants.ExitCodeCancel, true, exception.Message);
-			}
-			catch (Exception exception)
-			{
-				return new PipelineResult(PipelineStatus.Failed, Constants.ExitCodeError, true, exception.ToString());
-			}
 		}
 	}
 }

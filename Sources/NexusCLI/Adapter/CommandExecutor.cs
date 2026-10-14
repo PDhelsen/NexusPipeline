@@ -1,4 +1,5 @@
 using NexusPipeline.Pipeline;
+using NexusPipeline.Utils;
 
 namespace NexusCLI.Adapter
 {
@@ -30,10 +31,10 @@ namespace NexusCLI.Adapter
 			string output = $"Executed: \"{string.Join(" ", args)}\" exited with code {result.ExitCode}.{Environment.NewLine}";
 			if (!string.IsNullOrEmpty(result.Message))
 			{
-				output += $"Message: {result.Message}{Environment.NewLine}";
+				output += $"Message: {result.Message}";
 			}
 
-			return new CommandResult(output, result.ExitCode, result.Terminate);
+			return new CommandResult(output, result.ExitCode, result.Status >= Status.Quitted);
 		}
 	}
 }

@@ -28,7 +28,7 @@ namespace NexusLauncher.Adapter
 			string output = $"Executed: \"{string.Join(" ", args)}\" exited with code {result.ExitCode}.{Environment.NewLine}";
 			if (!string.IsNullOrEmpty(result.Message))
 			{
-				output += $"Message: {result.Message}{Environment.NewLine}";
+				output += $"Message: {result.Message}";
 			}
 
 			return new OperationResult(output);

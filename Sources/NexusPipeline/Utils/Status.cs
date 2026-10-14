@@ -5,30 +5,64 @@ namespace NexusPipeline.Utils
 		NotStarted,
 		Succeeded,
 		SucceededWithError,
+		Quitted,
+		Cancelled,
 		Failed,
-		Cancelled
 	}
 
 	public static class StatusExtension
 	{
-		public static bool TryUpdateStatus(this Status status, Status target, out Status result)
+		public static bool TryUpdateStatus(this Status current, Status target, out Status result)
 		{
-			if (target < status)
+			result = current;
+
+			if (current == target)
 			{
-				result = status;
 				return false;
 			}
 
-			result = target;
-			return true;
+			bool updated = current switch
+			{
+				Status.NotStarted =>
+					target is Status.Succeeded
+						or Status.SucceededWithError
+						or Status.Failed
+						or Status.Quitted
+						or Status.Cancelled,
+
+				Status.Succeeded =>
+					target is Status.SucceededWithError
+						or Status.Failed
+						or Status.Quitted
+						or Status.Cancelled,
+
+				Status.SucceededWithError =>
+					target is Status.Failed
+						or Status.Quitted
+						or Status.Cancelled,
+
+				Status.Quitted or Status.Cancelled =>
+					target == Status.Failed,
+
+				Status.Failed => false,
+
+				_ => false
+			};
+
+			if (updated)
+			{
+				result = target;
+			}
+
+			return updated;
 		}
 
 		public static int GetRelatedExitCode(this Status status)
 		{
 			switch (status)
 			{
-				case Status.Failed: return Constants.ExitCodeError;
 				case Status.Cancelled: return Constants.ExitCodeCancel;
+				case Status.Failed: return Constants.ExitCodeError;
 			}
 
 			return Constants.ExitCodeSuccess;
@@ -38,9 +72,8 @@ namespace NexusPipeline.Utils
 		{
 			switch (exitCode)
 			{
-				case Constants.ExitCodeSuccess: return Status.Succeeded;
-				case Constants.ExitCodeError: return Status.Failed;
 				case Constants.ExitCodeCancel: return Status.Cancelled;
+				case Constants.ExitCodeError: return Status.Failed;
 			}
 
 			return Status.Succeeded;
