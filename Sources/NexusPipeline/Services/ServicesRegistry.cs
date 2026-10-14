@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Uitls;
+using System.Reflection;
 
 namespace NexusPipeline.Services
 {
@@ -8,6 +9,7 @@ namespace NexusPipeline.Services
 		private ServiceCollection _collection;
 		private ServiceProvider? _provider;
 
+		internal IServiceCollection Collection => _collection;
 		internal IServiceProvider Provider
 		{
 			get
@@ -32,6 +34,12 @@ namespace NexusPipeline.Services
 		{
 			EnsureState(false);
 			_provider = _collection.BuildServiceProvider();
+		}
+
+		public void AddServices(Assembly assembly)
+		{
+			EnsureState(false);
+			_collection.AddServices(assembly);
 		}
 
 		public void AddSingleton<TImplementation>(TImplementation instance)

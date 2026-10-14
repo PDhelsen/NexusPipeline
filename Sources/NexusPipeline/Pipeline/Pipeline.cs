@@ -1,6 +1,7 @@
 using NexusPipeline.Uitls;
 using NexusPipeline.Services;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace NexusPipeline.Pipeline
 {
@@ -33,6 +34,9 @@ namespace NexusPipeline.Pipeline
 		public void Run()
 		{
 			Services.AddSingleton(this);
+			Services.AddServices(Assembly.GetExecutingAssembly());
+			Services.AddServices(Assembly.GetEntryAssembly()!);
+
 			Services.Build();
 		}
 
