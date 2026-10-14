@@ -32,7 +32,7 @@ namespace NexusCLI
 			}
 			catch (Exception exception)
 			{
-				Console.Error.WriteLine(exception);
+				Console.Error.WriteLine(exception.ToString());
 				exitCode = Constants.ExitCodeError;
 			}
 			finally

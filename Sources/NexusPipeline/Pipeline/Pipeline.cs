@@ -33,24 +33,41 @@ namespace NexusPipeline.Pipeline
 
 		public void Run()
 		{
+			var assemblies = new Assembly[] {
+				Assembly.GetExecutingAssembly(),
+				Assembly.GetEntryAssembly()!
+			};
+
 			Services.AddSingleton(this);
-			Services.AddServices(Assembly.GetExecutingAssembly());
-			Services.AddServices(Assembly.GetEntryAssembly()!);
+			foreach (var assembly in assemblies)
+			{
+				Services.AddServices(assembly);
+			}
 
 			Services.Build();
 		}
 
 		public T Create<T>(params object[] args) where T : notnull
 		{
-			return ActivatorUtilities.CreateInstance<T>(Services.Provider, args);
+			return Create<T>(typeof(T), args);
+		}
+
+		public T Create<T>(Type type, params object[] args) where T : notnull
+		{
+			return (T)ActivatorUtilities.CreateInstance(Services.Provider, type, args);
 		}
 
 		public async Task<PipelineResult> Execute(string[] args, CancellationToken token = default)
 		{
 			try
 			{
+				if (args == null || args.Length == 0)
+				{
+					return new PipelineResult(PipelineStatus.Succeeded, Constants.ExitCodeSuccess, false, "Skip execution because no command were requested");
+				}
+
 				token.ThrowIfCancellationRequested();
-				if (string.Join(" ", args) == "exit")
+				if (args[0] == "exit")
 				{
 					throw new QuitException();
 				}

@@ -1,10 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NexusPipeline.Uitls;
 using System.Reflection;
 
 namespace NexusPipeline.Services
 {
-	public sealed class ServicesRegistry : IDisposable
+	public sealed class ServicesRegistry
 	{
 		private ServiceCollection _collection;
 		private ServiceProvider? _provider;
@@ -25,7 +26,7 @@ namespace NexusPipeline.Services
 			_provider = null;
 		}
 
-		public void Dispose()
+		internal void Dispose()
 		{
 			_provider?.Dispose();
 		}
@@ -39,7 +40,18 @@ namespace NexusPipeline.Services
 		public void AddServices(Assembly assembly)
 		{
 			EnsureState(false);
-			_collection.AddServices(assembly);
+			var types = assembly.GetNexusAttribute<ServiceAttribute>();
+			foreach (var (attribute, type) in types)
+			{
+				var targetType = attribute.Target != null ? attribute.Target : type;
+				if (!targetType.IsAssignableFrom(type))
+				{
+					throw new InvalidOperationException($"{type.Name} does not implement or inherit {targetType.Name}.");
+				}
+
+				var descriptor = ServiceDescriptor.Describe(targetType, type, attribute.Lifetime);
+				_collection.Add(descriptor);
+			}
 		}
 
 		public void AddSingleton<TImplementation>(TImplementation instance)
