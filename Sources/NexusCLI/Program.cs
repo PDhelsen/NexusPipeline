@@ -1,7 +1,7 @@
 using NexusCLI.Adapter;
 using NexusCLI.Presentation;
 using NexusPipeline.Pipeline;
-using NexusPipeline.Uitls;
+using NexusPipeline.Utils;
 
 namespace NexusCLI
 {

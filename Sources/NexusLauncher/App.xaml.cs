@@ -1,7 +1,7 @@
 using NexusLauncher.Adapter;
 using NexusLauncher.Presentation;
 using NexusPipeline.Pipeline;
-using NexusPipeline.Uitls;
+using NexusPipeline.Utils;
 using System.Windows;
 using System.Windows.Threading;
 

@@ -1,6 +1,6 @@
-namespace NexusPipeline.Uitls
+namespace NexusPipeline.Utils
 {
-	public class Constants
+	public static class Constants
 	{
 		public const int ExitCodeSuccess = 0;
 		public const int ExitCodeError = -1;

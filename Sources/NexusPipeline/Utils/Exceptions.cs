@@ -1,4 +1,4 @@
-namespace NexusPipeline.Uitls
+namespace NexusPipeline.Utils
 {
 	public sealed class QuitException : Exception
 	{
@@ -16,6 +16,17 @@ namespace NexusPipeline.Uitls
 		public FlowException(string? message)
 			: base(message)
 		{
+		}
+	}
+
+	public static class ExceptionExtention
+	{
+		public static string ToMessage(this Exception exception)
+		{
+			string result = exception.Message;
+			result += Environment.NewLine;
+			result += exception.StackTrace;
+			return result;
 		}
 	}
 }

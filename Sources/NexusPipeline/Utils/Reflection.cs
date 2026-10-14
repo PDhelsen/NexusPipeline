@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace NexusPipeline.Uitls
+namespace NexusPipeline.Utils
 {
 	public static class Reflection
 	{
