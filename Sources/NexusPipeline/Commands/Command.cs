@@ -31,4 +31,59 @@ namespace NexusPipeline.Commands
 
 		protected abstract Task<TResult> Execute(PipelineContext context, TArgs? args);
 	}
+
+	public abstract class CommandWorkflow<TResult, TArgs> : Command<TResult, TArgs>
+		where TResult : CommandResult
+		where TArgs : CommandArgs
+	{
+		protected readonly Pipeline.Pipeline _pipeline;
+
+		public CommandWorkflow(Pipeline.Pipeline pipeline)
+		{
+			_pipeline = pipeline;
+		}
+
+		protected void AggregateAndPropagateResult(PipelineContext context, PipelineResult result, bool updateStatus = true)
+		{
+			AggregateResultData(context, result);
+			PropagateResultStatus(context, result, updateStatus);
+		}
+
+		protected void AggregateResultData(PipelineContext context, PipelineResult result)
+		{
+			if (!string.IsNullOrEmpty(result.Message))
+			{
+				context.RecordMessage(result.Message);
+			}
+
+			if (result.Files.Count > 0)
+			{
+				context.RecordFiles(result.Files);
+			}
+		}
+
+		protected void PropagateResultStatus(PipelineContext context, PipelineResult result, bool updateStatus)
+		{
+			switch (result.Status)
+			{
+				case Status.Quitted:
+					context.Quit(result.ExitCode);
+					break;
+
+				case Status.Cancelled:
+					context.CheckCancellation();
+					break;
+
+				case Status.NotStarted:
+				case Status.Succeeded:
+				case Status.SucceededWithError:
+				case Status.Failed:
+					if (updateStatus)
+					{
+						context.UpdateStatus(result.Status, result.ExitCode);
+					}
+					break;
+			}
+		}
+	}
 }

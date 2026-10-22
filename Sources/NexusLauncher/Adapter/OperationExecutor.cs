@@ -17,7 +17,7 @@ namespace NexusLauncher.Adapter
 
 		public async Task<ExecutionResult> Execute(string? line, CancellationToken token = default)
 		{
-			PipelineResult<DummyResult> result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(new DummyArgs(line), token);
+			PipelineResult<DummyResult> result = await _pipeline.Execute<DummyWorkflow, DummyResult, DummyArgs>(new DummyArgs(line), token);
 
 			string output = $"Executed: Dummy exited with code {result.ExitCode}.{Environment.NewLine}";
 			if (!string.IsNullOrEmpty(result.Message))
