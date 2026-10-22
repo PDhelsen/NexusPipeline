@@ -53,7 +53,7 @@ namespace NexusLauncher.Presentation
 			IsRunning = true;
 
 			_cancel = new CancellationTokenSource();
-			OperationResult result = await _executor.Execute(Input, _cancel.Token);
+			ExecutionResult result = await _executor.Execute(Input, _cancel.Token);
 
 			HandleResult(result);
 
@@ -70,7 +70,7 @@ namespace NexusLauncher.Presentation
 			_cancel.Cancel();
 		}
 
-		private void HandleResult(OperationResult result)
+		private void HandleResult(ExecutionResult result)
 		{
 			Input = string.Empty;
 

@@ -19,6 +19,14 @@ namespace NexusPipeline.Utils
 		}
 	}
 
+	public sealed class CommandException : Exception
+	{
+		public CommandException(string? message)
+			: base(message)
+		{
+		}
+	}
+
 	public static class ExceptionExtention
 	{
 		public static string ToMessage(this Exception exception)

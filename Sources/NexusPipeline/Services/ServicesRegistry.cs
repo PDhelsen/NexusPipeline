@@ -40,8 +40,8 @@ namespace NexusPipeline.Services
 		public void AddServices(Assembly assembly)
 		{
 			EnsureState(false);
-			var types = assembly.GetNexusAttribute<ServiceAttribute>();
-			foreach (var (attribute, type) in types)
+			var types = assembly.GetMarkedType<ServiceAttribute>();
+			foreach (var (type, attribute) in types)
 			{
 				var targetType = attribute.Target != null ? attribute.Target : type;
 				if (!targetType.IsAssignableFrom(type))

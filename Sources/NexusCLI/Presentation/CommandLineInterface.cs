@@ -36,7 +36,7 @@ namespace NexusCLI.Presentation
 				string? line = Console.ReadLine();
 
 				_cancel = new CancellationTokenSource();
-				CommandResult result = await _executor.Execute(line, _cancel.Token);
+				ExecutionResult result = await _executor.Execute(line, _cancel.Token);
 
 				HandleResult(result);
 				if (result.Terminate)
@@ -49,7 +49,7 @@ namespace NexusCLI.Presentation
 		public async Task<int> Execute(string[] args)
 		{
 			_cancel = new CancellationTokenSource();
-			CommandResult result = await _executor.Execute(args, _cancel.Token);
+			ExecutionResult result = await _executor.Execute(args, _cancel.Token);
 
 			HandleResult(result);
 			return result.ExitCode;
@@ -60,7 +60,7 @@ namespace NexusCLI.Presentation
 			_cancel.Cancel();
 		}
 
-		private void HandleResult(CommandResult result)
+		private void HandleResult(ExecutionResult result)
 		{
 			Console.Write(result.Output);
 			Console.Write(Environment.NewLine);

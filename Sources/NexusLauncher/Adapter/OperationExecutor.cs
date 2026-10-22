@@ -2,7 +2,7 @@ using NexusPipeline.Pipeline;
 
 namespace NexusLauncher.Adapter
 {
-	public readonly record struct OperationResult(
+	public readonly record struct ExecutionResult(
 		string Output
 	);
 
@@ -15,23 +15,17 @@ namespace NexusLauncher.Adapter
 			_pipeline = pipeline;
 		}
 
-		public Task<OperationResult> Execute(string? cmdline, CancellationToken token = default) =>
-			Execute(!string.IsNullOrEmpty(cmdline) ?
-					cmdline.Split(" ", StringSplitOptions.RemoveEmptyEntries) :
-					Array.Empty<string>(),
-				token);
-
-		public async Task<OperationResult> Execute(string[] args, CancellationToken token = default)
+		public async Task<ExecutionResult> Execute(string? line, CancellationToken token = default)
 		{
-			PipelineResult result = await _pipeline.Execute(args, token);
+			PipelineResult<DummyResult> result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(new DummyArgs(line), token);
 
-			string output = $"Executed: \"{string.Join(" ", args)}\" exited with code {result.ExitCode}.{Environment.NewLine}";
+			string output = $"Executed: Dummy exited with code {result.ExitCode}.{Environment.NewLine}";
 			if (!string.IsNullOrEmpty(result.Message))
 			{
 				output += $"Message: {result.Message}";
 			}
 
-			return new OperationResult(output);
+			return new ExecutionResult(output);
 		}
 	}
 }

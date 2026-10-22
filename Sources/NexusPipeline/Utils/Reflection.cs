@@ -4,25 +4,31 @@ namespace NexusPipeline.Utils
 {
 	public static class Reflection
 	{
-		public static IEnumerable<KeyValuePair<T, Type>> GetNexusAttribute<T>(this Assembly assembly) where T : Attribute
+		public static IReadOnlyList<KeyValuePair<Type, T>> GetMarkedType<T>(this Assembly assembly) where T : Attribute
 		{
-			var types = assembly
-				.GetTypes()
-				.Where(t => t.IsClass && !t.IsAbstract && !t.ContainsGenericParameters);
-
-			List<KeyValuePair<T, Type>> result = new ();
-			foreach (var type in types)
-			{
-				var attribute = type.GetCustomAttribute<T>();
-				if (attribute == null)
+			return assembly.GetTypes()
+				.Where(t => t.IsClass && !t.IsAbstract && !t.ContainsGenericParameters)
+				.Select(t => new
 				{
-					continue;
-				}
+					Type = t,
+					Attribute = t.GetCustomAttribute<T>()
+				})
+				.Where(t => t.Attribute != null)
+				.Select(t => new KeyValuePair<Type, T>(t.Type, t.Attribute!))
+				.ToArray();
+		}
 
-				result.Add(new KeyValuePair<T, Type>(attribute, type));
-			}
-
-			return result;
+		public static IReadOnlyList<KeyValuePair<PropertyInfo, T>> GetMarkedProperties<T>(this Type type) where T : Attribute
+		{
+			return type.GetProperties()
+				.Select(p => new
+				{
+					Property = p,
+					Attribute = p.GetCustomAttribute<T>()
+				})
+				.Where(p => p.Attribute != null)
+				.Select(p => new KeyValuePair<PropertyInfo, T>(p.Property, p.Attribute!))
+				.ToArray();
 		}
 	}
 }

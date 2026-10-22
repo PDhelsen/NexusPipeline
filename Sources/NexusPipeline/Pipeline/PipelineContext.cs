@@ -4,14 +4,6 @@ using System.Text;
 
 namespace NexusPipeline.Pipeline
 {
-	public readonly record struct PipelineResult(
-		Status Status,
-		int ExitCode,
-		string Message,
-		IReadOnlyCollection<string> Files,
-		CommandResult? Result
-	);
-
 	public class PipelineContext
 	{
 		private Status _status;

@@ -9,15 +9,18 @@ namespace NexusPipeline.Pipeline
 	public sealed class Pipeline : IDisposable
 	{
 		public ServicesRegistry Services { get; }
+		public CommandRegistry Commands { get; }
 
 		public Pipeline()
 		{
 			Services = new ServicesRegistry();
+			Commands = new CommandRegistry();
 		}
 
 		public void Dispose()
 		{
 			Services.Dispose();
+			Commands.Dispose();
 		}
 
 		public void Run()
@@ -30,27 +33,50 @@ namespace NexusPipeline.Pipeline
 			foreach (var assembly in assemblies)
 			{
 				Services.AddServices(assembly);
+				Commands.AddCommands(assembly);
 			}
 
 			Services.AddSingleton(this);
 			Services.Build();
 		}
 
-		public async Task<PipelineResult> Execute(string[] args, CancellationToken token = default)
+		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
+			where TCommand : Command<TResult, TArgs>
+			where TResult : CommandResult
+			where TArgs : CommandArgs
+		{
+			var result = await Execute(typeof(TCommand), args, token).ConfigureAwait(false);
+			return new PipelineResult<TResult>(result);
+		}
+
+		public async Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken token = default)
+		{
+			CommandDescriptor descriptor = Commands.GetDescriptor(commandlet);
+			if (args != null && args.GetType() != descriptor.Arguments)
+			{
+				throw new CommandException($"Invalid command dispatch {commandlet}. The provided args doesn't match the expected type.");
+			}
+
+			return await Execute(descriptor.Command, args, token).ConfigureAwait(false);
+		}
+
+		private async Task<PipelineResult> Execute(Type type, CommandArgs? args = null, CancellationToken token = default)
 		{
 			PipelineContext context = new PipelineContext(token);
+			CommandResult? result = null;
+			Command? command = null;
 
 			try
 			{
 				context.CheckCancellation();
-
-				if (args == null || args.Length == 0)
+				if (type == null)
 				{
 					context.RecordMessage("Skip execution because no command were requested");
 					return context.BuildResult();
 				}
 
-				await Task.Delay(1000, token);
+				command = Create<Command>(type);
+				result = await command.Execute(context, args);
 
 				context.UpdateStatus(result.Status);
 			}
@@ -70,7 +96,7 @@ namespace NexusPipeline.Pipeline
 				context.RecordMessage(exception.ToMessage());
 			}
 
-			return context.BuildResult();
+			return context.BuildResult(result);
 		}
 
 		public T Create<T>(params object[] args) where T : notnull
