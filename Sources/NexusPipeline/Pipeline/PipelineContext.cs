@@ -50,6 +50,7 @@ namespace NexusPipeline.Pipeline
 
 		public void RecordMessage(string message)
 		{
+			message = message.TrimEnd('\r', '\n');
 			_messages.AppendLine(message);
 		}
 
@@ -58,10 +59,14 @@ namespace NexusPipeline.Pipeline
 			_files.Add(path);
 		}
 
+		public void RecordFiles(IEnumerable<string> paths)
+		{
+			_files.AddRange(paths);
+		}
+
 		public void RecordFolder(string path)
 		{
-			var paths = Directory.GetFiles(path);
-			_files.AddRange(paths);
+			RecordFiles(Directory.GetFiles(path));
 		}
 	}
 }

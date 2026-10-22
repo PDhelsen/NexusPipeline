@@ -29,6 +29,6 @@ namespace NexusPipeline.Commands
 			return await Execute(context, (TArgs?)args);
 		}
 
-		public abstract Task<TResult> Execute(PipelineContext context, TArgs? args);
+		protected abstract Task<TResult> Execute(PipelineContext context, TArgs? args);
 	}
 }

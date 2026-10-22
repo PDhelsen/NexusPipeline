@@ -55,6 +55,11 @@ namespace NexusCLI.Adapter
 
 		private CommandArgs? CreateArgument(ref CommandDescriptor descriptor, Dictionary<string, string> values)
 		{
+			if (!descriptor.IsValid())
+			{
+				return null;
+			}
+
 			object?[] arguments = new object?[descriptor.Parameters.Count];
 			for (var i = 0; i < descriptor.Parameters.Count; ++i)
 			{

@@ -6,7 +6,7 @@ namespace NexusPipeline.Commands.Commands
 	[Command("quit")]
 	public class QuitCommand : Command<DefaultResult, EmptyArgs>
 	{
-		public override Task<DefaultResult> Execute(PipelineContext context, EmptyArgs? args)
+		protected override Task<DefaultResult> Execute(PipelineContext context, EmptyArgs? args)
 		{
 			context.Quit();
 			return Task.FromResult(new DefaultResult(Status.Succeeded));

@@ -73,7 +73,7 @@ namespace NexusPipeline.Commands
 
 			if (parent == null)
 			{
-				throw new CommandException($"Invalid comment type {type.Name}. It doesn't inherit from Command");
+				throw new CommandException($"Invalid comment type {type.Name}. It doesn't inherit from Command<TResult, TArgs>");
 			}
 
 			var generics = parent.GetGenericArguments();

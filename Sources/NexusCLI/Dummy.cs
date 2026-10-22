@@ -26,7 +26,7 @@ namespace NexusCLI
 	[Command("dummy")]
 	internal class Dummy : Command<DummyResult, DummyArgs>
 	{
-		public override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
+		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
 		{
 			if (args != null)
 			{
