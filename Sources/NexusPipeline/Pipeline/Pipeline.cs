@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Commands;
+using NexusPipeline.Configuration;
 using NexusPipeline.Services;
 using NexusPipeline.Utils;
 using System.Reflection;
@@ -8,36 +9,53 @@ namespace NexusPipeline.Pipeline
 {
 	public sealed class Pipeline : IDisposable
 	{
+		public ConfigurationRegistry Configurations { get; }
 		public ServicesRegistry Services { get; }
 		public CommandRegistry Commands { get; }
 
 		public Pipeline()
 		{
+			Configurations = new ConfigurationRegistry();
 			Services = new ServicesRegistry();
 			Commands = new CommandRegistry();
+
+			Configurations.OnProjectChanged += Commands.AddCommands;
 		}
 
 		public void Dispose()
 		{
-			Services.Dispose();
+			Configurations.OnProjectChanged -= Commands.AddCommands;
+
 			Commands.Dispose();
+			Services.Dispose();
+			Configurations.Dispose();
 		}
 
 		public void Run()
 		{
-			var assemblies = new Assembly[] {
+			var config = Configurations.Pipeline;
+			var assemblies = new Assembly?[]
+			{
 				Assembly.GetExecutingAssembly(),
-				Assembly.GetEntryAssembly()!
+				Assembly.GetEntryAssembly(),
+				Reflection.LoadAssembly(config.GetPath(config.Dll))
 			};
 
 			foreach (var assembly in assemblies)
 			{
+				if (assembly == null)
+				{
+					continue;
+				}
+
 				Services.AddServices(assembly);
 				Commands.AddCommands(assembly);
 			}
 
 			Services.AddSingleton(this);
 			Services.Build();
+
+			Configurations.SetProjectActive(Configurations.Pipeline.Active, true);
 		}
 
 		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
@@ -62,7 +80,7 @@ namespace NexusPipeline.Pipeline
 
 		private async Task<PipelineResult> Execute(Type type, CommandArgs? args = null, CancellationToken token = default)
 		{
-			PipelineContext context = new PipelineContext(token);
+			PipelineContext context = new PipelineContext(Configurations.Pipeline, Configurations.Project, token);
 			CommandResult? result = null;
 			Command? command = null;
 

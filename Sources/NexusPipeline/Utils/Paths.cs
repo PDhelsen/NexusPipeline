@@ -1,0 +1,63 @@
+namespace NexusPipeline.Utils
+{
+	public class Paths : IDisposable
+	{
+		public string Root { get; }
+		public string Assets { get; }
+		public string Configs { get; }
+		public string Libraries { get; }
+		public string Resources { get; }
+		public string Scripts { get; }
+		public string Sources { get; }
+		public string Builds { get; }
+		public string Cooked { get; }
+		public string Saved { get; }
+		public string Temp { get; }
+
+		private bool _tempCreated;
+
+		public Paths(string root)
+		{
+			Root = root;
+			Assets = Path.Combine(Root, nameof(Assets));
+			Configs = Path.Combine(Root, nameof(Configs));
+			Libraries = Path.Combine(Root, nameof(Libraries));
+			Resources = Path.Combine(Root, nameof(Resources));
+			Scripts = Path.Combine(Root, nameof(Scripts));
+			Sources = Path.Combine(Root, nameof(Sources));
+			Builds = Path.Combine(Root, nameof(Builds));
+			Cooked = Path.Combine(Root, nameof(Cooked));
+			Saved = Path.Combine(Root, nameof(Saved));
+			Temp = Path.Combine(Root, nameof(Temp));
+
+			if (Directory.Exists(Root))
+			{
+				if (!Directory.Exists(Builds))
+				{
+					Directory.CreateDirectory(Builds);
+				}
+				if (!Directory.Exists(Cooked))
+				{
+					Directory.CreateDirectory(Cooked);
+				}
+				if (!Directory.Exists(Saved))
+				{
+					Directory.CreateDirectory(Saved);
+				}
+				if (!Directory.Exists(Temp))
+				{
+					Directory.CreateDirectory(Temp);
+					_tempCreated = true;
+				}
+			}
+		}
+
+		public void Dispose()
+		{
+			if (Directory.Exists(Temp) && _tempCreated)
+			{
+				Directory.Delete(Temp, true);
+			}
+		}
+	}
+}

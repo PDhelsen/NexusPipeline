@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Configuration;
 using NexusPipeline.Utils;
 using System.Text;
 
@@ -8,23 +9,30 @@ namespace NexusPipeline.Pipeline
 	{
 		private Status _status;
 		private int _exitCode;
-		private CancellationToken _token;
 		private StringBuilder _messages;
 		private List<string> _files;
 
-		public CancellationToken Token => _token;
+		public ConfigurationPipeline Pipeline { get; }
+		public ConfigurationProject? Project { get; }
+		public Paths Paths { get; }
+		public CancellationToken Token { get; }
 
-		public PipelineContext(CancellationToken token)
+		public PipelineContext(ConfigurationPipeline pipeline, ConfigurationProject? project, CancellationToken token)
 		{
 			_status = Status.NotStarted;
 			_exitCode = Constants.ExitCodeSuccess;
-			_token = token;
 			_messages = new StringBuilder();
 			_files = new List<string>();
+
+			Pipeline = pipeline;
+			Project = project;
+			Paths = new Paths(project?.Root ?? string.Empty);
+			Token = token;
 		}
 
 		internal PipelineResult BuildResult(CommandResult? result = null)
 		{
+			Paths.Dispose();
 			return new PipelineResult(_status, _exitCode, _messages.ToString(), _files, result);
 		}
 
@@ -45,7 +53,7 @@ namespace NexusPipeline.Pipeline
 
 		public void CheckCancellation()
 		{
-			_token.ThrowIfCancellationRequested();
+			Token.ThrowIfCancellationRequested();
 		}
 
 		public void RecordMessage(string message)

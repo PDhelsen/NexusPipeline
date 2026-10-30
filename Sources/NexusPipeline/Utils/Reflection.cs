@@ -1,9 +1,20 @@
 using System.Reflection;
+using System.Runtime.Loader;
 
 namespace NexusPipeline.Utils
 {
 	public static class Reflection
 	{
+		public static Assembly? LoadAssembly(string path)
+		{
+			if (!File.Exists(path) || Path.GetExtension(path) != ".dll")
+			{
+				return null;
+			}
+
+			return AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
+		}
+
 		public static IReadOnlyList<KeyValuePair<Type, T>> GetMarkedType<T>(this Assembly assembly) where T : Attribute
 		{
 			return assembly.GetTypes()

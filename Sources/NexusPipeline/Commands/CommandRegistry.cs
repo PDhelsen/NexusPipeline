@@ -1,3 +1,4 @@
+using NexusPipeline.Configuration;
 using NexusPipeline.Utils;
 using System.Reflection;
 
@@ -17,12 +18,17 @@ namespace NexusPipeline.Commands
 			_collection.Clear();
 		}
 
-		public void AddCommands(Assembly assembly)
+		public void AddCommands(Assembly assembly, bool project = false)
 		{
+			if (project)
+			{
+				_collection.RemoveWhere(d => d.IsFromProject);
+			}
+
 			var types = assembly.GetMarkedType<CommandAttribute>();
 			foreach (var (type, attribute) in types)
 			{
-				CommandDescriptor descriptor = new CommandDescriptor(type, attribute);
+				CommandDescriptor descriptor = new CommandDescriptor(type, attribute, project);
 				if (!descriptor.IsValid())
 				{
 					throw new CommandException($"Invalid info for command {type.Name}");
@@ -31,6 +37,23 @@ namespace NexusPipeline.Commands
 				_collection.Remove(descriptor);
 				_collection.Add(descriptor);
 			}
+		}
+
+		public void AddCommands(ConfigurationProject? project)
+		{
+			if (project == null)
+			{
+				return;
+			}
+
+			string path = project.GetPath(project.Dll);
+			Assembly? assembly = Reflection.LoadAssembly(path);
+			if (assembly == null)
+			{
+				return;
+			}
+
+			AddCommands(assembly, true);
 		}
 
 		public CommandDescriptor GetDescriptor(Type command)

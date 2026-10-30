@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="SharpYaml" Version="3.16.0" />
   </ItemGroup>
 
 </Project>

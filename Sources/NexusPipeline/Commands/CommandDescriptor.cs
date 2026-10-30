@@ -14,9 +14,10 @@ namespace NexusPipeline.Commands
 		public ConstructorInfo Constructor { get; }
 		public IReadOnlyList<KeyValuePair<ParameterInfo, int>> Parameters { get; }
 
+		public bool IsFromProject { get; }
 		public string Commandlet => Attribute?.Commandlet ?? string.Empty;
 
-		public CommandDescriptor(Type command, CommandAttribute attribute)
+		public CommandDescriptor(Type command, CommandAttribute attribute, bool project)
 		{
 			Command = command;
 			Attribute = attribute;
@@ -26,6 +27,8 @@ namespace NexusPipeline.Commands
 			Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
 
 			(Constructor, Parameters) = GetConstructor(Arguments, Properties);
+
+			IsFromProject = project;
 		}
 
 		public bool IsValid()
