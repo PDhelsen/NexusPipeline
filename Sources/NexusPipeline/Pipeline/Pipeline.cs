@@ -55,7 +55,7 @@ namespace NexusPipeline.Pipeline
 			Services.AddSingleton(this);
 			Services.Build();
 
-			Configurations.SetProjectActive(Configurations.Pipeline.Active, true);
+			Configurations.SetProjectActive(Configurations.User.Active, true);
 		}
 
 		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
@@ -80,7 +80,7 @@ namespace NexusPipeline.Pipeline
 
 		private async Task<PipelineResult> Execute(Type type, CommandArgs? args = null, CancellationToken token = default)
 		{
-			PipelineContext context = new PipelineContext(Configurations.Pipeline, Configurations.Project, token);
+			PipelineContext context = new PipelineContext(Configurations, token);
 			CommandResult? result = null;
 			Command? command = null;
 

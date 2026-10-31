@@ -5,6 +5,8 @@
 **/saved/
 **/temp/
 
+**/Configs/User.pipeline
+
 # Visual Studio
 
 .vs/

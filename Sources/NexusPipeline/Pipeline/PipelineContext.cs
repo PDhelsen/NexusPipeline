@@ -12,21 +12,19 @@ namespace NexusPipeline.Pipeline
 		private StringBuilder _messages;
 		private List<string> _files;
 
-		public ConfigurationPipeline Pipeline { get; }
-		public ConfigurationProject? Project { get; }
+		public ConfigurationRegistry Configs;
 		public Paths Paths { get; }
 		public CancellationToken Token { get; }
 
-		public PipelineContext(ConfigurationPipeline pipeline, ConfigurationProject? project, CancellationToken token)
+		public PipelineContext(ConfigurationRegistry configs, CancellationToken token)
 		{
 			_status = Status.NotStarted;
 			_exitCode = Constants.ExitCodeSuccess;
 			_messages = new StringBuilder();
 			_files = new List<string>();
 
-			Pipeline = pipeline;
-			Project = project;
-			Paths = new Paths(project?.Root ?? string.Empty);
+			Configs = configs;
+			Paths = new Paths(configs.Project?.Root ?? string.Empty);
 			Token = token;
 		}
 
