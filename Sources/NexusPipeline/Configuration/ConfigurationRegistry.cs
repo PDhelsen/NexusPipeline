@@ -1,5 +1,3 @@
-using NexusPipeline.Utils;
-
 namespace NexusPipeline.Configuration
 {
 	public class ConfigurationRegistry
@@ -16,14 +14,9 @@ namespace NexusPipeline.Configuration
 
 		internal ConfigurationRegistry()
 		{
-			_pipeline = Configuration.Load<ConfigurationPipeline>(Constants.WorkingDirectory);
-			_user = Configuration.LoadOrCreate<ConfigurationUser>(Constants.WorkingDirectory);
-
+			_pipeline = new ConfigurationPipeline();
+			_user = new ConfigurationUser();
 			_projects = new Dictionary<string, ConfigurationProject>();
-			foreach (string path in _user.Projects)
-			{
-				_projects.Add(path, Configuration.Load<ConfigurationProject>(path));
-			}
 		}
 
 		internal void Dispose()
@@ -35,6 +28,19 @@ namespace NexusPipeline.Configuration
 			{
 				Configuration.Save<ConfigurationProject>(GetProject(path));
 			}
+		}
+
+		internal void Load(string root)
+		{
+			_pipeline = Configuration.Load<ConfigurationPipeline>(root);
+			_user = Configuration.LoadOrCreate<ConfigurationUser>(root);
+
+			foreach (string path in _user.Projects)
+			{
+				_projects.Add(path, Configuration.Load<ConfigurationProject>(path));
+			}
+
+			SetProjectActive(_user.Active, true);
 		}
 
 		public void AddProject(string path)

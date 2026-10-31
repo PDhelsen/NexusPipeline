@@ -24,7 +24,7 @@ namespace NexusPipeline.Pipeline
 			_files = new List<string>();
 
 			Configs = configs;
-			Paths = new Paths(configs.Project?.Root ?? string.Empty);
+			Paths = new Paths(configs.Project?.Root ?? string.Empty, true);
 			Token = token;
 		}
 

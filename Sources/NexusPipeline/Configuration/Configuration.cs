@@ -40,7 +40,7 @@ namespace NexusPipeline.Configuration
 			T? config = TryLoad<T>(root);
 			if (config == null)
 			{
-				throw new Exception($"Failed to load {typeof(T)} file at {root}");
+				throw new Exception($"Failed to load {GetFilePath<T>()} file at {root}");
 			}
 
 			return config;

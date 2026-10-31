@@ -16,7 +16,7 @@ namespace NexusPipeline.Utils
 
 		private bool _tempCreated;
 
-		public Paths(string root)
+		public Paths(string root, bool create = false)
 		{
 			Root = root;
 			Assets = Path.Combine(Root, nameof(Assets));
@@ -30,7 +30,7 @@ namespace NexusPipeline.Utils
 			Saved = Path.Combine(Root, nameof(Saved));
 			Temp = Path.Combine(Root, nameof(Temp));
 
-			if (Directory.Exists(Root))
+			if (create && Directory.Exists(Root))
 			{
 				if (!Directory.Exists(Builds))
 				{
@@ -54,10 +54,21 @@ namespace NexusPipeline.Utils
 
 		public void Dispose()
 		{
-			if (Directory.Exists(Temp) && _tempCreated)
+			if (_tempCreated && Directory.Exists(Temp))
 			{
 				Directory.Delete(Temp, true);
 			}
+		}
+
+		public bool IsValid()
+		{
+			return Directory.Exists(Root)
+				&& Directory.Exists(Assets)
+				&& Directory.Exists(Configs)
+				&& Directory.Exists(Libraries)
+				&& Directory.Exists(Resources)
+				&& Directory.Exists(Scripts)
+				&& Directory.Exists(Sources);
 		}
 	}
 }

@@ -18,8 +18,6 @@ namespace NexusPipeline.Pipeline
 			Configurations = new ConfigurationRegistry();
 			Services = new ServicesRegistry();
 			Commands = new CommandRegistry();
-
-			Configurations.OnProjectChanged += Commands.AddCommands;
 		}
 
 		public void Dispose()
@@ -33,6 +31,9 @@ namespace NexusPipeline.Pipeline
 
 		public void Run()
 		{
+			Configurations.OnProjectChanged += Commands.AddCommands;
+			Configurations.Load(Constants.RootDirectory);
+
 			var config = Configurations.Pipeline;
 			var assemblies = new Assembly?[]
 			{
@@ -54,8 +55,6 @@ namespace NexusPipeline.Pipeline
 
 			Services.AddSingleton(this);
 			Services.Build();
-
-			Configurations.SetProjectActive(Configurations.User.Active, true);
 		}
 
 		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
