@@ -1,13 +1,16 @@
+using SharpYaml.Serialization;
+
 namespace NexusPipeline.Configuration
 {
 	public class ConfigurationProject
 	{
-		public string Root { get; }
+		[YamlIgnore] public string Root { get; internal set; }
 		public string Name { get; }
 		public string Dll { get; }
 
-		public ConfigurationProject(
-			string root,
+		[YamlConstructor]
+		internal ConfigurationProject(
+			string root = "",
 			string name = "",
 			string dll = ""
 		)

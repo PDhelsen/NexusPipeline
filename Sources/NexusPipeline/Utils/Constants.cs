@@ -8,5 +8,7 @@ namespace NexusPipeline.Utils
 
 		public static readonly string ConfigurationPipeline = Path.Combine(nameof(Paths.Configs), "Pipeline.pipeline");
 		public static readonly string ConfigurationProject = Path.Combine(nameof(Paths.Configs), "Project.pipeline");
+
+		public static readonly string WorkingDirectory = Directory.GetCurrentDirectory();
 	}
 }

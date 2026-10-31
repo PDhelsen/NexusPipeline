@@ -4,21 +4,31 @@ namespace NexusPipeline.Utils
 {
 	public static class Yaml
 	{
-		public static void Serialize<T>(string path, T data)
+		public static void Serialize<T>(string? path, T data)
 		{
+			if (string.IsNullOrEmpty(path))
+			{
+				return;
+			}
+
 			string yaml = YamlSerializer.Serialize(data);
 			File.WriteAllText(path, yaml);
 		}
 
-		public static async Task SerializeAsync<T>(string path, T data)
+		public static async Task SerializeAsync<T>(string? path, T data)
 		{
+			if (string.IsNullOrEmpty(path))
+			{
+				return;
+			}
+
 			string yaml = YamlSerializer.Serialize(data);
 			await File.WriteAllTextAsync(path, yaml);
 		}
 
-		public static T? Deserialize<T>(string path)
+		public static T? Deserialize<T>(string? path)
 		{
-			if (!File.Exists(path))
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
 			{
 				return default;
 			}
@@ -27,9 +37,9 @@ namespace NexusPipeline.Utils
 			return YamlSerializer.Deserialize<T>(yaml);
 		}
 
-		public static async Task<T?> DeserializeAsync<T>(string path)
+		public static async Task<T?> DeserializeAsync<T>(string? path)
 		{
-			if (!File.Exists(path))
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
 			{
 				return default;
 			}
