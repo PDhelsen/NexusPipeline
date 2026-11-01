@@ -25,10 +25,11 @@ namespace NexusPipeline.Utils
 			Resources = Path.Combine(Root, nameof(Resources));
 			Scripts = Path.Combine(Root, nameof(Scripts));
 			Sources = Path.Combine(Root, nameof(Sources));
-			Builds = Path.Combine(Root, nameof(Builds));
-			Cooked = Path.Combine(Root, nameof(Cooked));
-			Saved = Path.Combine(Root, nameof(Saved));
-			Temp = Path.Combine(Root, nameof(Temp));
+
+			Builds = Path.Combine(Root, nameof(Builds).ToLower());
+			Cooked = Path.Combine(Root, nameof(Cooked).ToLower());
+			Saved = Path.Combine(Root, nameof(Saved).ToLower());
+			Temp = Path.Combine(Root, nameof(Temp).ToLower());
 
 			if (create && Directory.Exists(Root))
 			{
