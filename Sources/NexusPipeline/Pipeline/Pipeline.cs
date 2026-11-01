@@ -34,12 +34,11 @@ namespace NexusPipeline.Pipeline
 			Configurations.OnProjectChanged += Commands.AddCommands;
 			Configurations.Load(Constants.RootDirectory);
 
-			var config = Configurations.Pipeline;
 			var assemblies = new Assembly?[]
 			{
 				Assembly.GetExecutingAssembly(),
 				Assembly.GetEntryAssembly(),
-				Reflection.LoadAssembly(config.GetPath(config.Dll))
+				Reflection.LoadAssembly(Configurations.Pipeline.GetPath(Configurations.Pipeline.Dll))
 			};
 
 			foreach (var assembly in assemblies)
@@ -55,6 +54,8 @@ namespace NexusPipeline.Pipeline
 
 			Services.AddSingleton(this);
 			Services.Build();
+
+			Configurations.SetProjectActive(Configurations.User.Active, true);
 		}
 
 		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)

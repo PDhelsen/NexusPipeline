@@ -1,7 +1,8 @@
+using NexusPipeline.Commands;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Utils;
 
-namespace NexusPipeline.Commands.Commands
+namespace NexusPipeline.Common.Commands
 {
 	[Command("quit")]
 	public class QuitCommand : Command<DefaultResult, EmptyArgs>

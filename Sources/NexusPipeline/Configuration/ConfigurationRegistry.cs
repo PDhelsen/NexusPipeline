@@ -39,8 +39,6 @@ namespace NexusPipeline.Configuration
 			{
 				_projects.Add(path, Configuration.Load<ConfigurationProject>(path));
 			}
-
-			SetProjectActive(_user.Active, true);
 		}
 
 		public void AddProject(string path)
