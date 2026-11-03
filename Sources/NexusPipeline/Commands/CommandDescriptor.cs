@@ -22,11 +22,13 @@ namespace NexusPipeline.Commands
 			Command = command;
 			Attribute = attribute;
 
-			(Result, Arguments) = GetGenerics(Command);
-			Returned = Result.GetMarkedProperties<CommandResultAttribute>();
-			Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
+			var generics = command
+				.FindParent(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Command<,>))
+				.FindGenerics(new Type[]{ typeof(CommandResult), typeof(CommandArgs) });
+			Result = generics[0]; Returned = Result.GetMarkedProperties<CommandResultAttribute>();
+			Arguments = generics[1]; Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
 
-			(Constructor, Parameters) = GetConstructor(Arguments, Properties);
+			(Constructor, Parameters) = Arguments.FindConstructor(Properties.Select(p => p.Key));
 
 			IsFromProject = project;
 		}
@@ -61,83 +63,5 @@ namespace NexusPipeline.Commands
 
 		public static bool operator ==(CommandDescriptor left, CommandDescriptor right) => left.Equals(right);
 		public static bool operator !=(CommandDescriptor left, CommandDescriptor right) => !left.Equals(right);
-
-		private static (Type, Type) GetGenerics(Type type)
-		{
-			Type? parent = null;
-			for (var current = type; current != null; current = current.BaseType)
-			{
-				if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(Command<,>))
-				{
-					parent = current;
-					break;
-				}
-			}
-
-			if (parent == null)
-			{
-				throw new CommandException($"Invalid comment type {type.Name}. It doesn't inherit from Command<TResult, TArgs>");
-			}
-
-			var generics = parent.GetGenericArguments();
-			if (generics.Length != 2)
-			{
-				throw new CommandException($"Invalid comment type {type.Name}. It doesn't inherit from Command");
-			}
-
-			var result = generics[0];
-			if (!typeof(CommandResult).IsAssignableFrom(result))
-			{
-				throw new CommandException($"{result.Name} must inherit from CommandResult.");
-			}
-
-			var argument = generics[1];
-			if (!typeof(CommandArgs).IsAssignableFrom(argument))
-			{
-				throw new CommandException($"{argument.Name} must inherit from CommandArgs.");
-			}
-
-			return (result, argument);
-		}
-
-		private static (ConstructorInfo, IReadOnlyList<KeyValuePair<ParameterInfo, int>>) GetConstructor(
-			Type type, IReadOnlyList<KeyValuePair<PropertyInfo, CommandArgumentAttribute>> Properties)
-		{
-			var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
-			var match = constructors.Where(constructor =>
-			{
-				var parameters = constructor.GetParameters();
-				return parameters.Length == Properties.Count &&
-					Properties.All(property => parameters.Any(parameter => Match(parameter, property.Key)));
-			}).ToArray();
-
-			if (match.Length != 1)
-			{
-				throw new CommandException($"{type.Name} doesn't have constructor match all the marked properties");
-			}
-
-			var constructor = match[0];
-			var parameters = constructor.GetParameters()
-				.Select(parameter => 
-				{
-					var index = Properties
-						.Select((property, index) => new { property, index })
-						.Where(x => Match(parameter, x.property.Key))
-						.Select(x => x.index)
-						.Single();
-
-					return new KeyValuePair<ParameterInfo, int>(parameter, index);
-					
-				})
-				.ToArray();
-
-			return (constructor, parameters);
-
-			static bool Match(ParameterInfo parameter, PropertyInfo property)
-			{
-				return string.Equals(parameter.Name, property.Name, StringComparison.OrdinalIgnoreCase)
-					&& property.PropertyType == parameter.ParameterType;
-			}
-		}
 	}
 }

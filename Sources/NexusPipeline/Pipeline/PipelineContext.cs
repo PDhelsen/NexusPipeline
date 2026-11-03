@@ -19,7 +19,7 @@ namespace NexusPipeline.Pipeline
 		public PipelineContext(ConfigurationRegistry configs, CancellationToken token)
 		{
 			_status = Status.NotStarted;
-			_exitCode = Constants.ExitCodeSuccess;
+			_exitCode = ExitCode.Success;
 			_messages = new StringBuilder();
 			_files = new List<string>();
 
@@ -44,7 +44,7 @@ namespace NexusPipeline.Pipeline
 			_exitCode = exitCode != null ? exitCode.Value : _status.GetRelatedExitCode();
 		}
 
-		public void Quit(int exitCode = Constants.ExitCodeSuccess, string? message = "Pipeline has been requested to quit.")
+		public void Quit(int exitCode = ExitCode.Success, string? message = QuitException.DefaultMessage)
 		{
 			throw new QuitException(exitCode, message);
 		}

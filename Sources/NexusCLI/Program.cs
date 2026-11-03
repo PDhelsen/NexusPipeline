@@ -11,7 +11,7 @@ namespace NexusCLI
 
 		private static async Task<int> Main(string[] args)
 		{
-			int exitCode = Constants.ExitCodeSuccess;
+			int exitCode = ExitCode.Success;
 
 			try
 			{
@@ -33,7 +33,7 @@ namespace NexusCLI
 			catch (Exception exception)
 			{
 				Console.Error.WriteLine(exception.ToString());
-				exitCode = Constants.ExitCodeError;
+				exitCode = ExitCode.Error;
 			}
 			finally
 			{

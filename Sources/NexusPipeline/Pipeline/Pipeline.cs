@@ -32,7 +32,7 @@ namespace NexusPipeline.Pipeline
 		public void Run()
 		{
 			Configurations.OnProjectChanged += Commands.AddCommands;
-			Configurations.Load(Constants.RootDirectory);
+			Configurations.Load(Paths.WorkingDirectory);
 
 			var assemblies = new Assembly?[]
 			{

@@ -39,7 +39,7 @@ namespace NexusLauncher
 		{
 			e.Handled = true;
 			MessageBox.Show(e.Exception.ToString(), "Unhandled exception", MessageBoxButton.OK, MessageBoxImage.Error);
-			Shutdown(Constants.ExitCodeError);
+			Shutdown(ExitCode.Error);
 		}
 	}
 }

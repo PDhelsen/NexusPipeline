@@ -1,5 +1,12 @@
 namespace NexusPipeline.Utils
 {
+	public static class ExitCode
+	{
+		public const int Success = 0;
+		public const int Error = -1;
+		public const int Cancel = 130;
+	}
+
 	public enum Status
 	{
 		NotStarted,
@@ -61,19 +68,19 @@ namespace NexusPipeline.Utils
 		{
 			switch (status)
 			{
-				case Status.Cancelled: return Constants.ExitCodeCancel;
-				case Status.Failed: return Constants.ExitCodeError;
+				case Status.Cancelled: return ExitCode.Cancel;
+				case Status.Failed: return ExitCode.Error;
 			}
 
-			return Constants.ExitCodeSuccess;
+			return ExitCode.Success;
 		}
 
 		public static Status GetRelatedStatus(this int exitCode)
 		{
 			switch (exitCode)
 			{
-				case Constants.ExitCodeCancel: return Status.Cancelled;
-				case Constants.ExitCodeError: return Status.Failed;
+				case ExitCode.Cancel: return Status.Cancelled;
+				case ExitCode.Error: return Status.Failed;
 			}
 
 			return Status.Succeeded;

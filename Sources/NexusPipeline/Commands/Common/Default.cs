@@ -1,7 +1,6 @@
-using NexusPipeline.Commands;
 using NexusPipeline.Utils;
 
-namespace NexusPipeline.Common.Commands
+namespace NexusPipeline.Commands.Common
 {
 	public class EmptyArgs : CommandArgs
 	{
