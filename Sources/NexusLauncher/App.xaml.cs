@@ -20,8 +20,8 @@ namespace NexusLauncher
 			_pipeline = new Pipeline();
 			_pipeline.Run();
 
-			var executor = _pipeline.Create<OperationExecutor>();
-			var window = _pipeline.Create<MainWindow>(executor);
+			var executor = _pipeline.Services.Create<OperationExecutor>();
+			var window = _pipeline.Services.Create<MainWindow>(executor);
 
 			window.Show();
 		}

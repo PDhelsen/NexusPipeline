@@ -45,16 +45,16 @@ namespace NexusPipeline.Common.Commands
 	[Command("dummyworkflow")]
 	public class DummyWorkflow : CommandWorkflow<DummyResult, DummyArgs>
 	{
-		public DummyWorkflow(Pipeline.Pipeline pipeline) : base(pipeline)
+		public DummyWorkflow(IPipeline pipeline) : base(pipeline)
 		{
 		}
 
 		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
 		{
-			var result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.Token);
+			var result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellationToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.Token);
+			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellationToken());
 			AggregateAndPropagateResult(context, result);
 
 			return new DummyResult(Status.Succeeded);

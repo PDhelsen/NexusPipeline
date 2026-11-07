@@ -2,30 +2,17 @@ using SharpYaml.Serialization;
 
 namespace NexusPipeline.Configuration
 {
-	public class ConfigurationProject : Configuration
+	public interface IConfigProject : IConfig
 	{
-		[YamlIgnore] public string Name { get; private set; }
+		public string Name { get; }
 		public string Dll { get; }
+	}
 
-		public ConfigurationProject() : this(
-			dll: ""
-		)
-		{
-		}
+	public class ConfigurationProject : Configuration, IConfigProject
+	{
+		[YamlInclude] public string dll = string.Empty;
 
-		[YamlConstructor]
-		public ConfigurationProject(
-			string dll
-		) : base()
-		{
-			Name = string.Empty;
-			Dll = dll;
-		}
-
-		internal override void SetRoot(string root)
-		{
-			base.SetRoot(root);
-			Name = Path.GetFileNameWithoutExtension(Root);
-		}
+		[YamlIgnore] public string Name => Path.GetFileNameWithoutExtension(Root);
+		[YamlIgnore] public string Dll => GetPath(dll);
 	}
 }

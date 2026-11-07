@@ -36,9 +36,9 @@ namespace NexusPipeline.Commands
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
-		protected readonly Pipeline.Pipeline _pipeline;
+		protected readonly IPipeline _pipeline;
 
-		public CommandWorkflow(Pipeline.Pipeline pipeline)
+		public CommandWorkflow(IPipeline pipeline)
 		{
 			_pipeline = pipeline;
 		}
@@ -71,7 +71,7 @@ namespace NexusPipeline.Commands
 					break;
 
 				case Status.Cancelled:
-					context.CheckCancellation();
+					context.CheckCancellationToken();
 					break;
 
 				case Status.NotStarted:

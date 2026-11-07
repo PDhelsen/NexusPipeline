@@ -4,25 +4,33 @@ using System.Reflection;
 
 namespace NexusPipeline.Commands
 {
-	public sealed class CommandRegistry
+	public interface ICommand
 	{
-		private HashSet<CommandDescriptor> _collection;
+		public CommandDescriptor GetDescriptor(Type command);
+		public CommandDescriptor GetDescriptor(string commandlet);
+	}
 
-		internal CommandRegistry()
-		{
-			_collection = new HashSet<CommandDescriptor>();
-		}
+	public sealed class CommandRegistry : ICommand
+	{
+		private HashSet<CommandDescriptor> _collection = new HashSet<CommandDescriptor>();
 
-		internal void Dispose()
+		internal void Shutdown()
 		{
 			_collection.Clear();
 		}
 
-		public void AddCommands(Assembly assembly, bool project = false)
+		public void AddCommands(Assembly? assembly) => AddCommands(assembly, false);
+		public void AddCommands(ConfigurationProject? project) => AddCommands(Reflection.LoadAssembly(project?.Dll), true);
+		private void AddCommands(Assembly? assembly, bool project)
 		{
 			if (project)
 			{
 				_collection.RemoveWhere(d => d.IsFromProject);
+			}
+
+			if (assembly == null)
+			{
+				return;
 			}
 
 			var types = assembly.GetMarkedType<CommandAttribute>();
@@ -37,23 +45,6 @@ namespace NexusPipeline.Commands
 				_collection.Remove(descriptor);
 				_collection.Add(descriptor);
 			}
-		}
-
-		public void AddCommands(ConfigurationProject? project)
-		{
-			if (project == null)
-			{
-				return;
-			}
-
-			string path = project.GetPath(project.Dll);
-			Assembly? assembly = Reflection.LoadAssembly(path);
-			if (assembly == null)
-			{
-				return;
-			}
-
-			AddCommands(assembly, true);
 		}
 
 		public CommandDescriptor GetDescriptor(Type command)

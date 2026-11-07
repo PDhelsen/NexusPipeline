@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Configuration;
 using System;
 using System.Reflection;
 using System.Runtime.Loader;
@@ -7,7 +8,7 @@ namespace NexusPipeline.Utils
 {
 	public static class Reflection
 	{
-		public static Assembly? LoadAssembly(string path)
+		public static Assembly? LoadAssembly(string? path)
 		{
 			if (!File.Exists(path) || Path.GetExtension(path) != ".dll")
 			{
@@ -121,6 +122,18 @@ namespace NexusPipeline.Utils
 				return string.Equals(parameter.Name, property.Name, StringComparison.OrdinalIgnoreCase)
 					&& property.PropertyType == parameter.ParameterType;
 			}
+		}
+
+		public static T CreateWithDefaultParameters<T>() => (T)CreateWithDefaultParameters(typeof(T));
+		public static object CreateWithDefaultParameters(this Type type)
+		{
+			var constructor = type.GetConstructors().First();
+			var parameters = constructor.GetParameters();
+			var arguments = parameters
+				.Select(p => p.HasDefaultValue ? p.DefaultValue : null)
+				.ToArray();
+
+			return constructor.Invoke(arguments);
 		}
 	}
 }

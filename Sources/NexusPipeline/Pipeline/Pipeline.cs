@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
 using NexusPipeline.Services;
@@ -7,38 +6,31 @@ using System.Reflection;
 
 namespace NexusPipeline.Pipeline
 {
+	public interface IPipeline
+	{
+		public Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
+			where TCommand : Command<TResult, TArgs>
+			where TResult : CommandResult
+			where TArgs : CommandArgs;
+
+		public Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken token = default);
+	}
+
 	public sealed class Pipeline : IDisposable
 	{
-		public ConfigurationRegistry Configurations { get; }
-		public ServicesRegistry Services { get; }
-		public CommandRegistry Commands { get; }
-
-		public Pipeline()
-		{
-			Configurations = new ConfigurationRegistry();
-			Services = new ServicesRegistry();
-			Commands = new CommandRegistry();
-		}
-
-		public void Dispose()
-		{
-			Configurations.OnProjectChanged -= Commands.AddCommands;
-
-			Commands.Dispose();
-			Services.Dispose();
-			Configurations.Dispose();
-		}
+		public ConfigurationRegistry Configurations { get; } = new ConfigurationRegistry();
+		public ServiceRegistry Services { get; } = new ServiceRegistry();
+		public CommandRegistry Commands { get; } = new CommandRegistry();
 
 		public void Run()
 		{
-			Configurations.OnProjectChanged += Commands.AddCommands;
-			Configurations.Load(Paths.WorkingDirectory);
+			Configurations.Initialize(Paths.WorkingDirectory);
 
 			var assemblies = new Assembly?[]
 			{
 				Assembly.GetExecutingAssembly(),
 				Assembly.GetEntryAssembly(),
-				Reflection.LoadAssembly(Configurations.Pipeline.GetPath(Configurations.Pipeline.Dll))
+				Reflection.LoadAssembly(Configurations.Pipeline.Dll)
 			};
 
 			foreach (var assembly in assemblies)
@@ -52,10 +44,23 @@ namespace NexusPipeline.Pipeline
 				Commands.AddCommands(assembly);
 			}
 
-			Services.AddSingleton(this);
-			Services.Build();
+			Services.AddService<IPipeline>(this);
+			Services.AddService<IConfig>(Configurations);
+			Services.AddService<IService>(Services);
+			Services.AddService<ICommand>(Commands);
+			Services.Initialize();
 
-			Configurations.SetProjectActive(Configurations.User.Active, true);
+			Configurations.OnProjectChanged += Commands.AddCommands;
+			Configurations.SetActiveProject(Configurations.User.Active, true);
+		}
+
+		public void Dispose()
+		{
+			Configurations.OnProjectChanged -= Commands.AddCommands;
+
+			Commands.Shutdown();
+			Services.Shutdown();
+			Configurations.Shutdown();
 		}
 
 		public async Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
@@ -86,14 +91,14 @@ namespace NexusPipeline.Pipeline
 
 			try
 			{
-				context.CheckCancellation();
+				context.CheckCancellationToken();
 				if (type == null)
 				{
 					context.RecordMessage("Skip execution because no command were requested");
 					return context.BuildResult();
 				}
 
-				command = Create<Command>(type);
+				command = Services.Create<Command>(type);
 				result = await command.Execute(context, args);
 
 				context.UpdateStatus(result.Status);
@@ -115,16 +120,6 @@ namespace NexusPipeline.Pipeline
 			}
 
 			return context.BuildResult(result);
-		}
-
-		public T Create<T>(params object[] args) where T : notnull
-		{
-			return Create<T>(typeof(T), args);
-		}
-
-		public T Create<T>(Type type, params object[] args) where T : notnull
-		{
-			return (T)ActivatorUtilities.CreateInstance(Services.Provider, type, args);
 		}
 	}
 }

@@ -2,29 +2,18 @@ using SharpYaml.Serialization;
 
 namespace NexusPipeline.Configuration
 {
-	public class ConfigurationUser : Configuration
+	public interface IConfigUser : IConfig
 	{
-		internal List<string> _projects;
-		internal string _active;
+		public IReadOnlyList<string> Projects { get; }
+		public string Active { get; }
+	}
 
-		public IReadOnlyList<string> Projects => _projects;
-		public string Active => _active;
+	public class ConfigurationUser : Configuration, IConfigUser
+	{
+		[YamlInclude] public List<string> projects = new List<string>();
+		[YamlInclude] public string active = string.Empty;
 
-		public ConfigurationUser() : this(
-			projects: null,
-			active: ""
-		)
-		{
-		}
-
-		[YamlConstructor]
-		public ConfigurationUser(
-			List<string>? projects,
-			string active
-		) : base()
-		{
-			_projects = projects ?? new List<string>();
-			_active = active;
-		}
+		[YamlIgnore] public IReadOnlyList<string> Projects => projects;
+		[YamlIgnore] public string Active => active;
 	}
 }

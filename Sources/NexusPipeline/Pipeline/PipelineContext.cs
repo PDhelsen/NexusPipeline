@@ -5,27 +5,31 @@ using System.Text;
 
 namespace NexusPipeline.Pipeline
 {
-	public class PipelineContext
+	public sealed class PipelineContext
 	{
 		private Status _status;
 		private int _exitCode;
+		private CancellationToken _token;
 		private StringBuilder _messages;
 		private List<string> _files;
 
-		public ConfigurationRegistry Configs;
+		public IConfigPipeline Pipeline { get; }
+		public IConfigUser User { get; }
+		public IConfigProject? Project { get; }
 		public Paths Paths { get; }
-		public CancellationToken Token { get; }
 
-		public PipelineContext(ConfigurationRegistry configs, CancellationToken token)
+		internal PipelineContext(ConfigurationRegistry configs, CancellationToken token)
 		{
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
+			_token = token;
 			_messages = new StringBuilder();
 			_files = new List<string>();
 
-			Configs = configs;
-			Paths = new Paths(configs.Project?.Root ?? string.Empty, true);
-			Token = token;
+			Pipeline = configs.Pipeline;
+			User = configs.User;
+			Project = configs.Project;
+			Paths = new Paths(Project?.Root ?? string.Empty, true);
 		}
 
 		internal PipelineResult BuildResult(CommandResult? result = null)
@@ -49,9 +53,14 @@ namespace NexusPipeline.Pipeline
 			throw new QuitException(exitCode, message);
 		}
 
-		public void CheckCancellation()
+		public void CheckCancellationToken()
 		{
-			Token.ThrowIfCancellationRequested();
+			_token.ThrowIfCancellationRequested();
+		}
+
+		public CancellationToken GetCancellationToken()
+		{
+			return _token;
 		}
 
 		public void RecordMessage(string message)

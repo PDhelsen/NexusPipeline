@@ -1,82 +1,176 @@
+using NexusPipeline.Utils;
+
 namespace NexusPipeline.Configuration
 {
-	public class ConfigurationRegistry
+	public interface IConfiguration
 	{
-		internal event Action<ConfigurationProject?>? OnProjectChanged;
+		public void AddProject(string path);
+		public void RemoveProject(string path);
+		public IConfigProject? GetProject(string path);
+		public void SetActiveProject(string path);
+	}
 
-		private ConfigurationPipeline _pipeline;
-		private ConfigurationUser _user;
-		private Dictionary<string, ConfigurationProject> _projects;
+	public sealed class ConfigurationRegistry : IConfiguration
+	{
+		public event Action<ConfigurationProject?>? OnProjectChanged;
 
-		public ConfigurationPipeline Pipeline => _pipeline;
-		public ConfigurationUser User => _user;
-		public ConfigurationProject? Project => GetProject(_user.Active);
+		private ConfigurationPipeline? _pipeline = null;
+		private ConfigurationUser? _user = null;
+		private Dictionary<string, ConfigurationProject>? _projects = null;
 
-		internal ConfigurationRegistry()
+		public ConfigurationPipeline Pipeline => _pipeline ?? throw new FlowException("Configuration Registry is not initialized yet");
+		public ConfigurationUser User => _user ?? throw new FlowException("Configuration Registry is not initialized yet");
+		public ConfigurationProject? Project => TryGetProject(User.Active);
+
+		internal void Initialize(string root)
 		{
-			_pipeline = new ConfigurationPipeline();
-			_user = new ConfigurationUser();
-			_projects = new Dictionary<string, ConfigurationProject>();
-		}
-
-		internal void Dispose()
-		{
-			Configuration.Save<ConfigurationPipeline>(_pipeline);
-			Configuration.Save<ConfigurationUser>(_user);
-
-			foreach (var path in _user.Projects)
+			if (_pipeline != null || _user != null || _projects != null)
 			{
-				Configuration.Save<ConfigurationProject>(GetProject(path));
+				throw new FlowException("Configuration Registry is already initialized");
+			}
+
+			_pipeline = Load<ConfigurationPipeline>(root);
+			_user = LoadOrCreate<ConfigurationUser>(root);
+
+			_projects = new Dictionary<string, ConfigurationProject>();
+			foreach (string path in _user.projects)
+			{
+				_projects.Add(path, Load<ConfigurationProject>(path));
 			}
 		}
 
-		internal void Load(string root)
+		internal void Shutdown()
 		{
-			_pipeline = Configuration.Load<ConfigurationPipeline>(root);
-			_user = Configuration.LoadOrCreate<ConfigurationUser>(root);
-
-			foreach (string path in _user.Projects)
+			if (_pipeline == null || _user == null || _projects == null)
 			{
-				_projects.Add(path, Configuration.Load<ConfigurationProject>(path));
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
+			Save<ConfigurationPipeline>(_pipeline);
+			Save<ConfigurationUser>(_user);
+
+			foreach (var path in _user.projects)
+			{
+				Save<ConfigurationProject>(TryGetProject(path));
 			}
 		}
 
 		public void AddProject(string path)
 		{
+			if (_pipeline == null || _user == null || _projects == null)
+			{
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
 			if (_projects.ContainsKey(path))
 			{
 				return;
 			}
 
-			_user._projects.Add(path);
-			_projects.Add(path, Configuration.LoadOrCreate<ConfigurationProject>(path));
+			_projects.Add(path, LoadOrCreate<ConfigurationProject>(path));
+			_user.projects.Add(path);
 		}
 
 		public void RemoveProject(string path)
 		{
+			if (_pipeline == null || _user == null || _projects == null)
+			{
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
 			if (!_projects.ContainsKey(path))
 			{
 				return;
 			}
 
-			_user._projects.Remove(path);
 			_projects.Remove(path);
+			_user.projects.Remove(path);
 		}
 
-		public ConfigurationProject? GetProject(string path)
+		public IConfigProject? GetProject(string path) => TryGetProject(path);
+		public ConfigurationProject? TryGetProject(string path)
 		{
+			if (_pipeline == null || _user == null || _projects == null)
+			{
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
 			return _projects.TryGetValue(path, out var project) ? project : null;
 		}
 
-		public void SetProjectActive(string path, bool force = false)
+		public void SetActiveProject(string path) => SetActiveProject(path, false);
+		public void SetActiveProject(string path, bool force)
 		{
-			if (path == _user.Active && !force)
+			if (_pipeline == null || _user == null || _projects == null)
+			{
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
+			if (path == _user.active && !force)
 			{
 				return;
 			}
 
-			_user._active = path;
-			OnProjectChanged?.Invoke(Project);
+			_user.active = path;
+			OnProjectChanged?.Invoke(TryGetProject(_user.active));
+		}
+
+		private static T Create<T>(string root) where T : Configuration
+		{
+			string path = GetConfigPath<T>(root);
+			T config = Reflection.CreateWithDefaultParameters<T>();
+
+			config.root = root;
+
+			return config;
+		}
+
+		private static T? TryLoad<T>(string root) where T : Configuration
+		{
+			string path = GetConfigPath<T>(root);
+			T? config = Yaml.Deserialize<T>(path);
+
+			if (config != null)
+			{
+				config.root = root;
+			}
+
+			return config;
+		}
+
+		private static T LoadOrCreate<T>(string root) where T : Configuration
+		{
+			return TryLoad<T>(root) ?? Create<T>(root);
+		}
+
+		private static T Load<T>(string root) where T : Configuration
+		{
+			T? config = TryLoad<T>(root);
+			if (config == null)
+			{
+				throw new Exception($"Failed to load {typeof(T).Name} file at {root}");
+			}
+
+			return config;
+		}
+
+		private static void Save<T>(T? config) where T : Configuration
+		{
+			if (config == null)
+			{
+				return;
+			}
+
+			string path = GetConfigPath<T>(config);
+			Yaml.Serialize<T>(path, config);
+		}
+
+		private static string GetConfigPath<T>(T config) where T : Configuration
+			=> GetConfigPath<T>(config.Root);
+		private static string GetConfigPath<T>(string root) where T : Configuration
+		{
+			string name = typeof(T).Name.Substring(typeof(Configuration).Name.Length);
+			return Path.Combine(nameof(Paths.Configs), $"{name}.pipeline");
 		}
 	}
 }

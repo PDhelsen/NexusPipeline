@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace NexusPipeline.Services
 {
@@ -7,12 +6,12 @@ namespace NexusPipeline.Services
 	public sealed class ServiceAttribute : Attribute
 	{
 		public ServiceLifetime Lifetime { get; }
-		public Type? Target { get; }
+		public Type? Service { get; }
 
-		public ServiceAttribute(ServiceLifetime lifetime, Type? target = null)
+		public ServiceAttribute(ServiceLifetime lifetime, Type? service = null)
 		{
 			Lifetime = lifetime;
-			Target = target;
+			Service = service;
 		}
 	}
 }
