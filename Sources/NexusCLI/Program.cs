@@ -18,8 +18,8 @@ namespace NexusCLI
 				_pipeline = new Pipeline();
 				_pipeline.Run();
 
-				var executor = _pipeline.Services.Create<CommandExecutor>();
-				using var cli = _pipeline.Services.Create<CommandLineInterface>(executor);
+				var executor = new CommandExecutor(_pipeline);
+				using var cli = new CommandLineInterface(executor);
 
 				if (args.Length > 0)
 				{

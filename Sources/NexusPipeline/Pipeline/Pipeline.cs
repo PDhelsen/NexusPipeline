@@ -16,7 +16,7 @@ namespace NexusPipeline.Pipeline
 		public Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken token = default);
 	}
 
-	public sealed class Pipeline : IDisposable
+	public sealed class Pipeline : IPipeline, IDisposable
 	{
 		public ConfigurationsRegistry Configurations { get; } = new ConfigurationsRegistry();
 		public ServicesRegistry Services { get; } = new ServicesRegistry();
