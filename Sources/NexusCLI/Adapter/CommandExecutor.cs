@@ -15,11 +15,13 @@ namespace NexusCLI.Adapter
 
 	public class CommandExecutor
 	{
-		private Pipeline _pipeline;
+		private IPipeline _pipeline;
+		private ICommands _commands;
 
-		public CommandExecutor(Pipeline pipeline)
+		public CommandExecutor(IPipeline pipeline, ICommands commands)
 		{
 			_pipeline = pipeline;
+			_commands = commands;
 		}
 
 		public Task<ExecutionResult> Execute(string? cmdline, CancellationToken token = default) =>
@@ -36,7 +38,7 @@ namespace NexusCLI.Adapter
 				.Select(arg => arg.Split("=", 2))
 				.ToDictionary(parts => parts[0], parts => parts[1]);
 
-			CommandDescriptor descriptor = _pipeline.Commands.GetDescriptor(command);
+			CommandDescriptor descriptor = _commands.GetDescriptor(command);
 			CommandArgs? arguments = CreateArgument(ref descriptor, values);
 			PipelineResult result = await _pipeline.Execute(command, arguments, token);
 

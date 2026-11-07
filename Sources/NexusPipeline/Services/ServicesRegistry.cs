@@ -7,8 +7,10 @@ namespace NexusPipeline.Services
 {
 	public interface IServices
 	{
+		public T GetService<T>();
+		public object GetService(Type type);
 		public T Create<T>(params object[] args);
-		public T Create<T>(Type type, params object[] args);
+		public object Create(Type type, params object[] args);
 	}
 
 	public sealed class ServicesRegistry : IServices
@@ -78,15 +80,33 @@ namespace NexusPipeline.Services
 			_collection.AddSingleton(service ?? type.GetType(), type);
 		}
 
-		public T Create<T>(params object[] args) => Create<T>(typeof(T), args);
-		public T Create<T>(Type type, params object[] args)
+		public T GetService<T>() => (T)GetService(typeof(T));
+		public object GetService(Type type)
 		{
 			if (_provider == null)
 			{
 				throw new FlowException("Services Registry is not initialized yet");
 			}
 
-			return (T)ActivatorUtilities.CreateInstance(_provider!, type, args);
+			var service = _provider.GetService(type);
+
+			if (service == null)
+			{
+				throw new FlowException($"Services {type.Name} is not registered");
+			}
+
+			return service;
+		}
+
+		public T Create<T>(params object[] args) => (T)Create(typeof(T), args);
+		public object Create(Type type, params object[] args)
+		{
+			if (_provider == null)
+			{
+				throw new FlowException("Services Registry is not initialized yet");
+			}
+
+			return ActivatorUtilities.CreateInstance(_provider, type, args);
 		}
 	}
 }

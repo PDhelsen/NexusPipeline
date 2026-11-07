@@ -98,7 +98,7 @@ namespace NexusPipeline.Pipeline
 					return context.BuildResult();
 				}
 
-				command = Services.Create<Command>(type);
+				command = (Command)Services.Create(type);
 				result = await command.Execute(context, args);
 
 				context.UpdateStatus(result.Status);

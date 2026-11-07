@@ -1,25 +1,24 @@
 using NexusCLI.Adapter;
 using NexusCLI.Presentation;
 using NexusPipeline.Pipeline;
+using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
 namespace NexusCLI
 {
 	public class Program
 	{
-		private static Pipeline? _pipeline;
-
 		private static async Task<int> Main(string[] args)
 		{
 			int exitCode = ExitCode.Success;
 
+			Pipeline? pipeline = null;
+			CommandLineInterface? cli = null;
+
 			try
 			{
-				_pipeline = new Pipeline();
-				_pipeline.Run();
-
-				var executor = new CommandExecutor(_pipeline);
-				using var cli = new CommandLineInterface(executor);
+				pipeline = CreatePipeline();
+				cli = CreateCLI(pipeline);
 
 				if (args.Length > 0)
 				{
@@ -32,15 +31,33 @@ namespace NexusCLI
 			}
 			catch (Exception exception)
 			{
-				Console.Error.WriteLine(exception.ToString());
+				pipeline?.Services.GetService<ILogger>().Exception(exception);
 				exitCode = ExitCode.Error;
 			}
 			finally
 			{
-				_pipeline?.Dispose();
+				pipeline?.Dispose();
 			}
 
 			return exitCode;
+		}
+
+		private static Pipeline CreatePipeline()
+		{
+			Pipeline pipeline = new Pipeline();
+			pipeline.Run();
+
+			return pipeline;
+		}
+
+		private static CommandLineInterface CreateCLI(Pipeline pipeline)
+		{
+			var services = pipeline.Services;
+
+			var executor = services.Create<CommandExecutor>();
+			var cli = services.Create<CommandLineInterface>(executor);
+
+			return cli;
 		}
 	}
 }

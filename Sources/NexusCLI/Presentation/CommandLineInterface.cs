@@ -1,44 +1,33 @@
 using NexusCLI.Adapter;
+using NexusPipeline.Services.Common;
 
 namespace NexusCLI.Presentation
 {
-	public class CommandLineInterface : IDisposable
+	public class CommandLineInterface
 	{
 		private readonly CommandExecutor _executor;
-		private CancellationTokenSource _cancel;
+		private readonly IInput _input;
+		private readonly ILogger _logger;
 
-		public CommandLineInterface(CommandExecutor executor)
+		public CommandLineInterface(CommandExecutor executor, IInput input, ILogger logger)
 		{
 			_executor = executor;
-			_cancel = new CancellationTokenSource();
-
-			Console.CancelKeyPress += OnCancelKeyPressed;
-		}
-
-		public void Dispose()
-		{
-			Console.CancelKeyPress -= OnCancelKeyPressed;
-
-			_cancel.Dispose();
-		}
-
-		private void OnCancelKeyPressed(object? sender, ConsoleCancelEventArgs e)
-		{
-			e.Cancel = true;
-			Cancel();
+			_input = input;
+			_logger = logger;
 		}
 
 		public async Task<int> Run()
 		{
 			while (true)
 			{
-				Console.WriteLine("Enter a command:");
-				string? line = Console.ReadLine();
+				_logger.Info("Enter a command:");
 
-				_cancel = new CancellationTokenSource();
-				ExecutionResult result = await _executor.Execute(line, _cancel.Token);
+				var token = _input.GetCancellable();
+				var input = _input.GetParseableInput();
 
+				ExecutionResult result = await _executor.Execute(input, token);
 				HandleResult(result);
+
 				if (result.Terminate)
 				{
 					return result.ExitCode;
@@ -48,22 +37,17 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Execute(string[] args)
 		{
-			_cancel = new CancellationTokenSource();
-			ExecutionResult result = await _executor.Execute(args, _cancel.Token);
+			var token = _input.GetCancellable();
 
+			ExecutionResult result = await _executor.Execute(args, token);
 			HandleResult(result);
-			return result.ExitCode;
-		}
 
-		public void Cancel()
-		{
-			_cancel.Cancel();
+			return result.ExitCode;
 		}
 
 		private void HandleResult(ExecutionResult result)
 		{
-			Console.Write(result.Output);
-			Console.Write(Environment.NewLine);
+			_logger.Info(result.Output);
 		}
 	}
 }
