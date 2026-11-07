@@ -2,12 +2,12 @@ using SharpYaml.Serialization;
 
 namespace NexusPipeline.Configuration
 {
-	public interface IConfigPipeline : IConfig
+	public interface IConfigurationPipeline : IConfiguration
 	{
 		public string Dll { get; }
 	}
 
-	public class ConfigurationPipeline : Configuration, IConfigPipeline
+	public class ConfigurationPipeline : Configuration, IConfigurationPipeline
 	{
 		[YamlInclude] public string dll = string.Empty;
 

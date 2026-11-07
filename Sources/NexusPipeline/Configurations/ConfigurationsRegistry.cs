@@ -2,15 +2,15 @@ using NexusPipeline.Utils;
 
 namespace NexusPipeline.Configuration
 {
-	public interface IConfiguration
+	public interface IConfigurations
 	{
 		public void AddProject(string path);
 		public void RemoveProject(string path);
-		public IConfigProject? GetProject(string path);
+		public IConfigurationProject? GetProject(string path);
 		public void SetActiveProject(string path);
 	}
 
-	public sealed class ConfigurationRegistry : IConfiguration
+	public sealed class ConfigurationsRegistry : IConfigurations
 	{
 		public event Action<ConfigurationProject?>? OnProjectChanged;
 
@@ -87,7 +87,7 @@ namespace NexusPipeline.Configuration
 			_user.projects.Remove(path);
 		}
 
-		public IConfigProject? GetProject(string path) => TryGetProject(path);
+		public IConfigurationProject? GetProject(string path) => TryGetProject(path);
 		public ConfigurationProject? TryGetProject(string path)
 		{
 			if (_pipeline == null || _user == null || _projects == null)

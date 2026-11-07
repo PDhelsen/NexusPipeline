@@ -18,9 +18,9 @@ namespace NexusPipeline.Pipeline
 
 	public sealed class Pipeline : IDisposable
 	{
-		public ConfigurationRegistry Configurations { get; } = new ConfigurationRegistry();
-		public ServiceRegistry Services { get; } = new ServiceRegistry();
-		public CommandRegistry Commands { get; } = new CommandRegistry();
+		public ConfigurationsRegistry Configurations { get; } = new ConfigurationsRegistry();
+		public ServicesRegistry Services { get; } = new ServicesRegistry();
+		public CommandsRegistry Commands { get; } = new CommandsRegistry();
 
 		public void Run()
 		{
@@ -45,9 +45,9 @@ namespace NexusPipeline.Pipeline
 			}
 
 			Services.AddService<IPipeline>(this);
-			Services.AddService<IConfig>(Configurations);
-			Services.AddService<IService>(Services);
-			Services.AddService<ICommand>(Commands);
+			Services.AddService<IConfiguration>(Configurations);
+			Services.AddService<IServices>(Services);
+			Services.AddService<ICommands>(Commands);
 			Services.Initialize();
 
 			Configurations.OnProjectChanged += Commands.AddCommands;

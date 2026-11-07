@@ -13,12 +13,12 @@ namespace NexusPipeline.Pipeline
 		private StringBuilder _messages;
 		private List<string> _files;
 
-		public IConfigPipeline Pipeline { get; }
-		public IConfigUser User { get; }
-		public IConfigProject? Project { get; }
+		public IConfigurationPipeline Pipeline { get; }
+		public IConfigurationUser User { get; }
+		public IConfigurationProject? Project { get; }
 		public Paths Paths { get; }
 
-		internal PipelineContext(ConfigurationRegistry configs, CancellationToken token)
+		internal PipelineContext(ConfigurationsRegistry configs, CancellationToken token)
 		{
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;

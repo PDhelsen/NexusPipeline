@@ -5,13 +5,13 @@ using System.Reflection;
 
 namespace NexusPipeline.Services
 {
-	public interface IService
+	public interface IServices
 	{
 		public T Create<T>(params object[] args);
 		public T Create<T>(Type type, params object[] args);
 	}
 
-	public sealed class ServiceRegistry : IService
+	public sealed class ServicesRegistry : IServices
 	{
 		private ServiceCollection _collection = new ServiceCollection();
 		private ServiceProvider? _provider = null;

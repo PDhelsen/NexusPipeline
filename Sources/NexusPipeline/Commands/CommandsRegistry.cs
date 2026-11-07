@@ -4,13 +4,13 @@ using System.Reflection;
 
 namespace NexusPipeline.Commands
 {
-	public interface ICommand
+	public interface ICommands
 	{
 		public CommandDescriptor GetDescriptor(Type command);
 		public CommandDescriptor GetDescriptor(string commandlet);
 	}
 
-	public sealed class CommandRegistry : ICommand
+	public sealed class CommandsRegistry : ICommands
 	{
 		private HashSet<CommandDescriptor> _collection = new HashSet<CommandDescriptor>();
 
