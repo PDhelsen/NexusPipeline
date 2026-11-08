@@ -84,46 +84,6 @@ namespace NexusPipeline.Utils
 			return generics;
 		}
 
-		public static (ConstructorInfo, KeyValuePair<ParameterInfo, int>[]) FindConstructor(
-			this Type type, IEnumerable<PropertyInfo> properties)
-		{
-			var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance);
-			var match = constructors.Where(constructor =>
-			{
-				var parameters = constructor.GetParameters();
-				return parameters.Length == properties.Count() &&
-					properties.All(property => parameters.Any(parameter => Match(parameter, property)));
-			}).ToArray();
-
-			if (match.Length != 1)
-			{
-				throw new InvalidDataException($"{type.Name} doesn't have exactly constructor match all the marked properties");
-			}
-
-			var constructor = match.First();
-			var parameters = constructor.GetParameters()
-				.Select(parameter =>
-				{
-					var index = properties
-						.Select((property, index) => new { property, index })
-						.Where(x => Match(parameter, x.property))
-						.Select(x => x.index)
-						.Single();
-
-					return new KeyValuePair<ParameterInfo, int>(parameter, index);
-
-				})
-				.ToArray();
-
-			return (constructor, parameters);
-
-			static bool Match(ParameterInfo parameter, PropertyInfo property)
-			{
-				return string.Equals(parameter.Name, property.Name, StringComparison.OrdinalIgnoreCase)
-					&& property.PropertyType == parameter.ParameterType;
-			}
-		}
-
 		public static T CreateWithDefaultParameters<T>() => (T)CreateWithDefaultParameters(typeof(T));
 		public static object CreateWithDefaultParameters(this Type type)
 		{

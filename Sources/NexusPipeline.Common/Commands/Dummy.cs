@@ -6,21 +6,13 @@ namespace NexusPipeline.Common.Commands
 {
 	public class DummyArgs : CommandArgs
 	{
-		[CommandArgument] public string First { get; }
-		[CommandArgument] public int Second { get; }
-
-		public DummyArgs(string first, int second)
-		{
-			First = first;
-			Second = second;
-		}
+		[CommandArgument] public string First { get; init; } = string.Empty;
+		[CommandArgument] public int Second { get; init; } = 0; 
 	}
 
 	public class DummyResult : CommandResult
 	{
-		public DummyResult(Status status) : base(status)
-		{
-		}
+		[CommandResult] public string Result { get; init; } = string.Empty;
 	}
 
 	[Command("dummy")]
@@ -31,7 +23,11 @@ namespace NexusPipeline.Common.Commands
 			context.RecordMessage($"Hello World {args?.First}");
 			await Task.Delay(args?.Second ?? 1000, context.GetCancellationToken());
 
-			return new DummyResult(Status.Succeeded);
+			return new DummyResult()
+			{
+				Status = Status.Succeeded,
+				Result = "Command returned successfuly"
+			};
 		}
 	}
 
@@ -50,7 +46,11 @@ namespace NexusPipeline.Common.Commands
 			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellationToken());
 			AggregateAndPropagateResult(context, result);
 
-			return new DummyResult(Status.Succeeded);
+			return new DummyResult()
+			{
+				Status = Status.Succeeded,
+				Result = "Command returned successfuly"
+			};
 		}
 	}
 }

@@ -9,7 +9,10 @@ namespace NexusPipeline.Commands.Common
 		protected override Task<DefaultResult> Execute(PipelineContext context, EmptyArgs? args)
 		{
 			context.Quit();
-			return Task.FromResult(new DefaultResult(Status.Succeeded));
+			return Task.FromResult(new DefaultResult()
+			{
+				Status = Status.Succeeded
+			});
 		}
 	}
 }

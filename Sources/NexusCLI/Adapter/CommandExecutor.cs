@@ -1,6 +1,7 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Utils;
+using SharpYaml.Tokens;
 using System.Text;
 
 namespace NexusCLI.Adapter
@@ -52,53 +53,30 @@ namespace NexusCLI.Adapter
 				return null;
 			}
 
-			object?[] arguments = new object?[descriptor.Parameters.Count];
-			for (var i = 0; i < descriptor.Parameters.Count; ++i)
+			CommandArgs? instance = (CommandArgs?)Activator.CreateInstance(descriptor.Arguments);
+			foreach (var (property, attribute) in descriptor.Properties)
 			{
-				var (parameter, index) = descriptor.Parameters[i];
-				var (property, attribute) = descriptor.Properties[index];
-
 				if (args.TryGetValue(property.Name, out var value))
 				{
-					Type expected = parameter.ParameterType;
-					Type actual = value?.GetType() ?? expected;
-					if (value != null && !expected.IsAssignableFrom(actual))
-					{
-						throw new CommandException($"Invalid type for argument '{property.Name}'");
-					}
-
-					arguments[i] = value;
+					property.SetValue(instance, value);
 				}
 				else if (attribute.Required)
 				{
 					throw new CommandException($"Missing required argument '{property.Name}'.");
 				}
-				else if (parameter.HasDefaultValue)
-				{
-					arguments[i] = parameter.DefaultValue;
-				}
-				else if (parameter.ParameterType.IsValueType && Nullable.GetUnderlyingType(parameter.ParameterType) == null)
-				{
-					arguments[i] = Activator.CreateInstance(parameter.ParameterType);
-				}
-				else
-				{
-					arguments[i] = null;
-				}
 			}
 
-			return (CommandArgs)descriptor.Constructor.Invoke(arguments);
+			return instance;
 		}
 
 		private string ParseResult(ref CommandDescriptor descriptor, CommandResult? result)
 		{
-			if (!descriptor.IsValid())
+			if (!descriptor.IsValid() || result == null)
 			{
 				return string.Empty;
 			}
 
 			StringBuilder builder = new StringBuilder();
-
 			foreach (var (property, attribute) in descriptor.Returned)
 			{
 				object? value = property.GetValue(result);

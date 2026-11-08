@@ -11,8 +11,6 @@ namespace NexusPipeline.Commands
 		public IReadOnlyList<KeyValuePair<PropertyInfo, CommandResultAttribute>> Returned { get; }
 		public Type Arguments { get; }
 		public IReadOnlyList<KeyValuePair<PropertyInfo, CommandArgumentAttribute>> Properties { get; }
-		public ConstructorInfo Constructor { get; }
-		public IReadOnlyList<KeyValuePair<ParameterInfo, int>> Parameters { get; }
 
 		public bool IsFromProject { get; }
 		public string Commandlet => Attribute?.Commandlet ?? string.Empty;
@@ -28,8 +26,6 @@ namespace NexusPipeline.Commands
 			Result = generics[0]; Returned = Result.GetMarkedProperties<CommandResultAttribute>();
 			Arguments = generics[1]; Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
 
-			(Constructor, Parameters) = Arguments.FindConstructor(Properties.Select(p => p.Key));
-
 			IsFromProject = project;
 		}
 
@@ -41,8 +37,6 @@ namespace NexusPipeline.Commands
 				&& Returned != null
 				&& Arguments != null
 				&& Properties != null
-				&& Constructor != null
-				&& Parameters != null
 				&& !string.IsNullOrWhiteSpace(Commandlet);
 		}
 

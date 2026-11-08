@@ -7,12 +7,7 @@ namespace NexusPipeline.Commands
 
 	public abstract class CommandResult
 	{
-		[CommandResult] public Status Status { get; }
-
-		public CommandResult(Status status)
-		{
-			Status = status;
-		}
+		[CommandResult] public Status Status { get; init; } = Status.NotStarted;
 	}
 
 	public abstract class Command
