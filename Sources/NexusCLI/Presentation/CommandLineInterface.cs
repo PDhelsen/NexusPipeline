@@ -22,8 +22,8 @@ namespace NexusCLI.Presentation
 			{
 				_logger.Info("Enter a command:");
 
-				var token = _input.GetCancellable();
-				var input = _input.GetParseableInput();
+				var token = _input.CreateCancellable();
+				var input = _input.GetInput();
 
 				ExecutionResult result = await _executor.Execute(input, token);
 				HandleResult(result);
@@ -37,7 +37,7 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Execute(string[] args)
 		{
-			var token = _input.GetCancellable();
+			var token = _input.CreateCancellable();
 
 			ExecutionResult result = await _executor.Execute(args, token);
 			HandleResult(result);

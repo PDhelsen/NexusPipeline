@@ -28,16 +28,9 @@ namespace NexusPipeline.Common.Commands
 	{
 		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
 		{
-			if (args != null)
-			{
-				context.RecordMessage($"Hello with {args.First} {args.Second}");
-			}
-			else
-			{
-				context.RecordMessage($"Hello World");
-			}
+			context.RecordMessage($"Hello World {args?.First}");
+			await Task.Delay(args?.Second ?? 1000, context.GetCancellationToken());
 
-			await Task.Delay(1000);
 			return new DummyResult(Status.Succeeded);
 		}
 	}

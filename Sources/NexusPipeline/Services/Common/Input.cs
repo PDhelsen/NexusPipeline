@@ -2,8 +2,8 @@ namespace NexusPipeline.Services.Common
 {
 	public interface IInput
 	{
-		public string GetParseableInput();
+		public CancellationToken CreateCancellable();
 
-		public CancellationToken GetCancellable();
+		public string GetInput();
 	}
 }
