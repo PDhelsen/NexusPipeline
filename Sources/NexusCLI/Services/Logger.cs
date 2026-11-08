@@ -8,61 +8,36 @@ namespace NexusCLI.Services
 	[Service(ServiceLifetime.Singleton, typeof(ILogger))]
 	internal class Logger : ILogger
 	{
-		public void Info(string? message)
+		public void Info(string? message) => Print(message, LoggerStyle.Info);
+		public void Warn(string? message) => Print(message, LoggerStyle.Warning);
+		public void Error(string? message) => Print(message, LoggerStyle.Error);
+		public void Exception(Exception? message) => Print(message?.ToMessage(), LoggerStyle.Exception);
+
+		public void Print(string? message, LoggerStyle style = LoggerStyle.Info, bool trim = true)
 		{
 			if (message == null)
 			{
 				return;
 			}
 
-			Console.ForegroundColor = ConsoleColor.White;
-			Print(message, false);
-		}
-
-		public void Warn(string? message)
-		{
-			if (message == null)
+			if (trim)
 			{
-				return;
+				message = message.TrimEnd();
+				if (string.IsNullOrEmpty(message))
+				{
+					return;
+				}
 			}
 
-			Console.ForegroundColor = ConsoleColor.Yellow;
-			Print(message, false);
-		}
-
-		public void Error(string? message)
-		{
-			if (message == null)
+			bool error = style == LoggerStyle.Error || style == LoggerStyle.Exception;
+			Console.ForegroundColor = style switch
 			{
-				return;
-			}
-
-			Console.ForegroundColor = ConsoleColor.Red;
-			Print(message, true);
-		}
-
-		public void Exception(Exception? message)
-		{
-			if (message == null)
-			{
-				return;
-			}
-
-			Console.ForegroundColor = ConsoleColor.Magenta;
-			Print(message.ToMessage(), true);
-		}
-
-		private void Print(string? message, bool error)
-		{
-			if (message == null)
-			{
-				return;
-			}
-
-			if (error)
-			{
-
-			}
+				LoggerStyle.Info => ConsoleColor.White,
+				LoggerStyle.Warning => ConsoleColor.Yellow,
+				LoggerStyle.Error => ConsoleColor.Red,
+				LoggerStyle.Exception => ConsoleColor.Magenta,
+				_ => ConsoleColor.White
+			};
 
 			var stream = error ? Console.Error : Console.Out;
 			stream.WriteLine(message);

@@ -23,10 +23,12 @@ namespace NexusCLI.Presentation
 				_logger.Info("Enter a command:");
 
 				var token = _input.CreateCancellable();
-				var input = _input.GetInput();
+				var line = _input.GetInput();
 
-				ExecutionResult result = await _executor.Execute(input, token);
-				HandleResult(result);
+				_logger.Print(string.Empty, LoggerStyle.Info, false);
+
+				ExecutionResult result = await _executor.Execute(line, token);
+				HandleResult(line, result);
 
 				if (result.Terminate)
 				{
@@ -35,19 +37,33 @@ namespace NexusCLI.Presentation
 			}
 		}
 
-		public async Task<int> Execute(string[] args)
+		public async Task<int> Execute(string line)
 		{
 			var token = _input.CreateCancellable();
 
-			ExecutionResult result = await _executor.Execute(args, token);
-			HandleResult(result);
+			ExecutionResult result = await _executor.Execute(line, token);
+			HandleResult(line, result);
 
 			return result.ExitCode;
 		}
 
-		private void HandleResult(ExecutionResult result)
+		private void HandleResult(string line, ExecutionResult result)
 		{
+			_logger.Info($"Executed: {line} exited with {result.ExitCode} (Terminate: {result.Terminate})");
+			_logger.Info("Output:");
 			_logger.Info(result.Output);
+			if (!string.IsNullOrEmpty(result.Message))
+			{
+				_logger.Info("Message:");
+				_logger.Info(result.Message);
+			}
+			if (!string.IsNullOrEmpty(result.Files))
+			{
+				_logger.Info("Files:");
+				_logger.Info(result.Files);
+			}
+
+			_logger.Print(string.Empty, LoggerStyle.Info, false);
 		}
 	}
 }

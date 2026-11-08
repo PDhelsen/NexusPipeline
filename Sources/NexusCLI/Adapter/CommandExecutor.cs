@@ -1,16 +1,16 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Utils;
-using System.Globalization;
-using System.Reflection;
 using System.Text;
 
 namespace NexusCLI.Adapter
 {
 	public readonly record struct ExecutionResult(
-		string Output,
 		int ExitCode,
-		bool Terminate
+		bool Terminate,
+		string Output,
+		string Message,
+		string Files
 	);
 
 	public class CommandExecutor
@@ -24,40 +24,30 @@ namespace NexusCLI.Adapter
 			_commands = commands;
 		}
 
-		public Task<ExecutionResult> Execute(string? cmdline, CancellationToken token = default) =>
-			Execute(!string.IsNullOrEmpty(cmdline) ?
-					cmdline.Split(" ", StringSplitOptions.RemoveEmptyEntries) :
-					Array.Empty<string>(),
-				token);
-
-		public async Task<ExecutionResult> Execute(string[] args, CancellationToken token = default)
+		public async Task<ExecutionResult> Execute(string cmdline, CancellationToken token = default)
 		{
-			string command = args.Length > 0 ? args[0] : "";
-			Dictionary<string, string> values = args
-				.Skip(1)
-				.Select(arg => arg.Split("=", 2))
-				.ToDictionary(parts => parts[0], parts => parts[1]);
+			string[] tokens = Parser.Split(cmdline);
+			string commandlet = Parser.ExtractCommandlet(tokens);
+			CommandDescriptor descriptor = _commands.GetDescriptor(commandlet);
+			ParserArg[] args = Parser.BuildArgs(ref descriptor);
+			Dictionary<string, object?>? values = Parser.Parse(tokens, args);
 
-			CommandDescriptor descriptor = _commands.GetDescriptor(command);
-			CommandArgs? arguments = CreateArgument(ref descriptor, values);
-			PipelineResult result = await _pipeline.Execute(command, arguments, token);
-
-			string output = $"Executed: \"{string.Join(" ", args)}\" exited with code {result.ExitCode}.{Environment.NewLine}";
-			if (result.Result != null)
-			{
-				output += $"Result: {ParseResult(ref descriptor, result.Result)}";
-			}
-			if (!string.IsNullOrEmpty(result.Message))
-			{
-				output += $"Message: {result.Message}";
-			}
-
-			return new ExecutionResult(output, result.ExitCode, result.Status >= Status.Quitted);
+			CommandArgs? arguments = ParseArguments(ref descriptor, values);
+			PipelineResult result = await _pipeline.Execute(commandlet, arguments, token);
+			string output = ParseResult(ref descriptor, result.Result);
+			
+			return new ExecutionResult(
+				result.ExitCode,
+				result.Status >= Status.Quitted,
+				output,
+				result.Message,
+				string.Join(Environment.NewLine, result.Files)
+			);
 		}
 
-		private CommandArgs? CreateArgument(ref CommandDescriptor descriptor, Dictionary<string, string> values)
+		private CommandArgs? ParseArguments(ref CommandDescriptor descriptor, Dictionary<string, object?>? args)
 		{
-			if (!descriptor.IsValid())
+			if (!descriptor.IsValid() || args == null)
 			{
 				return null;
 			}
@@ -67,53 +57,48 @@ namespace NexusCLI.Adapter
 			{
 				var (parameter, index) = descriptor.Parameters[i];
 				var (property, attribute) = descriptor.Properties[index];
-				var name = property.Name.ToLower();
-				var missing = !values.TryGetValue(name, out var value) || string.IsNullOrEmpty(value);
 
-				if (missing && attribute.Required)
+				if (args.TryGetValue(property.Name, out var value))
 				{
-					throw new CommandException($"Missing required argument {name} for command {descriptor.Commandlet}");
-				}
+					Type expected = parameter.ParameterType;
+					Type actual = value?.GetType() ?? expected;
+					if (value != null && !expected.IsAssignableFrom(actual))
+					{
+						throw new CommandException($"Invalid type for argument '{property.Name}'");
+					}
 
-				arguments[i] = missing ? GetDefault(parameter) : GetValue(parameter, value!);
+					arguments[i] = value;
+				}
+				else if (attribute.Required)
+				{
+					throw new CommandException($"Missing required argument '{property.Name}'.");
+				}
+				else if (parameter.HasDefaultValue)
+				{
+					arguments[i] = parameter.DefaultValue;
+				}
+				else if (parameter.ParameterType.IsValueType && Nullable.GetUnderlyingType(parameter.ParameterType) == null)
+				{
+					arguments[i] = Activator.CreateInstance(parameter.ParameterType);
+				}
+				else
+				{
+					arguments[i] = null;
+				}
 			}
 
 			return (CommandArgs)descriptor.Constructor.Invoke(arguments);
-
-			static object? GetDefault(ParameterInfo parameter)
-			{
-				if (parameter.HasDefaultValue)
-				{
-					return parameter.DefaultValue;
-				}
-
-				Type type = parameter.ParameterType;
-				if (type.IsValueType && Nullable.GetUnderlyingType(type) == null)
-				{
-					return Activator.CreateInstance(type);
-				}
-
-				return null;
-			}
-
-			static object? GetValue(ParameterInfo parameter, string value)
-			{
-				Type type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
-
-				if (type.IsEnum)
-				{
-					return Enum.Parse(type, value, ignoreCase: true);
-				}
-
-				return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
-			}
 		}
 
-		private string ParseResult(ref CommandDescriptor descriptor, CommandResult result)
+		private string ParseResult(ref CommandDescriptor descriptor, CommandResult? result)
 		{
+			if (!descriptor.IsValid())
+			{
+				return string.Empty;
+			}
+
 			StringBuilder builder = new StringBuilder();
 
-			builder.AppendLine();
 			foreach (var (property, attribute) in descriptor.Returned)
 			{
 				object? value = property.GetValue(result);

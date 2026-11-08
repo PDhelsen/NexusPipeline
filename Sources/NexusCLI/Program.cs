@@ -11,6 +11,7 @@ namespace NexusCLI
 		private static async Task<int> Main(string[] args)
 		{
 			int exitCode = ExitCode.Success;
+			string line = Parser.Join(args);
 
 			Pipeline? pipeline = null;
 			CommandLineInterface? cli = null;
@@ -20,9 +21,9 @@ namespace NexusCLI
 				pipeline = CreatePipeline();
 				cli = CreateCLI(pipeline);
 
-				if (args.Length > 0)
+				if (!string.IsNullOrEmpty(line))
 				{
-					exitCode = await cli.Execute(args);
+					exitCode = await cli.Execute(line);
 				}
 				else
 				{
