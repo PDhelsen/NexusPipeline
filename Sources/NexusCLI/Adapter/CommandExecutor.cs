@@ -1,7 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Utils;
-using SharpYaml.Tokens;
 using System.Text;
 
 namespace NexusCLI.Adapter
