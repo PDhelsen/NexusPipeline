@@ -4,6 +4,6 @@ namespace NexusPipeline.Services.Common
 	{
 		public CancellationToken CreateCancellable();
 
-		public string GetInput();
+		public Task<string> GetInput();
 	}
 }

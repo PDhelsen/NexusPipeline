@@ -23,7 +23,7 @@ namespace NexusCLI.Presentation
 				_logger.Info("Enter a command:");
 
 				var token = _input.CreateCancellable();
-				var line = _input.GetInput();
+				var line = await _input.GetInput();
 
 				_logger.Print(string.Empty, LoggerStyle.Info, false);
 
