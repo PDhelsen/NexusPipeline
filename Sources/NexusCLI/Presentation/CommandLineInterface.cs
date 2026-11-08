@@ -49,17 +49,17 @@ namespace NexusCLI.Presentation
 
 		private void HandleResult(string line, ExecutionResult result)
 		{
-			_logger.Info($"Executed: {line} exited with {result.ExitCode} (Terminate: {result.Terminate})");
-			_logger.Info("Output:");
+			_logger.Important($"Executed: {line} exited with {result.ExitCode} (Terminate: {result.Terminate})");
+			_logger.Important("Output:");
 			_logger.Info(result.Output);
 			if (!string.IsNullOrEmpty(result.Message))
 			{
-				_logger.Info("Message:");
+				_logger.Important("Message:");
 				_logger.Info(result.Message);
 			}
 			if (!string.IsNullOrEmpty(result.Files))
 			{
-				_logger.Info("Files:");
+				_logger.Important("Files:");
 				_logger.Info(result.Files);
 			}
 

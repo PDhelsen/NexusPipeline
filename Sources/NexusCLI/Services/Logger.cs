@@ -9,6 +9,7 @@ namespace NexusCLI.Services
 	internal class Logger : ILogger
 	{
 		public void Info(string? message) => Print(message, LoggerStyle.Info);
+		public void Important(string? message) => Print(message, LoggerStyle.Important);
 		public void Warn(string? message) => Print(message, LoggerStyle.Warning);
 		public void Error(string? message) => Print(message, LoggerStyle.Error);
 		public void Exception(Exception? message) => Print(message?.ToMessage(), LoggerStyle.Exception);
@@ -33,6 +34,7 @@ namespace NexusCLI.Services
 			Console.ForegroundColor = style switch
 			{
 				LoggerStyle.Info => ConsoleColor.White,
+				LoggerStyle.Important => ConsoleColor.Green,
 				LoggerStyle.Warning => ConsoleColor.Yellow,
 				LoggerStyle.Error => ConsoleColor.Red,
 				LoggerStyle.Exception => ConsoleColor.Magenta,
