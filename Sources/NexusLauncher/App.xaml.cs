@@ -1,4 +1,4 @@
-using NexusLauncher.Adapter;
+using Microsoft.Extensions.DependencyInjection;
 using NexusLauncher.Presentation;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Utils;
@@ -15,15 +15,10 @@ namespace NexusLauncher
 		{
 			base.OnStartup(e);
 
-			DispatcherUnhandledException += HandleException;
+			DispatcherUnhandledException += OnException;
 
-			_pipeline = new Pipeline();
-			_pipeline.Run();
-
-			var executor = new OperationExecutor(_pipeline);
-			var window = new MainWindow(executor);
-
-			window.Show();
+			CreatePipeline();
+			CreateWindow();
 		}
 
 		protected override void OnExit(ExitEventArgs e)
@@ -32,14 +27,41 @@ namespace NexusLauncher
 
 			_pipeline?.Dispose();
 
-			DispatcherUnhandledException -= HandleException;
+			DispatcherUnhandledException -= OnException;
 		}
 
-		private void HandleException(object sender, DispatcherUnhandledExceptionEventArgs e)
+		private void OnException(object sender, DispatcherUnhandledExceptionEventArgs e)
 		{
 			e.Handled = true;
-			MessageBox.Show(e.Exception.ToString(), "Unhandled exception", MessageBoxButton.OK, MessageBoxImage.Error);
+			MessageBox.Show(e.Exception.ToMessage(), "Unhandled exception", MessageBoxButton.OK, MessageBoxImage.Error);
 			Shutdown(ExitCode.Error);
+		}
+
+		private void CreatePipeline()
+		{
+			if (_pipeline != null)
+			{
+				throw new FlowException("Pipeline is already created");
+			}
+
+			_pipeline = new Pipeline();
+
+			_pipeline.Services.AddService(typeof(MainWindow), lifetime: ServiceLifetime.Singleton);
+
+			_pipeline.Services.AddService(typeof(MainContext), lifetime: ServiceLifetime.Singleton);
+
+			_pipeline.Run();
+		}
+
+		private void CreateWindow()
+		{
+			if (_pipeline == null)
+			{
+				throw new FlowException("Pipeline is not yet created");
+			}
+
+			MainWindow = _pipeline.Services.Create<MainWindow>();
+			MainWindow.Show();
 		}
 	}
 }
