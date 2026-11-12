@@ -89,9 +89,9 @@ namespace NexusCLI.Services
 			return builder.ToString();
 		}
 
-		private void HandleResult(string line, string output, PipelineResult result)
+		private void HandleResult(string input, string output, PipelineResult result)
 		{
-			_logger.Important($"Executed: {line} exited with {result.Status} (ExitCode: {result.ExitCode})");
+			_logger.Important($"Executed: {input} exited with {result.Status} (ExitCode: {result.ExitCode})");
 			_logger.Important("Output:");
 			_logger.Info(output);
 			if (!string.IsNullOrEmpty(result.Message))
