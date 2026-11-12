@@ -1,19 +1,27 @@
-using NexusCLI.Adapter;
+using NexusCLI.Services;
 using NexusPipeline.Services.Common;
+using NexusPipeline.Utils;
 
 namespace NexusCLI.Presentation
 {
-	public class CommandLineInterface
+	public class CommandLineInterface : IDisposable
 	{
-		private readonly CommandExecutor _executor;
+		private readonly Runner _runner;
 		private readonly IInput _input;
 		private readonly ILogger _logger;
 
-		public CommandLineInterface(CommandExecutor executor, IInput input, ILogger logger)
+		public CommandLineInterface(Runner runner, IInput input, ILogger logger)
 		{
-			_executor = executor;
+			_runner = runner;
 			_input = input;
 			_logger = logger;
+
+			_logger.OnLog += Print;
+		}
+
+		public void Dispose()
+		{
+			_logger.OnLog -= Print;
 		}
 
 		public async Task<int> Run()
@@ -22,15 +30,13 @@ namespace NexusCLI.Presentation
 			{
 				_logger.Info("Enter a command:");
 
-				var token = _input.CreateCancellable();
+				var cancellable = _input.CreateCancellable();
 				var line = await _input.GetInput();
 
-				_logger.Print(string.Empty, LoggerStyle.Info, false);
+				_logger.Log(string.Empty, LoggerStyle.Info, false);
 
-				ExecutionResult result = await _executor.Execute(line, token);
-				HandleResult(line, result);
-
-				if (result.Terminate)
+				Result result = await _runner.Execute(line, cancellable);
+				if (result.Status.ShouldTerminate())
 				{
 					return result.ExitCode;
 				}
@@ -39,31 +45,25 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Execute(string line)
 		{
-			var token = _input.CreateCancellable();
-
-			ExecutionResult result = await _executor.Execute(line, token);
-			HandleResult(line, result);
-
+			Result result = await _runner.Execute(line);
 			return result.ExitCode;
 		}
 
-		private void HandleResult(string line, ExecutionResult result)
+		private void Print(string message, LoggerStyle style)
 		{
-			_logger.Important($"Executed: {line} exited with {result.ExitCode} (Terminate: {result.Terminate})");
-			_logger.Important("Output:");
-			_logger.Info(result.Output);
-			if (!string.IsNullOrEmpty(result.Message))
+			bool error = style == LoggerStyle.Error || style == LoggerStyle.Exception;
+			Console.ForegroundColor = style switch
 			{
-				_logger.Important("Message:");
-				_logger.Info(result.Message);
-			}
-			if (!string.IsNullOrEmpty(result.Files))
-			{
-				_logger.Important("Files:");
-				_logger.Info(result.Files);
-			}
+				LoggerStyle.Info => ConsoleColor.White,
+				LoggerStyle.Important => ConsoleColor.Green,
+				LoggerStyle.Warning => ConsoleColor.Yellow,
+				LoggerStyle.Error => ConsoleColor.Red,
+				LoggerStyle.Exception => ConsoleColor.Magenta,
+				_ => ConsoleColor.White
+			};
 
-			_logger.Print(string.Empty, LoggerStyle.Info, false);
+			var stream = error ? Console.Error : Console.Out;
+			stream.WriteLine(message);
 		}
 	}
 }

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Services;
 using NexusPipeline.Services.Common;
-using System.Text;
+using NexusPipeline.Utils;
 
 namespace NexusCLI.Services
 {
@@ -19,21 +19,55 @@ namespace NexusCLI.Services
 		public void Dispose()
 		{
 			Console.CancelKeyPress -= OnCancelKeyPressed;
-
 			_cancel?.Dispose();
 		}
 
 		private void OnCancelKeyPressed(object? sender, ConsoleCancelEventArgs e)
 		{
 			e.Cancel = true;
-			_cancel?.Cancel();
+			Cancel();
 		}
 
 		public CancellationToken CreateCancellable()
 		{
-			_cancel?.Dispose();
+			if (_cancel != null)
+			{
+				throw new FlowException("A cancellable is already active");
+			}
+
 			_cancel = new CancellationTokenSource();
 			return _cancel.Token;
+		}
+
+		public CancellationToken GetCancellable()
+		{
+			if (_cancel == null)
+			{
+				throw new FlowException("No cancellable available");
+			}
+
+			return _cancel.Token;
+		}
+
+		public void ReleaseCancellable()
+		{
+			if (_cancel == null)
+			{
+				throw new FlowException("No cancellable available");
+			}
+
+			_cancel.Dispose();
+			_cancel = null;
+		}
+
+		public void Cancel()
+		{
+			if (_cancel == null)
+			{
+				throw new FlowException("No cancellable available");
+			}
+
+			_cancel.Cancel();
 		}
 
 		public async Task<string> GetInput()

@@ -1,30 +1,32 @@
+using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Commands;
 using NexusPipeline.Pipeline;
+using NexusPipeline.Services;
+using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 using System.Text;
 
-namespace NexusCLI.Adapter
+namespace NexusCLI.Services
 {
-	public readonly record struct ExecutionResult(
-		int ExitCode,
-		bool Terminate,
-		string Output,
-		string Message,
-		string Files
-	);
+	public record struct Result(Status Status, int ExitCode);
 
-	public class CommandExecutor
+	[Service(ServiceLifetime.Singleton)]
+	public class Runner
 	{
-		private IPipeline _pipeline;
-		private ICommands _commands;
+		private readonly IPipeline _pipeline;
+		private readonly ICommands _commands;
+		private readonly IInput _input;
+		private readonly ILogger _logger;
 
-		public CommandExecutor(IPipeline pipeline, ICommands commands)
+		public Runner(IPipeline pipeline, ICommands commands, IInput input, ILogger logger)
 		{
 			_pipeline = pipeline;
 			_commands = commands;
+			_input = input;
+			_logger = logger;
 		}
 
-		public async Task<ExecutionResult> Execute(string cmdline, CancellationToken token = default)
+		public async Task<Result> Execute(string cmdline, CancellationToken cancellable = default)
 		{
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
@@ -32,17 +34,19 @@ namespace NexusCLI.Adapter
 			ParserArg[] args = Parser.BuildArgs(ref descriptor);
 			Dictionary<string, object?>? values = Parser.Parse(tokens, args);
 
+			if (cancellable == default)
+			{
+				cancellable = _input.CreateCancellable();
+			}
+
 			CommandArgs? arguments = ParseArguments(ref descriptor, values);
-			PipelineResult result = await _pipeline.Execute(commandlet, arguments, token);
+			PipelineResult result = await _pipeline.Execute(commandlet, arguments, cancellable);
 			string output = ParseResult(ref descriptor, result.Result);
-			
-			return new ExecutionResult(
-				result.ExitCode,
-				result.Status >= Status.Quitted,
-				output,
-				result.Message,
-				string.Join(Environment.NewLine, result.Files)
-			);
+
+			_input.ReleaseCancellable();
+
+			HandleResult(cmdline, output, result);
+			return new Result(result.Status, result.ExitCode);
 		}
 
 		private CommandArgs? ParseArguments(ref CommandDescriptor descriptor, Dictionary<string, object?>? args)
@@ -83,6 +87,25 @@ namespace NexusCLI.Adapter
 			}
 
 			return builder.ToString();
+		}
+
+		private void HandleResult(string line, string output, PipelineResult result)
+		{
+			_logger.Important($"Executed: {line} exited with {result.Status} (ExitCode: {result.ExitCode})");
+			_logger.Important("Output:");
+			_logger.Info(output);
+			if (!string.IsNullOrEmpty(result.Message))
+			{
+				_logger.Important("Message:");
+				_logger.Info(result.Message);
+			}
+			if (result.Files.Count > 0)
+			{
+				_logger.Important("Files:");
+				_logger.Info(string.Join(Environment.NewLine, result.Files));
+			}
+
+			_logger.Log(string.Empty, LoggerStyle.Info, false);
 		}
 	}
 }

@@ -85,5 +85,10 @@ namespace NexusPipeline.Utils
 
 			return Status.Succeeded;
 		}
+
+		public static bool ShouldTerminate(this Status status)
+		{
+			return status > Status.SucceededWithError;
+		}
 	}
 }

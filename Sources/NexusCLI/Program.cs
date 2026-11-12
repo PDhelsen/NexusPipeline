@@ -1,4 +1,3 @@
-using NexusCLI.Adapter;
 using NexusCLI.Presentation;
 using NexusPipeline.Pipeline;
 using NexusPipeline.Services.Common;
@@ -53,10 +52,7 @@ namespace NexusCLI
 
 		private static CommandLineInterface CreateCLI(Pipeline pipeline)
 		{
-			var services = pipeline.Services;
-
-			var executor = services.Create<CommandExecutor>();
-			var cli = services.Create<CommandLineInterface>(executor);
+			var cli = pipeline.Services.Create<CommandLineInterface>();
 
 			return cli;
 		}

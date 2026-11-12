@@ -9,7 +9,7 @@ namespace NexusPipeline.Pipeline
 	{
 		private Status _status;
 		private int _exitCode;
-		private CancellationToken _token;
+		private CancellationToken _cancellable;
 		private StringBuilder _messages;
 		private List<string> _files;
 
@@ -22,7 +22,7 @@ namespace NexusPipeline.Pipeline
 		{
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
-			_token = token;
+			_cancellable = token;
 			_messages = new StringBuilder();
 			_files = new List<string>();
 
@@ -53,14 +53,14 @@ namespace NexusPipeline.Pipeline
 			throw new QuitException(exitCode, message);
 		}
 
-		public void CheckCancellationToken()
+		public void CheckCancellable()
 		{
-			_token.ThrowIfCancellationRequested();
+			_cancellable.ThrowIfCancellationRequested();
 		}
 
-		public CancellationToken GetCancellationToken()
+		public CancellationToken GetCancellable()
 		{
-			return _token;
+			return _cancellable;
 		}
 
 		public void RecordMessage(string message)

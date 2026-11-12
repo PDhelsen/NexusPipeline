@@ -21,7 +21,7 @@ namespace NexusPipeline.Common.Commands
 		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
 		{
 			context.RecordMessage($"Hello World {args?.First}");
-			await Task.Delay(args?.Second ?? 1000, context.GetCancellationToken());
+			await Task.Delay(args?.Second ?? 1000, context.GetCancellable());
 
 			return new DummyResult()
 			{
@@ -40,10 +40,10 @@ namespace NexusPipeline.Common.Commands
 
 		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
 		{
-			var result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellationToken());
+			var result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellationToken());
+			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
 			AggregateAndPropagateResult(context, result);
 
 			return new DummyResult()

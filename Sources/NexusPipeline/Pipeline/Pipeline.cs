@@ -8,12 +8,15 @@ namespace NexusPipeline.Pipeline
 {
 	public interface IPipeline
 	{
-		public Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
+		public Command? Current { get; }
+		public bool IsRunning { get; }
+
+		public Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken cancellable = default)
 			where TCommand : Command<TResult, TArgs>
 			where TResult : CommandResult
 			where TArgs : CommandArgs;
 
-		public Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken token = default);
+		public Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken cancellable = default);
 	}
 
 	public sealed class Pipeline : IPipeline, IDisposable
@@ -21,6 +24,9 @@ namespace NexusPipeline.Pipeline
 		public ConfigurationsRegistry Configurations { get; } = new ConfigurationsRegistry();
 		public ServicesRegistry Services { get; } = new ServicesRegistry();
 		public CommandsRegistry Commands { get; } = new CommandsRegistry();
+
+		public Command? Current { get; private set; } = null;
+		public bool IsRunning => Current != null;
 
 		public void Run()
 		{
@@ -72,7 +78,7 @@ namespace NexusPipeline.Pipeline
 			return new PipelineResult<TResult>(result);
 		}
 
-		public async Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken token = default)
+		public async Task<PipelineResult> Execute(string commandlet, CommandArgs? args = null, CancellationToken cancellable = default)
 		{
 			CommandDescriptor descriptor = Commands.GetDescriptor(commandlet);
 			if (args != null && args.GetType() != descriptor.Arguments)
@@ -80,26 +86,25 @@ namespace NexusPipeline.Pipeline
 				throw new CommandException($"Invalid command dispatch {commandlet}. The provided args doesn't match the expected type.");
 			}
 
-			return await Execute(descriptor.Command, args, token).ConfigureAwait(false);
+			return await Execute(descriptor.Command, args, cancellable).ConfigureAwait(false);
 		}
 
-		private async Task<PipelineResult> Execute(Type type, CommandArgs? args = null, CancellationToken token = default)
+		private async Task<PipelineResult> Execute(Type type, CommandArgs? args = null, CancellationToken cancellable = default)
 		{
-			PipelineContext context = new PipelineContext(Configurations, token);
+			PipelineContext context = new PipelineContext(Configurations, cancellable);
 			CommandResult? result = null;
-			Command? command = null;
 
 			try
 			{
-				context.CheckCancellationToken();
+				context.CheckCancellable();
 				if (type == null)
 				{
 					context.RecordMessage("Skip execution because no command were requested");
 					return context.BuildResult();
 				}
 
-				command = (Command)Services.Create(type);
-				result = await command.Execute(context, args);
+				Current = (Command)Services.Create(type);
+				result = await Current.Execute(context, args);
 
 				context.UpdateStatus(result.Status);
 			}
@@ -119,6 +124,7 @@ namespace NexusPipeline.Pipeline
 				context.RecordMessage(exception.ToMessage());
 			}
 
+			Current = null;
 			return context.BuildResult(result);
 		}
 	}
