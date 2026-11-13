@@ -8,9 +8,6 @@ namespace NexusPipeline.Pipeline
 {
 	public interface IPipeline
 	{
-		public Command? Current { get; }
-		public bool IsRunning { get; }
-
 		public Task<PipelineResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken cancellable = default)
 			where TCommand : Command<TResult, TArgs>
 			where TResult : CommandResult
@@ -24,9 +21,6 @@ namespace NexusPipeline.Pipeline
 		public ConfigurationsRegistry Configurations { get; } = new ConfigurationsRegistry();
 		public ServicesRegistry Services { get; } = new ServicesRegistry();
 		public CommandsRegistry Commands { get; } = new CommandsRegistry();
-
-		public Command? Current { get; private set; } = null;
-		public bool IsRunning => Current != null;
 
 		public void Run()
 		{
@@ -93,6 +87,8 @@ namespace NexusPipeline.Pipeline
 		{
 			PipelineContext context = new PipelineContext(Configurations, cancellable);
 			CommandResult? result = null;
+			Command? command = null;
+
 
 			try
 			{
@@ -103,8 +99,8 @@ namespace NexusPipeline.Pipeline
 					return context.BuildResult();
 				}
 
-				Current = (Command)Services.Create(type);
-				result = await Current.Execute(context, args);
+				command = (Command)Services.Create(type);
+				result = await command.Execute(context, args);
 
 				context.UpdateStatus(result.Status);
 			}
@@ -124,7 +120,6 @@ namespace NexusPipeline.Pipeline
 				context.RecordMessage(exception.ToMessage());
 			}
 
-			Current = null;
 			return context.BuildResult(result);
 		}
 	}

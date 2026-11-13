@@ -1,6 +1,4 @@
 using NexusPipeline.Commands;
-using NexusPipeline.Configuration;
-using System;
 using System.Reflection;
 using System.Runtime.Loader;
 
@@ -94,6 +92,16 @@ namespace NexusPipeline.Utils
 				.ToArray();
 
 			return constructor.Invoke(arguments);
+		}
+
+		public static string GetCommandlet(Type type)
+		{
+			if (!type.IsAssignableTo(typeof(Command)))
+			{
+				return string.Empty;
+			}
+
+			return type.GetCustomAttribute<CommandAttribute>()?.Commandlet ?? type.Name;
 		}
 	}
 }
