@@ -4,8 +4,11 @@ namespace NexusLauncher.Presentation
 {
 	public class MainContext : ObservableObject
 	{
-		public MainContext()
+		public RunnerContext Runner { get; }
+
+		public MainContext(RunnerContext runner)
 		{
+			Runner = runner;
 		}
 	}
 }
