@@ -32,7 +32,6 @@ namespace NexusLauncher.Presentation
 		private void Refresh()
 		{
 			OnPropertyChanged(nameof(Running));
-			ExecuteCommand.NotifyCanExecuteChanged();
 			CancelCommand.NotifyCanExecuteChanged();
 		}
 
@@ -42,17 +41,6 @@ namespace NexusLauncher.Presentation
 			{
 				Logs.Add(message);
 			});
-		}
-
-		[RelayCommand(CanExecute = nameof(CanExecute))]
-		private void Execute()
-		{
-			_runner.Execute();
-		}
-
-		private bool CanExecute()
-		{
-			return !_runner.IsRunning;
 		}
 
 		[RelayCommand(CanExecute = nameof(CanCancel))]

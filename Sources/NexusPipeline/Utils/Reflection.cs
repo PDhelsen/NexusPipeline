@@ -95,13 +95,15 @@ namespace NexusPipeline.Utils
 		}
 
 		public static string GetCommandlet(Type type)
+			=> GetCommandlet(type, type.GetCustomAttribute<CommandAttribute>());
+		public static string GetCommandlet(Type type, CommandAttribute? attribute)
 		{
 			if (!type.IsAssignableTo(typeof(Command)))
 			{
 				return string.Empty;
 			}
 
-			return type.GetCustomAttribute<CommandAttribute>()?.Commandlet ?? type.Name;
+			return attribute?.Commandlet ?? type.Name;
 		}
 	}
 }

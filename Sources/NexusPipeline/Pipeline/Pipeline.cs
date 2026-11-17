@@ -45,7 +45,7 @@ namespace NexusPipeline.Pipeline
 			}
 
 			Services.AddService<IPipeline>(this);
-			Services.AddService<IConfiguration>(Configurations);
+			Services.AddService<IConfigurations>(Configurations);
 			Services.AddService<IServices>(Services);
 			Services.AddService<ICommands>(Commands);
 			Services.Initialize();

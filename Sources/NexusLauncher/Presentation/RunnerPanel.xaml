@@ -19,14 +19,12 @@
 				<ColumnDefinition Width="*"/>
 				<ColumnDefinition Width="200"/>
 				<ColumnDefinition Width="200"/>
-				<ColumnDefinition Width="200"/>
 			</Grid.ColumnDefinitions>
 
 			<TextBlock Grid.Column="0" Text="Running: " VerticalAlignment="Center" Margin="5,0"/>
 			<TextBlock Grid.Column="1" Text="{Binding Running}" VerticalAlignment="Center" Margin="5,0"/>
-			<Button Grid.Column="2" Content="Execute" Command="{Binding ExecuteCommand}" Width="150" Height="50" Margin="5"/>
-			<Button Grid.Column="3" Content="Cancel" Command="{Binding CancelCommand}" Width="150" Height="50" Margin="5"/>
-			<Button Grid.Column="4" Content="Clear" Command="{Binding ClearCommand}" Width="150" Height="50" Margin="5"/>
+			<Button Grid.Column="2" Content="Cancel" Command="{Binding CancelCommand}" Width="150" Height="50" Margin="5"/>
+			<Button Grid.Column="3" Content="Clear" Command="{Binding ClearCommand}" Width="150" Height="50" Margin="5"/>
 		</Grid>
 
 		<ListBox Grid.Row="1" ItemsSource="{Binding Logs}"  HorizontalContentAlignment="Stretch">

@@ -8,5 +8,13 @@
         Title="NexusLauncher"
 		Width="1920" Height="1080">
 
-	<ContentControl Content="{Binding Runner}" />
+	<Grid>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="300" />
+		</Grid.RowDefinitions>
+
+		<ContentControl Grid.Row="0" Content="{Binding Commands}" />
+		<ContentControl Grid.Row="1" Content="{Binding Runner}" />
+	</Grid>
 </Window>

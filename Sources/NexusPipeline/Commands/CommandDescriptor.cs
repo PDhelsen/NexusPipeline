@@ -13,7 +13,7 @@ namespace NexusPipeline.Commands
 		public IReadOnlyList<KeyValuePair<PropertyInfo, CommandArgumentAttribute>> Properties { get; }
 
 		public bool IsFromProject { get; }
-		public string Commandlet => Attribute?.Commandlet ?? string.Empty;
+		public string Commandlet => Reflection.GetCommandlet(Command, Attribute);
 
 		public CommandDescriptor(Type command, CommandAttribute attribute, bool project)
 		{

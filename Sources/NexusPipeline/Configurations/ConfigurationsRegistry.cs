@@ -4,6 +4,8 @@ namespace NexusPipeline.Configuration
 {
 	public interface IConfigurations
 	{
+		public event Action<ConfigurationProject?> OnProjectChanged;
+
 		public void AddProject(string path);
 		public void RemoveProject(string path);
 		public IConfigurationProject? GetProject(string path);

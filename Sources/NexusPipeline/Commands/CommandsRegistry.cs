@@ -8,6 +8,7 @@ namespace NexusPipeline.Commands
 	{
 		public CommandDescriptor GetDescriptor(Type command);
 		public CommandDescriptor GetDescriptor(string commandlet);
+		public IReadOnlyCollection<CommandDescriptor> GetAllDescriptors();
 	}
 
 	public sealed class CommandsRegistry : ICommands
@@ -55,6 +56,11 @@ namespace NexusPipeline.Commands
 		public CommandDescriptor GetDescriptor(string commandlet)
 		{
 			return _collection.Where(d => d.Commandlet == commandlet).FirstOrDefault();
+		}
+
+		public IReadOnlyCollection<CommandDescriptor> GetAllDescriptors()
+		{
+			return _collection;
 		}
 	}
 }
