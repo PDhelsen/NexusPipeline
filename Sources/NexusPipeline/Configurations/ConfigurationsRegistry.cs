@@ -6,6 +6,10 @@ namespace NexusPipeline.Configuration
 	{
 		public event Action<ConfigurationProject?> OnProjectChanged;
 
+		public IConfigurationPipeline Pipeline { get; }
+		public IConfigurationUser User { get; }
+		public IConfigurationProject? Project { get; }
+
 		public void AddProject(string path);
 		public void RemoveProject(string path);
 		public IConfigurationProject? GetProject(string path);
@@ -20,9 +24,9 @@ namespace NexusPipeline.Configuration
 		private ConfigurationUser? _user = null;
 		private Dictionary<string, ConfigurationProject>? _projects = null;
 
-		public ConfigurationPipeline Pipeline => _pipeline ?? throw new FlowException("Configuration Registry is not initialized yet");
-		public ConfigurationUser User => _user ?? throw new FlowException("Configuration Registry is not initialized yet");
-		public ConfigurationProject? Project => TryGetProject(User.Active);
+		public IConfigurationPipeline Pipeline => _pipeline ?? throw new FlowException("Configuration Registry is not initialized yet");
+		public IConfigurationUser User => _user ?? throw new FlowException("Configuration Registry is not initialized yet");
+		public IConfigurationProject? Project => GetProject(User.Active);
 
 		internal void Initialize(string root)
 		{

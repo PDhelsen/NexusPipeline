@@ -1,5 +1,5 @@
 using NexusCLI.Presentation;
-using NexusPipeline.Pipeline;
+using NexusPipeline;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 

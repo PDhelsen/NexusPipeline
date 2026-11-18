@@ -1,5 +1,5 @@
-using NexusPipeline.Pipeline;
 using NexusPipeline.Commands;
+using NexusPipeline.Runner;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Common.Commands
@@ -18,7 +18,7 @@ namespace NexusPipeline.Common.Commands
 	[Command("dummy")]
 	public class Dummy : Command<DummyResult, DummyArgs>
 	{
-		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
+		protected override async Task<DummyResult> Execute(RunnerContext context, DummyArgs? args)
 		{
 			context.RecordMessage($"Hello World {args?.First}");
 			await Task.Delay(args?.Second ?? 1000, context.GetCancellable());
@@ -34,16 +34,16 @@ namespace NexusPipeline.Common.Commands
 	[Command("dummyworkflow")]
 	public class DummyWorkflow : CommandWorkflow<DummyResult, DummyArgs>
 	{
-		public DummyWorkflow(IPipeline pipeline) : base(pipeline)
+		public DummyWorkflow(IRunner runner) : base(runner)
 		{
 		}
 
-		protected override async Task<DummyResult> Execute(PipelineContext context, DummyArgs? args)
+		protected override async Task<DummyResult> Execute(RunnerContext context, DummyArgs? args)
 		{
-			var result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
+			var result = await _runner.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _pipeline.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
+			result = await _runner.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
 			AggregateAndPropagateResult(context, result);
 
 			return new DummyResult()

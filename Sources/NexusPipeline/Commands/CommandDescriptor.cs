@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace NexusPipeline.Commands
 {
-	public readonly struct CommandDescriptor : IEquatable<CommandDescriptor>
+	public class CommandDescriptor : IEquatable<CommandDescriptor>
 	{
 		public Type Command { get; }
 		public CommandAttribute Attribute { get; }
@@ -40,9 +40,9 @@ namespace NexusPipeline.Commands
 				&& !string.IsNullOrWhiteSpace(Commandlet);
 		}
 
-		public bool Equals(CommandDescriptor other)
+		public bool Equals(CommandDescriptor? other)
 		{
-			return StringComparer.OrdinalIgnoreCase.Equals(Commandlet, other.Commandlet);
+			return StringComparer.OrdinalIgnoreCase.Equals(Commandlet, other?.Commandlet);
 		}
 
 		public override bool Equals(object? obj)
@@ -55,7 +55,7 @@ namespace NexusPipeline.Commands
 			return StringComparer.OrdinalIgnoreCase.GetHashCode(Commandlet);
 		}
 
-		public static bool operator ==(CommandDescriptor left, CommandDescriptor right) => left.Equals(right);
-		public static bool operator !=(CommandDescriptor left, CommandDescriptor right) => !left.Equals(right);
+		public static bool operator ==(CommandDescriptor? left, CommandDescriptor? right) => left.Equals(right);
+		public static bool operator !=(CommandDescriptor? left, CommandDescriptor? right) => !left.Equals(right);
 	}
 }

@@ -4,28 +4,19 @@ using System.CommandLine.Parsing;
 using System.Reflection;
 
 using Commandlet = System.CommandLine.Command;
+using CommandResult = NexusPipeline.Commands.CommandResult;
 
 namespace NexusPipeline.Utils
 {
-	public struct ParserArg
-	{
-		public readonly string Name;
-		public readonly Type Type;
-		public readonly bool Required;
-
-		internal Option? Option;
-
-		public ParserArg(string name, Type type, bool required)
-		{
-			Name = name;
-			Type = type;
-			Required = required;
-			Option = null;
-		}
-	}
-
 	public static class Parser
 	{
+		public struct Arg
+		{
+			public string Name;
+			public Type Type;
+			public Option Option;
+		}
+
 		public const string Separator = " ";
 		private static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
 
@@ -55,50 +46,34 @@ namespace NexusPipeline.Utils
 			return commandlet;
 		}
 
-		public static ParserArg[] BuildArgs(ref CommandDescriptor descriptor)
+		public static Dictionary<string, object?>? ParseCommand(CommandDescriptor? descriptor, string[] tokens)
 		{
-			if (!descriptor.IsValid())
-			{
-				return Array.Empty<ParserArg>();
-			}
-
-			return descriptor.Properties
-				.Select(p => new ParserArg(
-					p.Key.Name,
-					p.Key.PropertyType,
-					p.Value.Required))
-				.ToArray();
-		}
-
-		public static Dictionary<string, object?>? Parse(string[] tokens, ParserArg[] args)
-		{
-			if (args.Length == 0 || args.Select(a => a.Name).Distinct(Comparer).Count() != args.Length)
+			if (descriptor == null || !descriptor.IsValid())
 			{
 				return null;
 			}
 
-			var command = new Commandlet(ExtractCommandlet(tokens));
-			for (int a = 0; a < args.Length; a++)
-			{
-				ParserArg arg = args[a];
+			var command = new Commandlet(descriptor.Commandlet);
+			var args = new List<Arg>(descriptor.Properties.Count);
 
-				Type optionType = typeof(Option<>).MakeGenericType(arg.Type);
+			foreach (var (property, attribute) in descriptor.Properties)
+			{
+				Type optionType = typeof(Option<>).MakeGenericType(property.PropertyType);
 				object[] optionArgs = new object[]
 				{
-					$"-{arg.Name.ToLowerInvariant()}"
+					$"-{property.Name.ToLowerInvariant()}"
 				};
 
 				Option? option = (Option?)Activator.CreateInstance(optionType, optionArgs);
 				if (option == null)
 				{
-					return null;
+					continue;
 				}
 
-				option.Required = arg.Required;
-				command.Options.Add(option);
+				option.Required = attribute.Required;
 
-				arg.Option = option;
-				args[a] = arg;
+				args.Add(new Arg() { Name = property.Name, Type = property.PropertyType, Option = option });
+				command.Options.Add(option);
 			}
 
 			ParseResult result = command.Parse(tokens);
@@ -110,7 +85,47 @@ namespace NexusPipeline.Utils
 			return args.ToDictionary(arg => arg.Name, arg => GetValue(result, ref arg), Comparer);
 		}
 
-		private static object? GetValue(ParseResult result, ref ParserArg arg)
+		public static CommandArgs? ParseArguments(CommandDescriptor? descriptor, Dictionary<string, object?>? args)
+		{
+			if (descriptor == null || !descriptor.IsValid() || args == null)
+			{
+				return null;
+			}
+
+			CommandArgs? instance = (CommandArgs?)Activator.CreateInstance(descriptor.Arguments);
+			foreach (var (property, attribute) in descriptor.Properties)
+			{
+				if (args.TryGetValue(property.Name, out var value))
+				{
+					property.SetValue(instance, value);
+				}
+				else if (attribute.Required)
+				{
+					throw new CommandException($"Missing required argument '{property.Name}'.");
+				}
+			}
+
+			return instance;
+		}
+
+		public static Dictionary<string, string> ParseResult(CommandDescriptor? descriptor, CommandResult? result)
+		{
+			if (descriptor == null || !descriptor.IsValid() || result == null)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			Dictionary<string, string> outputs = new Dictionary<string, string>();
+			foreach (var (property, attribute) in descriptor.Returned)
+			{
+				object? value = property.GetValue(result);
+				outputs.Add(property.Name, value?.ToString() ?? "<none>");
+			}
+
+			return outputs;
+		}
+
+		private static object? GetValue(ParseResult result, ref Arg arg)
 		{
 			MethodInfo method = typeof(Parser)
 				.GetMethod(nameof(GetValue),

@@ -1,4 +1,4 @@
-using NexusCLI.Services;
+using NexusPipeline.Runner;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
@@ -6,11 +6,11 @@ namespace NexusCLI.Presentation
 {
 	public class CommandLineInterface : IDisposable
 	{
-		private readonly Runner _runner;
+		private readonly IRunner _runner;
 		private readonly IInput _input;
 		private readonly ILogger _logger;
 
-		public CommandLineInterface(Runner runner, IInput input, ILogger logger)
+		public CommandLineInterface(IRunner runner, IInput input, ILogger logger)
 		{
 			_runner = runner;
 			_input = input;
@@ -35,7 +35,10 @@ namespace NexusCLI.Presentation
 
 				_logger.Log(string.Empty, LoggerStyle.Info, false);
 
-				Result result = await _runner.Execute(line, cancellable);
+				RunnerResults result = await _runner.Execute(line, cancellable);
+				DisplayResult(line, result);
+
+				_input.ReleaseCancellable();
 				if (result.Status.ShouldTerminate())
 				{
 					return result.ExitCode;
@@ -45,8 +48,32 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Execute(string line)
 		{
-			Result result = await _runner.Execute(line);
+			RunnerResults result = await _runner.Execute(line);
+			DisplayResult(line, result);
+
 			return result.ExitCode;
+		}
+
+		private void DisplayResult(string cmdline, RunnerResults result)
+		{
+			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
+			_logger.Important("Output:");
+			foreach (var (field, value) in result.Result)
+			{
+				_logger.Info($"{field}: {value}");
+			}
+			if (!string.IsNullOrEmpty(result.Message))
+			{
+				_logger.Important("Message:");
+				_logger.Info(result.Message);
+			}
+			if (result.Files.Count > 0)
+			{
+				_logger.Important("Files:");
+				_logger.Info(string.Join(Environment.NewLine, result.Files));
+			}
+
+			_logger.Log(string.Empty, LoggerStyle.Info, false);
 		}
 
 		private void Print(string message, LoggerStyle style)

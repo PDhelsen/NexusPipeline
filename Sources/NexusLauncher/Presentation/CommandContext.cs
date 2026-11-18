@@ -3,7 +3,11 @@ using CommunityToolkit.Mvvm.Input;
 using NexusLauncher.Services;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
+using NexusPipeline.Runner;
+using NexusPipeline.Services.Common;
+using NexusPipeline.Utils;
 using System.Collections.ObjectModel;
+using System.Text;
 
 namespace NexusLauncher.Presentation
 {
@@ -26,13 +30,15 @@ namespace NexusLauncher.Presentation
 
 		private readonly ICommands _commands;
 		private readonly IConfigurations _configurations;
-		private readonly Runner _runner;
+		private readonly IRunner _runner;
+		private readonly ILogger _logger;
 
-		public CommandContext(ICommands commands, IConfigurations configurations, Runner runner)
+		public CommandContext(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
 		{
 			_commands = commands;
 			_configurations = configurations;
 			_runner = runner;
+			_logger = logger;
 
 			_configurations.OnProjectChanged += Refresh;
 			Refresh(null);
@@ -73,26 +79,53 @@ namespace NexusLauncher.Presentation
 		}
 
 		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
-		private void Execute()
+		private async Task Execute()
 		{
 			if (Selected == null)
 			{
 				return;
 			}
 
-			List<string> tokens = new List<string>() { Selected.Label };
+			StringBuilder builder = new StringBuilder();
+			builder.Append(Selected.Label);
 			foreach (var field in Selected.Fields)
 			{
-				tokens.Add($"-{field.Label.ToLower()}");
-				tokens.Add(field.Value);
+				builder.Append(Parser.Separator);
+				builder.Append($"-{field.Label.ToLower()}");
+				builder.Append(Parser.Separator);
+				builder.Append($"\"{field.Value}\"");
 			}
 
-			_runner.Execute(Selected.Label, tokens.ToArray());
+			var commandline = builder.ToString();
+			var result = await _runner.Execute(commandline);
+			DisplayResult(commandline, result);
 		}
 
 		private bool CanExecuteExecute()
 		{
 			return Selected != null && !_runner.IsRunning;
+		}
+
+		private void DisplayResult(string cmdline, RunnerResults result)
+		{
+			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
+			_logger.Important("Output:");
+			foreach (var (field, value) in result.Result)
+			{
+				_logger.Info($"{field}: {value}");
+			}
+			if (!string.IsNullOrEmpty(result.Message))
+			{
+				_logger.Important("Message:");
+				_logger.Info(result.Message);
+			}
+			if (result.Files.Count > 0)
+			{
+				_logger.Important("Files:");
+				_logger.Info(string.Join(Environment.NewLine, result.Files));
+			}
+
+			_logger.Log(string.Empty, LoggerStyle.Info, false);
 		}
 	}
 }

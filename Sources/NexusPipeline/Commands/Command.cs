@@ -1,4 +1,4 @@
-using NexusPipeline.Pipeline;
+using NexusPipeline.Runner;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Commands
@@ -12,7 +12,7 @@ namespace NexusPipeline.Commands
 
 	public abstract class Command
 	{
-		internal abstract Task<CommandResult> Execute(PipelineContext context, CommandArgs? args);
+		internal abstract Task<CommandResult> Execute(RunnerContext context, CommandArgs? args);
 
 		public override string ToString() => GetCommandlet();
 
@@ -28,32 +28,32 @@ namespace NexusPipeline.Commands
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
-		internal override async Task<CommandResult> Execute(PipelineContext context, CommandArgs? args)
+		internal override async Task<CommandResult> Execute(RunnerContext context, CommandArgs? args)
 		{
 			return await Execute(context, (TArgs?)args);
 		}
 
-		protected abstract Task<TResult> Execute(PipelineContext context, TArgs? args);
+		protected abstract Task<TResult> Execute(RunnerContext context, TArgs? args);
 	}
 
 	public abstract class CommandWorkflow<TResult, TArgs> : Command<TResult, TArgs>
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
-		protected readonly IPipeline _pipeline;
+		protected readonly IRunner _runner;
 
-		public CommandWorkflow(IPipeline pipeline)
+		public CommandWorkflow(IRunner runner)
 		{
-			_pipeline = pipeline;
+			_runner = runner;
 		}
 
-		protected void AggregateAndPropagateResult(PipelineContext context, PipelineResult result, bool updateStatus = true)
+		protected void AggregateAndPropagateResult(RunnerContext context, RunnerResult result, bool updateStatus = true)
 		{
 			AggregateResultData(context, result);
 			PropagateResultStatus(context, result, updateStatus);
 		}
 
-		protected void AggregateResultData(PipelineContext context, PipelineResult result)
+		protected void AggregateResultData(RunnerContext context, RunnerResult result)
 		{
 			if (!string.IsNullOrEmpty(result.Message))
 			{
@@ -66,7 +66,7 @@ namespace NexusPipeline.Commands
 			}
 		}
 
-		protected void PropagateResultStatus(PipelineContext context, PipelineResult result, bool updateStatus)
+		protected void PropagateResultStatus(RunnerContext context, RunnerResult result, bool updateStatus)
 		{
 			switch (result.Status)
 			{

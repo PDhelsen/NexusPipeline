@@ -3,9 +3,14 @@ using NexusPipeline.Configuration;
 using NexusPipeline.Utils;
 using System.Text;
 
-namespace NexusPipeline.Pipeline
+namespace NexusPipeline.Runner
 {
-	public sealed class PipelineContext
+	public enum RunnerState
+	{
+		NotRunning, BeforeRunning, StartRunning, StopRunning, AfterRunning
+	}
+
+	public sealed class RunnerContext
 	{
 		private Status _status;
 		private int _exitCode;
@@ -18,7 +23,7 @@ namespace NexusPipeline.Pipeline
 		public IConfigurationProject? Project { get; }
 		public Paths Paths { get; }
 
-		internal PipelineContext(ConfigurationsRegistry configs, CancellationToken token)
+		internal RunnerContext(IConfigurations configs, CancellationToken token)
 		{
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
@@ -32,10 +37,10 @@ namespace NexusPipeline.Pipeline
 			Paths = new Paths(Project?.Root ?? string.Empty, true);
 		}
 
-		internal PipelineResult BuildResult(CommandResult? result = null)
+		internal RunnerResult BuildResult(CommandResult? result = null)
 		{
 			Paths.Dispose();
-			return new PipelineResult(_status, _exitCode, _messages.ToString(), _files, result);
+			return new RunnerResult(_status, _exitCode, _messages.ToString(), _files, result);
 		}
 
 		internal void UpdateStatus(Status status, int? exitCode = null)
