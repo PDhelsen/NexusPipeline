@@ -42,10 +42,10 @@ namespace NexusPipeline
 			Services.AddService<IExecutor>(Executor);
 			Services.Initialize();
 
+			Executor.Initialize(this);
+
 			Configurations.OnProjectChanged += Commands.AddCommands;
 			Configurations.SetActiveProject(Configurations.User.Active, true);
-
-			Executor.Initialize(this);
 		}
 
 		public void Dispose()
