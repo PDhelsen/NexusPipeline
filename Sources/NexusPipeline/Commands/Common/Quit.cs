@@ -1,4 +1,4 @@
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Commands.Common
@@ -6,7 +6,7 @@ namespace NexusPipeline.Commands.Common
 	[Command("quit")]
 	public class QuitCommand : Command<DefaultResult, EmptyArgs>
 	{
-		protected override Task<DefaultResult> Execute(RunnerContext context, EmptyArgs? args)
+		protected override Task<DefaultResult> Execute(ExecutorContext context, EmptyArgs? args)
 		{
 			context.Quit();
 			return Task.FromResult(new DefaultResult()

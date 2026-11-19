@@ -1,6 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Services;
 using NexusPipeline.Utils;
 using System.Reflection;
@@ -12,9 +12,9 @@ namespace NexusPipeline
 		public ConfigurationsRegistry Configurations { get; } = new ConfigurationsRegistry();
 		public ServicesRegistry Services { get; } = new ServicesRegistry();
 		public CommandsRegistry Commands { get; } = new CommandsRegistry();
-		public RunnerExecutor Runner { get; } = new RunnerExecutor();
+		public Executor Executor { get; } = new Executor();
 
-		public void Run()
+		public void Create()
 		{
 			Configurations.Initialize(Paths.WorkingDirectory);
 
@@ -39,20 +39,20 @@ namespace NexusPipeline
 			Services.AddService<IConfigurations>(Configurations);
 			Services.AddService<IServices>(Services);
 			Services.AddService<ICommands>(Commands);
-			Services.AddService<IRunner>(Runner);
+			Services.AddService<IExecutor>(Executor);
 			Services.Initialize();
 
 			Configurations.OnProjectChanged += Commands.AddCommands;
 			Configurations.SetActiveProject(Configurations.User.Active, true);
 
-			Runner.Initialize(this);
+			Executor.Initialize(this);
 		}
 
 		public void Dispose()
 		{
 			Configurations.OnProjectChanged -= Commands.AddCommands;
 
-			Runner.Shutdown();
+			Executor.Shutdown();
 			Commands.Shutdown();
 			Services.Shutdown();
 			Configurations.Shutdown();

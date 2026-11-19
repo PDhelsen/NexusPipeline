@@ -1,4 +1,4 @@
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Commands
@@ -12,39 +12,39 @@ namespace NexusPipeline.Commands
 
 	public abstract class Command
 	{
-		internal abstract Task<CommandResult> Execute(RunnerContext context, CommandArgs? args);
+		internal abstract Task<CommandResult> Execute(ExecutorContext context, CommandArgs? args);
 	}
 
 	public abstract class Command<TResult, TArgs> : Command
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
-		internal override async Task<CommandResult> Execute(RunnerContext context, CommandArgs? args)
+		internal override async Task<CommandResult> Execute(ExecutorContext context, CommandArgs? args)
 		{
 			return await Execute(context, (TArgs?)args);
 		}
 
-		protected abstract Task<TResult> Execute(RunnerContext context, TArgs? args);
+		protected abstract Task<TResult> Execute(ExecutorContext context, TArgs? args);
 	}
 
 	public abstract class CommandWorkflow<TResult, TArgs> : Command<TResult, TArgs>
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
-		protected readonly IRunner _runner;
+		protected readonly IExecutor _executor;
 
-		public CommandWorkflow(IRunner runner)
+		public CommandWorkflow(IExecutor executor)
 		{
-			_runner = runner;
+			_executor = executor;
 		}
 
-		protected void AggregateAndPropagateResult(RunnerContext context, RunnerResult result, bool updateStatus = true)
+		protected void AggregateAndPropagateResult(ExecutorContext context, ExecutorResult result, bool updateStatus = true)
 		{
 			AggregateResultData(context, result);
 			PropagateResultStatus(context, result, updateStatus);
 		}
 
-		protected void AggregateResultData(RunnerContext context, RunnerResult result)
+		protected void AggregateResultData(ExecutorContext context, ExecutorResult result)
 		{
 			if (result.Messages.Count > 0)
 			{
@@ -57,7 +57,7 @@ namespace NexusPipeline.Commands
 			}
 		}
 
-		protected void PropagateResultStatus(RunnerContext context, RunnerResult result, bool updateStatus)
+		protected void PropagateResultStatus(ExecutorContext context, ExecutorResult result, bool updateStatus)
 		{
 			switch (result.Status)
 			{

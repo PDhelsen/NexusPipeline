@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using System.Collections.ObjectModel;
 
@@ -8,32 +8,30 @@ namespace NexusLauncher.Presentation
 {
 	public partial class RunnerContext : ObservableObject, IDisposable
 	{
-		[ObservableProperty] private string _running = string.Empty;
 		public ObservableCollection<string> Logs { get; } = new();
 
-		private readonly IRunner _runner;
+		private readonly IExecutor _executor;
 		private readonly ILogger _logger;
 		private readonly IInput _input;
 
-		public RunnerContext(IRunner runner, ILogger logger, IInput input)
+		public RunnerContext(IExecutor executor, ILogger logger, IInput input)
 		{
-			_runner = runner;
+			_executor = executor;
 			_logger = logger;
 			_input = input;
 
-			_runner.OnExecute += Refresh;
+			_executor.OnExecute += Refresh;
 			_logger.OnLog += Print;
 		}
 
 		public void Dispose()
 		{
-			_runner.OnExecute -= Refresh;
+			_executor.OnExecute -= Refresh;
 			_logger.OnLog -= Print;
 		}
 
-		private void Refresh(string running, string current, RunnerState state)
+		private void Refresh(ExecutionState state)
 		{
-			Running = running;
 			CancelCommand.NotifyCanExecuteChanged();
 		}
 
@@ -53,7 +51,7 @@ namespace NexusLauncher.Presentation
 
 		private bool CanCancel()
 		{
-			return _runner.IsRunning;
+			return true;
 		}
 
 		[RelayCommand]

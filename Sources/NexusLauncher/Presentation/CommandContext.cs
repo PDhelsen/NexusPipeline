@@ -1,9 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NexusLauncher.Services;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 using System.Collections.ObjectModel;
@@ -30,14 +29,14 @@ namespace NexusLauncher.Presentation
 
 		private readonly ICommands _commands;
 		private readonly IConfigurations _configurations;
-		private readonly IRunner _runner;
+		private readonly IExecutor _executor;
 		private readonly ILogger _logger;
 
-		public CommandContext(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
+		public CommandContext(ICommands commands, IConfigurations configurations, IExecutor executor, ILogger logger)
 		{
 			_commands = commands;
 			_configurations = configurations;
-			_runner = runner;
+			_executor = executor;
 			_logger = logger;
 
 			_configurations.OnProjectChanged += Refresh;
@@ -97,16 +96,16 @@ namespace NexusLauncher.Presentation
 			}
 
 			var commandline = builder.ToString();
-			var result = await _runner.Execute(commandline);
+			var result = await _executor.Execute(commandline);
 			DisplayResult(commandline, result);
 		}
 
 		private bool CanExecuteExecute()
 		{
-			return Selected != null && !_runner.IsRunning;
+			return Selected != null;
 		}
 
-		private void DisplayResult(string cmdline, RunnerResults result)
+		private void DisplayResult(string cmdline, ExecutorResults result)
 		{
 			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
 			_logger.Important("Output:");

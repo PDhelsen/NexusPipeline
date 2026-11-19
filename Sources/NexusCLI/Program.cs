@@ -45,7 +45,7 @@ namespace NexusCLI
 		private static Pipeline CreatePipeline()
 		{
 			Pipeline pipeline = new Pipeline();
-			pipeline.Run();
+			pipeline.Create();
 
 			return pipeline;
 		}

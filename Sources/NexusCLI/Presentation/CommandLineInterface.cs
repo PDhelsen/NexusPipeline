@@ -1,4 +1,4 @@
-using NexusPipeline.Runner;
+using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
@@ -6,13 +6,13 @@ namespace NexusCLI.Presentation
 {
 	public class CommandLineInterface : IDisposable
 	{
-		private readonly IRunner _runner;
+		private readonly IExecutor _executor;
 		private readonly IInput _input;
 		private readonly ILogger _logger;
 
-		public CommandLineInterface(IRunner runner, IInput input, ILogger logger)
+		public CommandLineInterface(IExecutor executor, IInput input, ILogger logger)
 		{
-			_runner = runner;
+			_executor = executor;
 			_input = input;
 			_logger = logger;
 
@@ -35,7 +35,7 @@ namespace NexusCLI.Presentation
 
 				_logger.Log(string.Empty, LoggerStyle.Info, false);
 
-				RunnerResults result = await _runner.Execute(line, cancellable);
+				ExecutorResults result = await _executor.Execute(line, cancellable);
 				DisplayResult(line, result);
 
 				_input.ReleaseCancellable();
@@ -48,13 +48,13 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Execute(string line)
 		{
-			RunnerResults result = await _runner.Execute(line);
+			ExecutorResults result = await _executor.Execute(line);
 			DisplayResult(line, result);
 
 			return result.ExitCode;
 		}
 
-		private void DisplayResult(string cmdline, RunnerResults result)
+		private void DisplayResult(string cmdline, ExecutorResults result)
 		{
 			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
 			_logger.Important("Output:");

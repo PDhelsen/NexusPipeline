@@ -52,7 +52,7 @@ namespace NexusLauncher
 			_pipeline.Services.AddService(typeof(RunnerContext), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(CommandContext), lifetime: ServiceLifetime.Singleton);
 
-			_pipeline.Run();
+			_pipeline.Create();
 		}
 
 		private void CreateWindow()
