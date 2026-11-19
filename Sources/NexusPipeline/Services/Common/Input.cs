@@ -6,6 +6,7 @@ namespace NexusPipeline.Services.Common
 	{
 		public CancellationToken CreateCancellable();
 		public CancellationToken GetCancellable();
+		public CancellationToken TryGetCancellable();
 		public void ReleaseCancellable();
 		public void Cancel();
 
@@ -35,6 +36,11 @@ namespace NexusPipeline.Services.Common
 			}
 
 			return _cancel.Token;
+		}
+
+		public CancellationToken TryGetCancellable()
+		{
+			return _cancel != null ? _cancel.Token : CancellationToken.None;
 		}
 
 		public void ReleaseCancellable()

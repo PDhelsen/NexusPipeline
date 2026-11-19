@@ -29,26 +29,56 @@ namespace NexusLauncher.Presentation
 
 		private readonly ICommands _commands;
 		private readonly IConfigurations _configurations;
-		private readonly IExecutor _executor;
-		private readonly ILogger _logger;
+		private readonly IRunner _runner;
 
-		public CommandContext(ICommands commands, IConfigurations configurations, IExecutor executor, ILogger logger)
+		public CommandContext(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
 		{
 			_commands = commands;
 			_configurations = configurations;
-			_executor = executor;
-			_logger = logger;
+			_runner = runner;
 
-			_configurations.OnProjectChanged += Refresh;
-			Refresh(null);
+			_runner.OnRun += OnRunAndExecute;
+			_runner.OnExecute += OnRunAndExecute;
+			_configurations.OnProjectChanged += OnProjectChanged;
+
+			GenerateCommandList();
 		}
 
 		public void Dispose()
 		{
-			_configurations.OnProjectChanged -= Refresh;
+			_runner.OnRun -= OnRunAndExecute;
+			_runner.OnExecute -= OnRunAndExecute;
+			_configurations.OnProjectChanged -= OnProjectChanged;
 		}
 
-		private void Refresh(IConfiguration? project)
+		partial void OnSelectedChanged(CommandItem? value) => RefreshExecuteButton();
+		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) => RefreshExecuteButton();
+		private void OnProjectChanged(IConfigurationProject? project) => GenerateCommandList();
+
+		private bool CanExecuteExecute() => Selected != null && !_runner.IsRunning;
+
+		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
+		private void Execute()
+		{
+			if (Selected == null)
+			{
+				return;
+			}
+
+			StringBuilder builder = new StringBuilder();
+			builder.Append(Selected.Label);
+			foreach (var field in Selected.Fields)
+			{
+				builder.Append(Parser.Separator);
+				builder.Append($"-{field.Label.ToLower()}");
+				builder.Append(Parser.Separator);
+				builder.Append($"\"{field.Value}\"");
+			}
+
+			_runner.Run(builder.ToString());
+		}
+
+		private void GenerateCommandList()
 		{
 			Commands.Clear();
 			foreach (var descriptor in _commands.GetAllDescriptors())
@@ -72,65 +102,9 @@ namespace NexusLauncher.Presentation
 			}
 		}
 
-		partial void OnSelectedChanged(CommandItem? value)
+		private void RefreshExecuteButton()
 		{
 			ExecuteCommand.NotifyCanExecuteChanged();
-		}
-
-		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
-		private async Task Execute()
-		{
-			if (Selected == null)
-			{
-				return;
-			}
-
-			StringBuilder builder = new StringBuilder();
-			builder.Append(Selected.Label);
-			foreach (var field in Selected.Fields)
-			{
-				builder.Append(Parser.Separator);
-				builder.Append($"-{field.Label.ToLower()}");
-				builder.Append(Parser.Separator);
-				builder.Append($"\"{field.Value}\"");
-			}
-
-			var commandline = builder.ToString();
-			var result = await _executor.Execute(commandline);
-			DisplayResult(commandline, result);
-		}
-
-		private bool CanExecuteExecute()
-		{
-			return Selected != null;
-		}
-
-		private void DisplayResult(string cmdline, ExecutorResults result)
-		{
-			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
-			_logger.Important("Output:");
-			foreach (var (field, value) in result.Result)
-			{
-				_logger.Info($"{field}: {value}");
-			}
-			if (result.Messages.Count > 0)
-			{
-				_logger.Important("Messages:");
-				foreach (var message in result.Messages)
-				{
-					_logger.Info(message);
-				}
-			}
-			if (result.Files.Count > 0)
-			{
-				_logger.Important("Files:");
-				foreach (var file in result.Files)
-				{
-					_logger.Info(file);
-				}
-			}
-
-			_logger.Log(string.Empty, LoggerStyle.Info, false);
 		}
 	}
 }

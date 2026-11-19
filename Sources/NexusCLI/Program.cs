@@ -22,7 +22,7 @@ namespace NexusCLI
 
 				if (!string.IsNullOrEmpty(line))
 				{
-					exitCode = await cli.Execute(line);
+					exitCode = await cli.Run(line);
 				}
 				else
 				{

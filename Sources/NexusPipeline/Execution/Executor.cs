@@ -7,19 +7,19 @@ namespace NexusPipeline.Execution
 {
 	public interface IExecutor
 	{
-		public event Action<ExecutionState> OnExecute;
+		public event Action<ExecutorState, CommandDescriptor?> OnExecute;
 
-		public Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken token = default)
+		public Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args, CancellationToken cancellable, ExecutorToken token)
 			where TCommand : Command<TResult, TArgs>
 			where TResult : CommandResult
 			where TArgs : CommandArgs;
 
-		public Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable = default);
+		public Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token);
 	}
 
 	public sealed class Executor : IExecutor
 	{
-		public event Action<ExecutionState>? OnExecute;
+		public event Action<ExecutorState, CommandDescriptor?>? OnExecute;
 
 		private ConfigurationsRegistry Configurations
 		{
@@ -51,19 +51,19 @@ namespace NexusPipeline.Execution
 			Commands = null!;
 		}
 
-		public async Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken cancellable = default)
+		public async Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args, CancellationToken cancellable, ExecutorToken token)
 			where TCommand : Command<TResult, TArgs>
 			where TResult : CommandResult
 			where TArgs : CommandArgs
 		{
 			CommandDescriptor? descriptor = Commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
 
-			ExecutorResult result = await Execute(descriptor, args, cancellable);
+			ExecutorResult result = await Execute(descriptor, args, cancellable, token);
 
 			return new ExecutorResult<TResult>(result);
 		}
 
-		public async Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable = default)
+		public async Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token)
 		{
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
@@ -71,19 +71,19 @@ namespace NexusPipeline.Execution
 			Dictionary<string, object?>? values = Parser.ParseCommand(descriptor, tokens);
 			CommandArgs? arguments = Parser.ParseArguments(descriptor, values);
 
-			ExecutorResult result = await Execute(descriptor, arguments, cancellable);
+			ExecutorResult result = await Execute(descriptor, arguments, cancellable, token);
 
 			Dictionary<string, string> outputs = Parser.ParseResult(descriptor, result.Result);
 			return new ExecutorResults(result, outputs);
 		}
 
-		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args = null, CancellationToken cancellable = default)
+		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args, CancellationToken cancellable, ExecutorToken token)
 		{
-			ExecutorContext context = new ExecutorContext(Configurations, cancellable);
+			ExecutorContext context = new ExecutorContext(Configurations, cancellable, token);
 			CommandResult? result = null;
 			Command? command = null;
 
-			OnExecute?.Invoke(ExecutionState.BeforeExecuting);
+			OnExecute?.Invoke(ExecutorState.BeforeExecuting, descriptor);
 
 			try
 			{
@@ -93,12 +93,12 @@ namespace NexusPipeline.Execution
 					throw new CommandException("Skip execution because an invalid command was requested");
 				}
 
-				OnExecute?.Invoke(ExecutionState.StartExecuting);
+				OnExecute?.Invoke(ExecutorState.StartExecuting, descriptor);
 
 				command = (Command)Services.Create(descriptor.Command);
 				result = await command.Execute(context, args);
 
-				OnExecute?.Invoke(ExecutionState.StopExecuting);
+				OnExecute?.Invoke(ExecutorState.StopExecuting, descriptor);
 
 				context.UpdateStatus(result.Status);
 			}
@@ -123,7 +123,7 @@ namespace NexusPipeline.Execution
 				context.RecordMessage(exception.ToMessage());
 			}
 
-			OnExecute?.Invoke(ExecutionState.AfterExecuting);
+			OnExecute?.Invoke(ExecutorState.AfterExecuting, descriptor);
 
 			return context.BuildResult(result);
 		}

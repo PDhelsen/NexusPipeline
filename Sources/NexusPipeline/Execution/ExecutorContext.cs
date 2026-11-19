@@ -4,13 +4,29 @@ using NexusPipeline.Utils;
 
 namespace NexusPipeline.Execution
 {
-	public enum ExecutionState
+	public enum ExecutorState
 	{
 		BeforeExecuting, StartExecuting, StopExecuting, AfterExecuting
 	}
 
+	public readonly struct ExecutorToken
+	{
+		public readonly Guid Id;
+
+		internal static ExecutorToken Create()
+		{
+			return new ExecutorToken(Guid.NewGuid());
+		}
+
+		private ExecutorToken(Guid id)
+		{
+			Id = id;
+		}
+	}
+
 	public sealed class ExecutorContext
 	{
+		private ExecutorToken _token;
 		private Status _status;
 		private int _exitCode;
 		private CancellationToken _cancellable;
@@ -22,11 +38,12 @@ namespace NexusPipeline.Execution
 		public IConfigurationProject? Project { get; }
 		public Paths Paths { get; }
 
-		internal ExecutorContext(IConfigurations configs, CancellationToken token)
+		internal ExecutorContext(IConfigurations configs, CancellationToken cancellable, ExecutorToken token)
 		{
+			_token = token;
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
-			_cancellable = token;
+			_cancellable = cancellable;
 			_messages = new List<string>();
 			_files = new List<string>();
 
@@ -67,6 +84,11 @@ namespace NexusPipeline.Execution
 			return _cancellable;
 		}
 
+		public ExecutorToken GetToken()
+		{
+			return _token;
+		}
+
 		public void RecordMessage(string message)
 		{
 			message = message.TrimEnd('\r', '\n');
@@ -77,7 +99,7 @@ namespace NexusPipeline.Execution
 		{
 			foreach (var message in messages)
 			{
-				RecordFile(message);
+				RecordMessage(message);
 			}
 		}
 

@@ -40,10 +40,10 @@ namespace NexusPipeline.Common.Commands
 
 		protected override async Task<DummyResult> Execute(ExecutorContext context, DummyArgs? args)
 		{
-			var result = await _executor.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
+			var result = await _executor.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable());
+			result = await _executor.Execute<Dummy, DummyResult, DummyArgs>(args, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			return new DummyResult()

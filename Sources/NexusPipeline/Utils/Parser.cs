@@ -46,6 +46,41 @@ namespace NexusPipeline.Utils
 			return commandlet;
 		}
 
+		public static Dictionary<string, string> ExtractArgs(string[] tokens)
+		{
+			if (tokens.Length == 0)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			string commandlet = tokens.First();
+			if (commandlet.StartsWith("-") || commandlet.StartsWith(Separator))
+			{
+				return new Dictionary<string, string>();
+			}
+
+			Dictionary<string, string> outputs = new Dictionary<string, string>();
+			for (int i = 1; i < tokens.Length; ++i)
+			{
+				string token = tokens[i];
+				if (!token.StartsWith("-"))
+				{
+					continue;
+				}
+
+				string key = token.TrimStart('-');
+				if (i + 1 < tokens.Length && !tokens[i + 1].StartsWith("-"))
+				{
+					outputs[key] = tokens[++i];
+				}
+				else
+				{
+					outputs[key] = "true";
+				}
+			}
+			return outputs;
+		}
+
 		public static Dictionary<string, object?>? ParseCommand(CommandDescriptor? descriptor, string[] tokens)
 		{
 			if (descriptor == null || !descriptor.IsValid())
@@ -108,6 +143,26 @@ namespace NexusPipeline.Utils
 			return instance;
 		}
 
+		public static Dictionary<string, string> ParseArguments(CommandArgs? args)
+		{
+			if (args == null)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			Dictionary<string, string> outputs = new Dictionary<string, string>();
+			foreach (var property in args.GetType().GetProperties())
+			{
+				if (property.GetCustomAttribute<CommandArgumentAttribute>() == null)
+				{
+					continue;
+				}
+
+				outputs.Add(property.Name, property.GetValue(args)?.ToString() ?? string.Empty);
+			}
+			return outputs;
+		}
+
 		public static Dictionary<string, string> ParseResult(CommandDescriptor? descriptor, CommandResult? result)
 		{
 			if (descriptor == null || !descriptor.IsValid() || result == null)
@@ -122,6 +177,26 @@ namespace NexusPipeline.Utils
 				outputs.Add(property.Name, value?.ToString() ?? "<none>");
 			}
 
+			return outputs;
+		}
+
+		public static Dictionary<string, string> ParseResult(CommandResult? result)
+		{
+			if (result == null)
+			{
+				return new Dictionary<string, string>();
+			}
+
+			Dictionary<string, string> outputs = new Dictionary<string, string>();
+			foreach (var property in result.GetType().GetProperties())
+			{
+				if (property.GetCustomAttribute<CommandResultAttribute>() == null)
+				{
+					continue;
+				}
+
+				outputs.Add(property.Name, property.GetValue(result)?.ToString() ?? string.Empty);
+			}
 			return outputs;
 		}
 

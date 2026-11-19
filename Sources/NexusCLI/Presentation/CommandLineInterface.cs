@@ -6,23 +6,25 @@ namespace NexusCLI.Presentation
 {
 	public class CommandLineInterface : IDisposable
 	{
-		private readonly IExecutor _executor;
+		private readonly IRunner _runner;
 		private readonly IInput _input;
 		private readonly ILogger _logger;
 
-		public CommandLineInterface(IExecutor executor, IInput input, ILogger logger)
+		public CommandLineInterface(IRunner runner, IInput input, ILogger logger)
 		{
-			_executor = executor;
+			_runner = runner;
 			_input = input;
 			_logger = logger;
 
-			_logger.OnLog += Print;
+			_logger.OnLog += OnLog;
 		}
 
 		public void Dispose()
 		{
-			_logger.OnLog -= Print;
+			_logger.OnLog -= OnLog;
 		}
+
+		private void OnLog(string message, LoggerStyle style) => Print(message, style);
 
 		public async Task<int> Run()
 		{
@@ -35,8 +37,7 @@ namespace NexusCLI.Presentation
 
 				_logger.Log(string.Empty, LoggerStyle.Info, false);
 
-				ExecutorResults result = await _executor.Execute(line, cancellable);
-				DisplayResult(line, result);
+				ExecutorResults result = await _runner.Run(line, cancellable);
 
 				_input.ReleaseCancellable();
 				if (result.Status.ShouldTerminate())
@@ -46,40 +47,11 @@ namespace NexusCLI.Presentation
 			}
 		}
 
-		public async Task<int> Execute(string line)
+		public async Task<int> Run(string line)
 		{
-			ExecutorResults result = await _executor.Execute(line);
-			DisplayResult(line, result);
+			ExecutorResults result = await _runner.Run(line);
 
 			return result.ExitCode;
-		}
-
-		private void DisplayResult(string cmdline, ExecutorResults result)
-		{
-			_logger.Important($"Executed: {cmdline} exited with {result.Status} (ExitCode: {result.ExitCode})");
-			_logger.Important("Output:");
-			foreach (var (field, value) in result.Result)
-			{
-				_logger.Info($"{field}: {value}");
-			}
-			if (result.Messages.Count > 0)
-			{
-				_logger.Important("Messages:");
-				foreach (var message in result.Messages)
-				{
-					_logger.Info(message);
-				}
-			}
-			if (result.Files.Count > 0)
-			{
-				_logger.Important("Files:");
-				foreach (var file in result.Files)
-				{
-					_logger.Info(file);
-				}
-			}
-
-			_logger.Log(string.Empty, LoggerStyle.Info, false);
 		}
 
 		private void Print(string message, LoggerStyle style)

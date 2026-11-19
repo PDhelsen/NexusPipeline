@@ -55,7 +55,7 @@ namespace NexusPipeline.Commands
 			return StringComparer.OrdinalIgnoreCase.GetHashCode(Commandlet);
 		}
 
-		public static bool operator ==(CommandDescriptor? left, CommandDescriptor? right) => left.Equals(right);
-		public static bool operator !=(CommandDescriptor? left, CommandDescriptor? right) => !left.Equals(right);
+		public static bool operator ==(CommandDescriptor? left, CommandDescriptor? right) => Equals(left, right);
+		public static bool operator !=(CommandDescriptor? left, CommandDescriptor? right) => !Equals(left, right);
 	}
 }
