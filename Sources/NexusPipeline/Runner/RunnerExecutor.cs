@@ -73,7 +73,7 @@ namespace NexusPipeline.Runner
 			where TResult : CommandResult
 			where TArgs : CommandArgs
 		{
-			CommandDescriptor? descriptor = Commands.GetDescriptor(Command.GetCommandlet<TCommand>());
+			CommandDescriptor? descriptor = Commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
 
 			RunnerResult result = await Execute(descriptor, args, cancellable);
 

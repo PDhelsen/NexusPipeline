@@ -114,15 +114,21 @@ namespace NexusLauncher.Presentation
 			{
 				_logger.Info($"{field}: {value}");
 			}
-			if (!string.IsNullOrEmpty(result.Message))
+			if (result.Messages.Count > 0)
 			{
-				_logger.Important("Message:");
-				_logger.Info(result.Message);
+				_logger.Important("Messages:");
+				foreach (var message in result.Messages)
+				{
+					_logger.Info(message);
+				}
 			}
 			if (result.Files.Count > 0)
 			{
 				_logger.Important("Files:");
-				_logger.Info(string.Join(Environment.NewLine, result.Files));
+				foreach (var file in result.Files)
+				{
+					_logger.Info(file);
+				}
 			}
 
 			_logger.Log(string.Empty, LoggerStyle.Info, false);

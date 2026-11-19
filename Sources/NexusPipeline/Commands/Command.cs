@@ -13,15 +13,6 @@ namespace NexusPipeline.Commands
 	public abstract class Command
 	{
 		internal abstract Task<CommandResult> Execute(RunnerContext context, CommandArgs? args);
-
-		public override string ToString() => GetCommandlet();
-
-		public string GetCommandlet()
-			=> GetCommandlet(GetType());
-		public static string GetCommandlet<T>() where T : Command
-			=> GetCommandlet(typeof(T));
-		public static string GetCommandlet(Type type)
-			=> Reflection.GetCommandlet(type);
 	}
 
 	public abstract class Command<TResult, TArgs> : Command
@@ -55,9 +46,9 @@ namespace NexusPipeline.Commands
 
 		protected void AggregateResultData(RunnerContext context, RunnerResult result)
 		{
-			if (!string.IsNullOrEmpty(result.Message))
+			if (result.Messages.Count > 0)
 			{
-				context.RecordMessage(result.Message);
+				context.RecordMessages(result.Messages);
 			}
 
 			if (result.Files.Count > 0)

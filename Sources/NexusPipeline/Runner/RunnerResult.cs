@@ -7,15 +7,15 @@ namespace NexusPipeline.Runner
 	{
 		public readonly Status Status;
 		public readonly int ExitCode;
-		public readonly string Message;
+		public readonly IReadOnlyCollection<string> Messages;
 		public readonly IReadOnlyCollection<string> Files;
 		public readonly CommandResult? Result;
 
-		public RunnerResult(Status status, int exitCode, string message, IReadOnlyCollection<string> files, CommandResult? result = null)
+		public RunnerResult(Status status, int exitCode, IReadOnlyCollection<string> messages, IReadOnlyCollection<string> files, CommandResult? result = null)
 		{
 			Status = status;
 			ExitCode = exitCode;
-			Message = message;
+			Messages = messages;
 			Files = files;
 			Result = result;
 		}
@@ -26,7 +26,7 @@ namespace NexusPipeline.Runner
 		public new T? Result => base.Result != null ? (T)base.Result : null;
 
 		public RunnerResult(RunnerResult result)
-			: base(result.Status, result.ExitCode, result.Message, result.Files, result.Result)
+			: base(result.Status, result.ExitCode, result.Messages, result.Files, result.Result)
 		{
 		}
 	}
@@ -36,7 +36,7 @@ namespace NexusPipeline.Runner
 		public new Dictionary<string, string> Result { get; }
 
 		public RunnerResults(RunnerResult result, Dictionary<string, string> results)
-			: base(result.Status, result.ExitCode, result.Message, result.Files, result.Result)
+			: base(result.Status, result.ExitCode, result.Messages, result.Files, result.Result)
 		{
 			Result = results;
 		}

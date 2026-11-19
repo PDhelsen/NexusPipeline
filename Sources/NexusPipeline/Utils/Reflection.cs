@@ -94,6 +94,8 @@ namespace NexusPipeline.Utils
 			return constructor.Invoke(arguments);
 		}
 
+		public static string GetCommandlet<TCommand>() where TCommand : Command
+			=> GetCommandlet(typeof(TCommand));
 		public static string GetCommandlet(Type type)
 			=> GetCommandlet(type, type.GetCustomAttribute<CommandAttribute>());
 		public static string GetCommandlet(Type type, CommandAttribute? attribute)

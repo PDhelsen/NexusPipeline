@@ -1,7 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
 using NexusPipeline.Utils;
-using System.Text;
 
 namespace NexusPipeline.Runner
 {
@@ -15,7 +14,7 @@ namespace NexusPipeline.Runner
 		private Status _status;
 		private int _exitCode;
 		private CancellationToken _cancellable;
-		private StringBuilder _messages;
+		private List<string> _messages;
 		private List<string> _files;
 
 		public IConfigurationPipeline Pipeline { get; }
@@ -28,7 +27,7 @@ namespace NexusPipeline.Runner
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
 			_cancellable = token;
-			_messages = new StringBuilder();
+			_messages = new List<string>();
 			_files = new List<string>();
 
 			Pipeline = configs.Pipeline;
@@ -40,7 +39,7 @@ namespace NexusPipeline.Runner
 		internal RunnerResult BuildResult(CommandResult? result = null)
 		{
 			Paths.Dispose();
-			return new RunnerResult(_status, _exitCode, _messages.ToString(), _files, result);
+			return new RunnerResult(_status, _exitCode, _messages, _files, result);
 		}
 
 		internal void UpdateStatus(Status status, int? exitCode = null)
@@ -71,7 +70,15 @@ namespace NexusPipeline.Runner
 		public void RecordMessage(string message)
 		{
 			message = message.TrimEnd('\r', '\n');
-			_messages.AppendLine(message);
+			_messages.Add(message);
+		}
+
+		public void RecordMessages(IEnumerable<string> messages)
+		{
+			foreach (var message in messages)
+			{
+				RecordFile(message);
+			}
 		}
 
 		public void RecordFile(string path)
