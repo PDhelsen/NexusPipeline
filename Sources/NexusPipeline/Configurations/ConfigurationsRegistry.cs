@@ -205,7 +205,7 @@ namespace NexusPipeline.Configuration
 		private static string GetConfigPath<T>(string root) where T : Configuration
 		{
 			string name = typeof(T).Name.Substring(typeof(Configuration).Name.Length);
-			return Path.Combine(nameof(Paths.Configs), $"{name}.pipeline");
+			return Path.Combine(root, nameof(Paths.Configs), $"{name}.pipeline");
 		}
 	}
 }

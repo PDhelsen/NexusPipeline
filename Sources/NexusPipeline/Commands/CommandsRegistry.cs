@@ -93,6 +93,11 @@ namespace NexusPipeline.Commands
 
 			foreach (var descriptor in _extension)
 			{
+				if (_common.Contains(descriptor))
+				{
+					continue;
+				}
+
 				yield return descriptor;
 			}
 		}

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.VisualBasic;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
@@ -30,8 +31,7 @@ namespace NexusLauncher.Presentation
 
 	public partial class CommandContext : ObservableObject, IDisposable
 	{
-		public ObservableCollection<CommandItem> Commons { get; } = new();
-		public ObservableCollection<CommandItem> Extensions { get; } = new();
+		public ObservableCollection<CommandItem> Commands { get; } = new();
 		public ObservableCollection<CommandFavorite> Favorites { get; } = new();
 
 		[ObservableProperty] private CommandItem? _selected = null;
@@ -103,31 +103,25 @@ namespace NexusLauncher.Presentation
 
 		private void GenerateCommandList()
 		{
-			AddCommands(_commands.GetCommonDescriptors(), Commons);
-			AddCommands(_commands.GetExtensionDescriptors(), Extensions);
-
-			void AddCommands(IReadOnlyCollection<CommandDescriptor> commands, ObservableCollection<CommandItem> collection)
+			Commands.Clear();
+			foreach (var descriptor in _commands.GetAllDescriptors())
 			{
-				collection.Clear();
-				foreach (var descriptor in commands)
+				var command = new CommandItem
 				{
-					var command = new CommandItem
+					Label = descriptor.Commandlet,
+					Fields = new()
+				};
+				foreach (var (property, attribute) in descriptor.Properties)
+				{
+					var field = new CommandField
 					{
-						Label = descriptor.Commandlet,
-						Fields = new()
+						Label = property.Name,
+						Value = string.Empty
 					};
-					foreach (var (property, attribute) in descriptor.Properties)
-					{
-						var field = new CommandField
-						{
-							Label = property.Name,
-							Value = string.Empty
-						};
-						command.Fields.Add(field);
-					}
-
-					collection.Add(command);
+					command.Fields.Add(field);
 				}
+
+				Commands.Add(command);
 			}
 		}
 

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using NexusPipeline.Configuration;
 using System.Collections.ObjectModel;
-using System.CommandLine;
 using System.Diagnostics;
 using System.IO;
 
@@ -49,7 +48,7 @@ namespace NexusLauncher.Presentation
 		{
 			var dialog = new OpenFolderDialog
 			{
-				Title = "Select a pipeline file",
+				Title = "Select a Nexus project root",
 			};
 
 			if (dialog.ShowDialog() == true)
@@ -82,8 +81,10 @@ namespace NexusLauncher.Presentation
 
 		private void GenerateProjectList()
 		{
+			var projects = _configurations.Projects.OrderBy(p => p.Root);
+
 			Projects.Clear();
-			foreach (var project in _configurations.Projects)
+			foreach (var project in projects)
 			{
 				var item = new ProjectItem
 				{

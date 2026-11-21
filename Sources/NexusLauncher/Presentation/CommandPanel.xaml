@@ -38,18 +38,8 @@
 			</ItemsControl>
 		</ScrollViewer>
 
-		<Grid Grid.Column="1">
-			<Grid.RowDefinitions>
-				<RowDefinition Height="*" />
-				<RowDefinition Height="*" />
-			</Grid.RowDefinitions>
-			<GroupBox Grid.Row="0" Header="Pipeline Commands - Common" Margin="5">
-				<ListBox ItemsSource="{Binding Commons}" SelectedItem="{Binding Selected, Mode=TwoWay}" DisplayMemberPath="Label" />
-			</GroupBox>
-			<GroupBox Grid.Row="1" Header="Pipeline Commands - Extension" Margin="5">
-				<ListBox ItemsSource="{Binding Extensions}" SelectedItem="{Binding Selected, Mode=TwoWay}" DisplayMemberPath="Label" />
-			</GroupBox>
-		</Grid>
+		<ListBox Grid.Column="1" ItemsSource="{Binding Commands}" SelectedItem="{Binding Selected, Mode=TwoWay}" DisplayMemberPath="Label" />
+		
 		<Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="Gray" Padding="15">
 			<Grid>
 				<Grid.RowDefinitions>
