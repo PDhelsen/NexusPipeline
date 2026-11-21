@@ -1,0 +1,143 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
+using NexusPipeline.Configuration;
+using System.Collections.ObjectModel;
+using System.CommandLine;
+using System.Diagnostics;
+using System.IO;
+
+namespace NexusLauncher.Presentation
+{
+	public partial class ProjectItem : ObservableObject
+	{
+		public string Label { get; init; } = string.Empty;
+		public string Path { get; init; } = string.Empty;
+	}
+
+	public partial class ConfigurationContext : ObservableObject, IDisposable
+	{
+		public ObservableCollection<ProjectItem> Projects { get; } = new();
+
+		[ObservableProperty] private ProjectItem? _selected = null;
+
+
+		private readonly IConfigurations _configurations;
+
+		public ConfigurationContext(IConfigurations configurations)
+		{
+			_configurations = configurations;
+
+			_configurations.OnProjectChanged += OnProjectChanged;
+			_configurations.OnProjectsChanged += OnProjectsChanged;
+
+			GenerateProjectList();
+		}
+
+		public void Dispose()
+		{
+			_configurations.OnProjectChanged -= OnProjectChanged;
+			_configurations.OnProjectsChanged -= OnProjectsChanged;
+		}
+
+		partial void OnSelectedChanged(ProjectItem? value) => SetProject(value?.Path ?? string.Empty);
+		private void OnProjectChanged(IConfigurationProject? project) => RefreshSelected();
+		private void OnProjectsChanged(IConfigurationProject? project, bool state) => GenerateProjectList();
+
+		[RelayCommand]
+		private void AddProject()
+		{
+			var dialog = new OpenFolderDialog
+			{
+				Title = "Select a pipeline file",
+			};
+
+			if (dialog.ShowDialog() == true)
+			{
+				AddProject(dialog.FolderName);
+			}
+		}
+
+		[RelayCommand]
+		private void RemoveProject(ProjectItem item)
+		{
+			if (item == null)
+			{
+				return;
+			}
+
+			RemoveProject(item.Path);
+		}
+
+		[RelayCommand]
+		private void ShowInExplorer(ProjectItem item)
+		{
+			if (item == null)
+			{
+				return;
+			}
+
+			ShowInExplorer(item.Path);
+		}
+
+		private void GenerateProjectList()
+		{
+			Projects.Clear();
+			foreach (var project in _configurations.Projects)
+			{
+				var item = new ProjectItem
+				{
+					Label = project.Name,
+					Path = project.Root
+				};
+
+				Projects.Add(item);
+			}
+
+			RefreshSelected();
+		}
+
+		private void RefreshSelected()
+		{
+			string path = _configurations.Project?.Root ?? string.Empty;
+			ProjectItem? item = Projects.Where(p => p.Path == path).FirstOrDefault();
+			if (item == Selected)
+			{
+				return;
+			}
+
+			Selected = item;
+		}
+
+		private void AddProject(string path)
+		{
+			_configurations.AddProject(path);
+		}
+
+		private void RemoveProject(string path)
+		{
+			_configurations.RemoveProject(path);
+		}
+
+		private void SetProject(string path)
+		{
+			_configurations.SetActiveProject(path);
+		}
+
+		private void ShowInExplorer(string path)
+		{
+			if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+			{
+				return;
+			}
+
+			ProcessStartInfo start = new ProcessStartInfo()
+			{
+				FileName = "explorer.exe",
+				ArgumentList = { path },
+			};
+
+			Process.Start(start);
+		}
+	}
+}

@@ -16,7 +16,7 @@ namespace NexusPipeline
 
 		public void Create()
 		{
-			Configurations.Initialize(Paths.WorkingDirectory);
+			Configurations.Initialize();
 
 			var assemblies = new Assembly?[]
 			{

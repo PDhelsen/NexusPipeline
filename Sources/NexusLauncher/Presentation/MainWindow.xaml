@@ -9,12 +9,21 @@
 		Width="1920" Height="1080">
 
 	<Grid>
-		<Grid.RowDefinitions>
-			<RowDefinition Height="*" />
-			<RowDefinition Height="300" />
-		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="300" />
+			<ColumnDefinition Width="*" />
+		</Grid.ColumnDefinitions>
 
-		<ContentControl Grid.Row="0" Content="{Binding Commands}" />
-		<ContentControl Grid.Row="1" Content="{Binding Runner}" />
+		<ContentControl Grid.Column="0" Content="{Binding Configurations}" />
+		
+		<Grid Grid.Column="1">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="*" />
+				<RowDefinition Height="300" />
+			</Grid.RowDefinitions>
+
+			<ContentControl Grid.Row="0" Content="{Binding Commands}" />
+			<ContentControl Grid.Row="1" Content="{Binding Runner}" />
+		</Grid>
 	</Grid>
 </Window>

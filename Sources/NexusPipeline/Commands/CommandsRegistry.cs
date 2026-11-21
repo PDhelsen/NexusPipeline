@@ -24,7 +24,7 @@ namespace NexusPipeline.Commands
 		}
 
 		public void AddCommands(Assembly? assembly) => AddCommands(assembly, false);
-		public void AddCommands(ConfigurationProject? project) => AddCommands(Reflection.LoadAssembly(project?.Dll), true);
+		public void AddCommands(IConfigurationProject? project) => AddCommands(Reflection.LoadAssembly(project?.Dll), true);
 		private void AddCommands(Assembly? assembly, bool extension)
 		{
 			var collection = extension ? _extension : _common;

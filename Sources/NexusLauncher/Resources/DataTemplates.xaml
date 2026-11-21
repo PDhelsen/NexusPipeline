@@ -8,4 +8,7 @@
     <DataTemplate DataType="{x:Type presentation:CommandContext}">
         <presentation:CommandPanel />
     </DataTemplate>
+	<DataTemplate DataType="{x:Type presentation:ConfigurationContext}">
+		<presentation:ConfigurationPanel />
+	</DataTemplate>
 </ResourceDictionary>

@@ -4,21 +4,24 @@ namespace NexusPipeline.Configuration
 {
 	public interface IConfigurations
 	{
-		public event Action<ConfigurationProject?> OnProjectChanged;
+		public event Action<IConfigurationProject?> OnProjectChanged;
+		public event Action<IConfigurationProject?, bool> OnProjectsChanged;
 
 		public IConfigurationPipeline Pipeline { get; }
 		public IConfigurationUser User { get; }
+		public IReadOnlyCollection<IConfigurationProject> Projects { get; }
 		public IConfigurationProject? Project { get; }
 
 		public void AddProject(string path);
 		public void RemoveProject(string path);
 		public IConfigurationProject? GetProject(string path);
-		public void SetActiveProject(string path);
+		public void SetActiveProject(string path, bool force = false);
 	}
 
 	public sealed class ConfigurationsRegistry : IConfigurations
 	{
-		public event Action<ConfigurationProject?>? OnProjectChanged;
+		public event Action<IConfigurationProject?>? OnProjectChanged;
+		public event Action<IConfigurationProject?, bool>? OnProjectsChanged;
 
 		private ConfigurationPipeline? _pipeline = null;
 		private ConfigurationUser? _user = null;
@@ -26,14 +29,27 @@ namespace NexusPipeline.Configuration
 
 		public IConfigurationPipeline Pipeline => _pipeline ?? throw new FlowException("Configuration Registry is not initialized yet");
 		public IConfigurationUser User => _user ?? throw new FlowException("Configuration Registry is not initialized yet");
+		public IReadOnlyCollection<IConfigurationProject> Projects => (_projects ?? throw new FlowException("Configuration Registry is not initialized yet")).Values;
 		public IConfigurationProject? Project => GetProject(User.Active);
 
-		internal void Initialize(string root)
+		internal void Initialize()
+		{
+			Load();
+		}
+
+		internal void Shutdown()
+		{
+			Save();
+		}
+
+		private void Load()
 		{
 			if (_pipeline != null || _user != null || _projects != null)
 			{
 				throw new FlowException("Configuration Registry is already initialized");
 			}
+
+			string root = Paths.WorkingDirectory;
 
 			_pipeline = Load<ConfigurationPipeline>(root);
 			_user = LoadOrCreate<ConfigurationUser>(root);
@@ -45,7 +61,7 @@ namespace NexusPipeline.Configuration
 			}
 		}
 
-		internal void Shutdown()
+		public void Save()
 		{
 			if (_pipeline == null || _user == null || _projects == null)
 			{
@@ -55,9 +71,9 @@ namespace NexusPipeline.Configuration
 			Save<ConfigurationPipeline>(_pipeline);
 			Save<ConfigurationUser>(_user);
 
-			foreach (var path in _user.projects)
+			foreach (var (path, project) in _projects)
 			{
-				Save<ConfigurationProject>(TryGetProject(path));
+				Save<ConfigurationProject>(project);
 			}
 		}
 
@@ -73,8 +89,14 @@ namespace NexusPipeline.Configuration
 				return;
 			}
 
-			_projects.Add(path, LoadOrCreate<ConfigurationProject>(path));
+			var project = LoadOrCreate<ConfigurationProject>(path);
+
+			_projects.Add(path, project);
 			_user.projects.Add(path);
+
+			OnProjectsChanged?.Invoke(project, true);
+
+			SetActiveProject(path);
 		}
 
 		public void RemoveProject(string path)
@@ -89,12 +111,19 @@ namespace NexusPipeline.Configuration
 				return;
 			}
 
+			var project = GetProject(path);
+			if (project == Project)
+			{
+				SetActiveProject(string.Empty);
+			}
+
 			_projects.Remove(path);
 			_user.projects.Remove(path);
+
+			OnProjectsChanged?.Invoke(project, false);
 		}
 
-		public IConfigurationProject? GetProject(string path) => TryGetProject(path);
-		public ConfigurationProject? TryGetProject(string path)
+		public IConfigurationProject? GetProject(string path)
 		{
 			if (_pipeline == null || _user == null || _projects == null)
 			{
@@ -104,8 +133,7 @@ namespace NexusPipeline.Configuration
 			return _projects.TryGetValue(path, out var project) ? project : null;
 		}
 
-		public void SetActiveProject(string path) => SetActiveProject(path, false);
-		public void SetActiveProject(string path, bool force)
+		public void SetActiveProject(string path, bool force = false)
 		{
 			if (_pipeline == null || _user == null || _projects == null)
 			{
@@ -118,7 +146,8 @@ namespace NexusPipeline.Configuration
 			}
 
 			_user.active = path;
-			OnProjectChanged?.Invoke(TryGetProject(_user.active));
+
+			OnProjectChanged?.Invoke(Project);
 		}
 
 		private static T Create<T>(string root) where T : Configuration
