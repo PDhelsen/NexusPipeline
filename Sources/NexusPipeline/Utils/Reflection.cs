@@ -107,5 +107,11 @@ namespace NexusPipeline.Utils
 
 			return attribute?.Commandlet ?? type.Name;
 		}
+
+		public static bool IsValidCommandOverride(CommandDescriptor? common, CommandDescriptor? extension)
+		{
+			return common != null && extension != null && common.Command != extension.Command
+				&& common.Command.IsAssignableFrom(extension.Command);
+		}
 	}
 }

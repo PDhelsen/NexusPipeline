@@ -73,7 +73,7 @@ namespace NexusPipeline.Services.Common
 			}
 
 			string commandlet = Reflection.GetCommandlet<TCommand>();
-			CommandDescriptor? descriptor = _commands.GetDescriptor(typeof(TCommand));
+			CommandDescriptor? descriptor = _commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
 
 			OnRun?.Invoke(ExecutorState.BeforeExecuting, descriptor);
 

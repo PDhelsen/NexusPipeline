@@ -12,10 +12,10 @@ namespace NexusPipeline.Commands
 		public Type Arguments { get; }
 		public IReadOnlyList<KeyValuePair<PropertyInfo, CommandArgumentAttribute>> Properties { get; }
 
-		public bool IsFromProject { get; }
+		public bool IsExtension { get; }
 		public string Commandlet => Reflection.GetCommandlet(Command, Attribute);
 
-		public CommandDescriptor(Type command, CommandAttribute attribute, bool project)
+		public CommandDescriptor(Type command, CommandAttribute attribute, bool extension)
 		{
 			Command = command;
 			Attribute = attribute;
@@ -26,7 +26,7 @@ namespace NexusPipeline.Commands
 			Result = generics[0]; Returned = Result.GetMarkedProperties<CommandResultAttribute>();
 			Arguments = generics[1]; Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
 
-			IsFromProject = project;
+			IsExtension = extension;
 		}
 
 		public bool IsValid()

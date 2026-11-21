@@ -6,27 +6,32 @@ namespace NexusPipeline.Commands
 {
 	public interface ICommands
 	{
-		public CommandDescriptor? GetDescriptor(Type command);
-		public CommandDescriptor? GetDescriptor(string commandlet);
-		public IReadOnlyCollection<CommandDescriptor> GetAllDescriptors();
+		public CommandDescriptor? GetDescriptor(string commandlet, bool extension = true, bool common = true);
+		public IReadOnlyCollection<CommandDescriptor> GetCommonDescriptors();
+		public IReadOnlyCollection<CommandDescriptor> GetExtensionDescriptors();
+		public IEnumerable<CommandDescriptor> GetAllDescriptors();
 	}
 
 	public sealed class CommandsRegistry : ICommands
 	{
-		private HashSet<CommandDescriptor> _collection = new HashSet<CommandDescriptor>();
+		private HashSet<CommandDescriptor> _common = new HashSet<CommandDescriptor>();
+		private HashSet<CommandDescriptor> _extension = new HashSet<CommandDescriptor>();
 
 		internal void Shutdown()
 		{
-			_collection.Clear();
+			_common.Clear();
+			_extension.Clear();
 		}
 
 		public void AddCommands(Assembly? assembly) => AddCommands(assembly, false);
 		public void AddCommands(ConfigurationProject? project) => AddCommands(Reflection.LoadAssembly(project?.Dll), true);
-		private void AddCommands(Assembly? assembly, bool project)
+		private void AddCommands(Assembly? assembly, bool extension)
 		{
-			if (project)
+			var collection = extension ? _extension : _common;
+
+			if (extension)
 			{
-				_collection.RemoveWhere(d => d.IsFromProject);
+				collection.Clear();
 			}
 
 			if (assembly == null)
@@ -37,30 +42,59 @@ namespace NexusPipeline.Commands
 			var types = assembly.GetMarkedType<CommandAttribute>();
 			foreach (var (type, attribute) in types)
 			{
-				CommandDescriptor descriptor = new CommandDescriptor(type, attribute, project);
+				CommandDescriptor descriptor = new CommandDescriptor(type, attribute, extension);
 				if (!descriptor.IsValid())
 				{
 					throw new CommandException($"Invalid info for command {type.Name}");
 				}
 
-				_collection.Remove(descriptor);
-				_collection.Add(descriptor);
+				CommandDescriptor? common = GetDescriptor(descriptor.Commandlet, extension: false, common: true);
+				if (common != null && extension && !Reflection.IsValidCommandOverride(common, descriptor))
+				{
+					throw new CommandException($"Invalid command override for {type.Name}");
+				}
+
+				collection.Add(descriptor);
 			}
 		}
 
-		public CommandDescriptor? GetDescriptor(Type command)
+		public CommandDescriptor? GetDescriptor(string commandlet, bool extension = true, bool common = true)
 		{
-			return _collection.Where(d => d.Command == command).FirstOrDefault();
+			CommandDescriptor? descriptor = null;
+
+			if (extension && descriptor == null)
+			{
+				descriptor = _extension.Where(d => d.Commandlet == commandlet).FirstOrDefault();
+			}
+			if (common && descriptor == null)
+			{
+				descriptor = _common.Where(d => d.Commandlet == commandlet).FirstOrDefault();
+			}
+
+			return descriptor;
 		}
 
-		public CommandDescriptor? GetDescriptor(string commandlet)
+		public IReadOnlyCollection<CommandDescriptor> GetCommonDescriptors()
 		{
-			return _collection.Where(d => d.Commandlet == commandlet).FirstOrDefault();
+			return _common;
 		}
 
-		public IReadOnlyCollection<CommandDescriptor> GetAllDescriptors()
+		public IReadOnlyCollection<CommandDescriptor> GetExtensionDescriptors()
 		{
-			return _collection;
+			return _extension;
+		}
+
+		public IEnumerable<CommandDescriptor> GetAllDescriptors()
+		{
+			foreach (var descriptor in _common)
+			{
+				yield return descriptor;
+			}
+
+			foreach (var descriptor in _extension)
+			{
+				yield return descriptor;
+			}
 		}
 	}
 }
