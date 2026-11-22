@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NexusLauncher.Utils;
 using NexusPipeline.Configuration;
 using SharpYaml.Serialization;
 using System.Collections.ObjectModel;
@@ -7,17 +8,11 @@ using System.Reflection;
 
 namespace NexusLauncher.Presentation
 {
-	public partial class SettingField : ObservableObject
-	{
-		public string Label { get; init; } = string.Empty;
-		[ObservableProperty] private string _value = string.Empty;
-	}
-
 	public partial class SettingItem : ObservableObject
 	{
 		public string Label { get; init; } = string.Empty;
 		public IConfiguration Configuration { get; init; } = null!;
-		public ObservableCollection<SettingField> Fields { get; } = new();
+		public ObjectMemberView Members { get; init; } = null!;
 	}
 
 	public partial class SettingContext : ObservableObject
@@ -64,46 +59,25 @@ namespace NexusLauncher.Presentation
 
 		private SettingItem GenerateSettings(IConfiguration configuration, string label)
 		{
-			SettingItem setting = new SettingItem() { Label = label, Configuration = configuration };
-
-			var fields = configuration.GetType().GetFields();
-			foreach (var field in fields)
+			return new SettingItem()
 			{
-				if (field.GetCustomAttribute<YamlIncludeAttribute>() == null || Excluded.Contains(field))
+				Label = label,
+				Configuration = configuration,
+				Members = new ObjectMemberView(configuration, MemberKind.Field, info =>
 				{
-					continue;
-				}
-
-				setting.Fields.Add(new SettingField { Label = field.Name, Value = field.GetValue(configuration)?.ToString() ?? string.Empty });
-			}
-
-			return setting;
+					return info.GetCustomAttribute<YamlIncludeAttribute>() == null || Excluded.Contains(info);
+				})
+			};
 		}
 
 		private void ApplySettingsList()
 		{
 			foreach (var setting in Settings)
 			{
-				ApplySettings(setting);
+				setting.Members.Apply();
 			}
 
 			_configurations.Save();
-		}
-
-		private void ApplySettings(SettingItem setting)
-		{
-			var configuration = setting.Configuration;
-			var type = configuration.GetType();
-			foreach (var field in setting.Fields)
-			{
-				var member = type.GetField(field.Label);
-				if (member == null)
-				{
-					continue;
-				}
-
-				member.SetValue(configuration, Convert.ChangeType(field.Value, member.FieldType));
-			}
 		}
 	}
 }

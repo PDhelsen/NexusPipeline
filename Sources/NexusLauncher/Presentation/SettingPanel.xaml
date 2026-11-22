@@ -30,7 +30,7 @@
 			<Button Grid.Row="1" Content="Save" Command="{Binding SaveSettingsCommand}"/>
 		</Grid>
 
-		<ItemsControl Grid.Column="1" ItemsSource="{Binding Selected.Fields}">
+		<ItemsControl Grid.Column="1" ItemsSource="{Binding Selected.Members.Members}">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
 					<Grid Margin="5">
@@ -39,8 +39,9 @@
 							<ColumnDefinition Width="*" />
 						</Grid.ColumnDefinitions>
 
-						<TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center" Margin="0,0,10,0" />
-						<TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="100" />
+						<TextBlock Grid.Column="0" Text="{Binding Info.Name}" VerticalAlignment="Center" Margin="0,0,10,0" />
+						<ContentControl Grid.Column="1" Content="{Binding}" />
+						
 					</Grid>
 				</DataTemplate>
 			</ItemsControl.ItemTemplate>

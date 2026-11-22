@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.Loader;
 
@@ -6,6 +7,43 @@ namespace NexusPipeline.Utils
 {
 	public static class Reflection
 	{
+		public static string Format(object? value)
+		{
+			if (value == null)
+			{
+				return string.Empty;
+			}
+
+			if (value.GetType().IsEnum)
+			{
+				return value.ToString() ?? string.Empty;
+			}
+
+			return Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+		}
+
+		public static object? Parse(string value, Type type)
+		{
+			var nullableType = Nullable.GetUnderlyingType(type);
+			type = nullableType ?? type;
+
+			if (type == typeof(string))
+			{
+				return value;
+			}
+
+			if (string.IsNullOrEmpty(value))
+			{
+				if (nullableType != null) return null;
+				return Activator.CreateInstance(type);
+			}
+
+			if (type.IsEnum)
+				return Enum.Parse(type, value, ignoreCase: true);
+
+			return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
+		}
+
 		public static Assembly? LoadAssembly(string? path)
 		{
 			if (!File.Exists(path) || Path.GetExtension(path) != ".dll")
@@ -80,6 +118,23 @@ namespace NexusPipeline.Utils
 			}
 
 			return generics;
+		}
+
+		public static bool IsGeneric(this Type type, Type definition, out Type generic)
+		{
+			static bool GenericCheck(Type type, Type definition)
+			{
+				return type.IsGenericType && type.GetGenericTypeDefinition() == definition;
+			}
+
+			if (GenericCheck(type, definition))
+			{
+				generic = type;
+				return true;
+			}
+
+			generic = type.GetInterfaces().FirstOrDefault(i => GenericCheck(i, definition))!;
+			return generic != null;
 		}
 
 		public static T CreateWithDefaultParameters<T>() => (T)CreateWithDefaultParameters(typeof(T));

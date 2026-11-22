@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-					xmlns:presentation="clr-namespace:NexusLauncher.Presentation">
+					xmlns:presentation="clr-namespace:NexusLauncher.Presentation"
+					xmlns:utils="clr-namespace:NexusLauncher.Utils">
 
 	<DataTemplate DataType="{x:Type presentation:RunnerContext}">
 		<presentation:RunnerPanel />
@@ -13,5 +14,74 @@
 	</DataTemplate>
 	<DataTemplate DataType="{x:Type presentation:SettingContext}">
 		<presentation:SettingPanel />
+	</DataTemplate>
+
+	<DataTemplate DataType="{x:Type utils:ObjectMemberScalar}">
+		<TextBox Text="{Binding Value.Value, UpdateSourceTrigger=PropertyChanged}"/>
+	</DataTemplate>
+	<DataTemplate DataType="{x:Type utils:ObjectMemberList}">
+		<StackPanel>
+			<ItemsControl ItemsSource="{Binding Items}">
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<Grid>
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+
+							<TextBox Text="{Binding Value,
+                                                UpdateSourceTrigger=PropertyChanged}"/>
+
+							<Button Grid.Column="1"
+                                Content="Remove"
+                                Command="{Binding DataContext.RemoveItemCommand,
+                                    RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"/>
+						</Grid>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+
+			<Button Content="Add item"
+                HorizontalAlignment="Left"
+                Margin="2,5,2,2"
+                Command="{Binding AddItemCommand}"/>
+		</StackPanel>
+	</DataTemplate>
+	<DataTemplate DataType="{x:Type utils:ObjectMemberDictionary}">
+		<StackPanel>
+			<ItemsControl ItemsSource="{Binding Entries}">
+				<ItemsControl.ItemTemplate>
+					<DataTemplate>
+						<Grid Margin="2">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="*"/>
+								<ColumnDefinition Width="Auto"/>
+							</Grid.ColumnDefinitions>
+
+							<TextBox Text="{Binding Key.Value,
+                                                UpdateSourceTrigger=PropertyChanged}"/>
+
+							<TextBox Grid.Column="1"
+                                 Text="{Binding Value.Value,
+                                                UpdateSourceTrigger=PropertyChanged}"/>
+
+							<Button Grid.Column="2"
+                                Content="Remove"
+                                Command="{Binding DataContext.RemoveEntryCommand,
+                                    RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"/>
+						</Grid>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+
+			<Button Content="Add entry"
+                HorizontalAlignment="Left"
+                Margin="2,5,2,2"
+                Command="{Binding AddEntryCommand}"/>
+		</StackPanel>
 	</DataTemplate>
 </ResourceDictionary>
