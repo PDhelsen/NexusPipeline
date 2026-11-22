@@ -47,11 +47,13 @@ namespace NexusLauncher
 			_pipeline = new Pipeline();
 
 			_pipeline.Services.AddService(typeof(MainWindow), lifetime: ServiceLifetime.Singleton);
+			_pipeline.Services.AddService(typeof(SettingWindow), lifetime: ServiceLifetime.Transient);
 
 			_pipeline.Services.AddService(typeof(MainContext), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(RunnerContext), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(CommandContext), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(ConfigurationContext), lifetime: ServiceLifetime.Singleton);
+			_pipeline.Services.AddService(typeof(SettingContext), lifetime: ServiceLifetime.Transient);
 
 			_pipeline.Create();
 		}

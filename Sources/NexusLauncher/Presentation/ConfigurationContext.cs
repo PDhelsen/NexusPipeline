@@ -2,9 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using NexusPipeline.Configuration;
+using NexusPipeline.Services;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
 
 namespace NexusLauncher.Presentation
 {
@@ -22,10 +24,12 @@ namespace NexusLauncher.Presentation
 
 
 		private readonly IConfigurations _configurations;
+		private readonly IServices _services;
 
-		public ConfigurationContext(IConfigurations configurations)
+		public ConfigurationContext(IConfigurations configurations, IServices services)
 		{
 			_configurations = configurations;
+			_services = services;
 
 			_configurations.OnProjectChanged += OnProjectChanged;
 			_configurations.OnProjectsChanged += OnProjectsChanged;
@@ -77,6 +81,14 @@ namespace NexusLauncher.Presentation
 			}
 
 			ShowInExplorer(item.Path);
+		}
+
+		[RelayCommand]
+		private void OpenSettings()
+		{
+			var window = _services.Create<SettingWindow>();
+			window.Owner = Application.Current.MainWindow;
+			window.ShowDialog();
 		}
 
 		private void GenerateProjectList()

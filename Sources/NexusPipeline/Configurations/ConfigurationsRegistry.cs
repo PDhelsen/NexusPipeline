@@ -16,6 +16,8 @@ namespace NexusPipeline.Configuration
 		public void RemoveProject(string path);
 		public IConfigurationProject? GetProject(string path);
 		public void SetActiveProject(string path, bool force = false);
+
+		public void Save();
 	}
 
 	public sealed class ConfigurationsRegistry : IConfigurations
@@ -42,7 +44,7 @@ namespace NexusPipeline.Configuration
 			Save();
 		}
 
-		private void Load()
+		public void Load()
 		{
 			if (_pipeline != null || _user != null || _projects != null)
 			{

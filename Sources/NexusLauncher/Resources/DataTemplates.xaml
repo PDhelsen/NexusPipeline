@@ -11,4 +11,7 @@
 	<DataTemplate DataType="{x:Type presentation:ConfigurationContext}">
 		<presentation:ConfigurationPanel />
 	</DataTemplate>
+	<DataTemplate DataType="{x:Type presentation:SettingContext}">
+		<presentation:SettingPanel />
+	</DataTemplate>
 </ResourceDictionary>
