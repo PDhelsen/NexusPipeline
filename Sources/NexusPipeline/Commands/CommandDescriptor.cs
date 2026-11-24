@@ -21,8 +21,8 @@ namespace NexusPipeline.Commands
 			Attribute = attribute;
 
 			var generics = command
-				.FindParent(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Command<,>))
-				.FindGenerics(new Type[]{ typeof(CommandResult), typeof(CommandArgs) });
+				.FindParent(t => t.IsGeneric(typeof(Command<,>)))
+				.FindGenerics(typeof(CommandResult), typeof(CommandArgs));
 			Result = generics[0]; Returned = Result.GetMarkedProperties<CommandResultAttribute>();
 			Arguments = generics[1]; Properties = Arguments.GetMarkedProperties<CommandArgumentAttribute>();
 

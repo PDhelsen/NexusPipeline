@@ -56,8 +56,8 @@ namespace NexusLauncher.Utils
 		{
 			switch (Kind)
 			{
-				case MemberKind.Field: (Info as FieldInfo).SetValue(Target, value); break;
-				case MemberKind.Property: (Info as PropertyInfo).SetValue(Target, value); break;
+				case MemberKind.Field: (Info as FieldInfo)!.SetValue(Target, value); break;
+				case MemberKind.Property: (Info as PropertyInfo)!.SetValue(Target, value); break;
 			}
 		}
 
@@ -65,8 +65,8 @@ namespace NexusLauncher.Utils
 		{
 			switch (Kind)
 			{
-				case MemberKind.Field: return (Info as FieldInfo).GetValue(Target);
-				case MemberKind.Property: return (Info as PropertyInfo).GetValue(Target);
+				case MemberKind.Field: return (Info as FieldInfo)!.GetValue(Target);
+				case MemberKind.Property: return (Info as PropertyInfo)!.GetValue(Target);
 			}
 
 			return null;
@@ -214,13 +214,14 @@ namespace NexusLauncher.Utils
 
 		public static bool IsSupported(Type type, out Type element)
 		{
-			if (!Reflection.IsGeneric(type, typeof(IList<>), out var container))
+			var generic = type.FindParent(t => t.IsGeneric(typeof(IList<>)), true);
+			if (generic == null)
 			{
 				element = null!;
 				return false;
 			}
 
-			var args = container.GetGenericArguments();
+			var args = generic.GetGenericArguments();
 			element = args[0];
 
 			return ObjectMemberScalar.IsSupported(element);
@@ -233,10 +234,9 @@ namespace NexusLauncher.Utils
 		}
 
 		[RelayCommand]
-		private void RemoveItem(ObjectMemberValue? item)
+		private void RemoveItem(ObjectMemberValue item)
 		{
-			if (item != null)
-				Items.Remove(item);
+			Items.Remove(item);
 		}
 	}
 
@@ -266,7 +266,7 @@ namespace NexusLauncher.Utils
 
 			foreach (var (key, value) in Entries)
 			{
-				dictionary.Add(key.GetValue(KeyType), value.GetValue(ValueType));
+				dictionary.Add(key.GetValue(KeyType)!, value.GetValue(ValueType));
 			}
 
 			SetValue(dictionary);
@@ -274,14 +274,15 @@ namespace NexusLauncher.Utils
 
 		public static bool IsSupported(Type type, out Type key, out Type value)
 		{
-			if (!Reflection.IsGeneric(type, typeof(IDictionary<,>), out var container))
+			var generic = type.FindParent(t => t.IsGeneric(typeof(IDictionary<,>)), true);
+			if (generic == null)
 			{
 				key = null!;
 				value = null!;
 				return false;
 			}
 
-			var args = container.GetGenericArguments();
+			var args = generic.GetGenericArguments();
 			key = args[0];
 			value = args[1];
 
@@ -291,9 +292,7 @@ namespace NexusLauncher.Utils
 		[RelayCommand]
 		private void AddEntry()
 		{
-			Entries.Add(new KeyValuePair<ObjectMemberValue, ObjectMemberValue>(
-				new ObjectMemberValue(null),
-				new ObjectMemberValue(null)));
+			Entries.Add(new KeyValuePair<ObjectMemberValue, ObjectMemberValue>(new ObjectMemberValue(null), new ObjectMemberValue(null)));
 		}
 
 		[RelayCommand]

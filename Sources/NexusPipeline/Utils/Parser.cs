@@ -81,11 +81,11 @@ namespace NexusPipeline.Utils
 			return outputs;
 		}
 
-		public static Dictionary<string, object?>? ParseCommand(CommandDescriptor? descriptor, string[] tokens)
+		public static Dictionary<string, object?> ParseCommand(CommandDescriptor? descriptor, string[] tokens)
 		{
 			if (descriptor == null || !descriptor.IsValid())
 			{
-				return null;
+				return new Dictionary<string, object?>();
 			}
 
 			var command = new Commandlet(descriptor.Commandlet);
@@ -114,13 +114,13 @@ namespace NexusPipeline.Utils
 			ParseResult result = command.Parse(tokens);
 			if (result.Errors.Count > 0)
 			{
-				return null;
+				return new Dictionary<string, object?>();
 			}
 
 			return args.ToDictionary(arg => arg.Name, arg => GetValue(result, ref arg), Comparer);
 		}
 
-		public static CommandArgs? ParseArguments(CommandDescriptor? descriptor, Dictionary<string, object?>? args)
+		public static CommandArgs? ParseArguments(CommandDescriptor? descriptor, Dictionary<string, object?> args)
 		{
 			if (descriptor == null || !descriptor.IsValid() || args == null)
 			{

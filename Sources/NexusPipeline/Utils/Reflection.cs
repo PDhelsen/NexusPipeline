@@ -81,22 +81,29 @@ namespace NexusPipeline.Utils
 				.ToArray();
 		}
 
-		public static Type? FindParent(this Type? type, Predicate<Type> match)
+		public static Type? FindParent(this Type? type, Predicate<Type> match, bool includeInterfaces = false)
 		{
-			Type? parent = null;
 			for (var current = type; current != null; current = current.BaseType)
 			{
 				if (match.Invoke(current))
 				{
-					parent = current;
-					break;
+					return current;
+				}
+
+				if (includeInterfaces)
+				{
+					var inter = current.GetInterfaces().FirstOrDefault(i => match(i));
+					if (inter != null)
+					{
+						return inter;
+					}
 				}
 			}
 
-			return parent;
+			return null;
 		}
 
-		public static Type[] FindGenerics(this Type? type, Type[] baseType)
+		public static Type[] FindGenerics(this Type? type, params Type[] element)
 		{
 			if (type == null || !type.IsGenericType)
 			{
@@ -104,37 +111,33 @@ namespace NexusPipeline.Utils
 			}
 
 			var generics = type.GetGenericArguments();
-			if (generics.Length == 0 || generics.Length != baseType.Length)
+			if (generics.Length == 0)
 			{
 				throw new InvalidDataException($"{type.Name} doesn't match the expect generic declaration");
 			}
 
-			for (var index = 0; index < baseType.Length; ++index)
+			if (element != null && element.Length > 0)
 			{
-				if (!baseType[index].IsAssignableFrom(generics[index]))
+				if (element.Length != generics.Length)
 				{
-					throw new InvalidDataException($"{generics[index].Name} must inherit from {baseType[index].Name}.");
+					throw new InvalidDataException($"{type.Name} doesn't match the expect generic declaration");
+				}
+
+				for (var index = 0; index < element.Length; ++index)
+				{
+					if (!element[index].IsAssignableFrom(generics[index]))
+					{
+						throw new InvalidDataException($"{generics[index].Name} must inherit from {element[index].Name}.");
+					}
 				}
 			}
 
 			return generics;
 		}
 
-		public static bool IsGeneric(this Type type, Type definition, out Type generic)
+		public static bool IsGeneric(this Type type, Type definition)
 		{
-			static bool GenericCheck(Type type, Type definition)
-			{
-				return type.IsGenericType && type.GetGenericTypeDefinition() == definition;
-			}
-
-			if (GenericCheck(type, definition))
-			{
-				generic = type;
-				return true;
-			}
-
-			generic = type.GetInterfaces().FirstOrDefault(i => GenericCheck(i, definition))!;
-			return generic != null;
+			return type.IsGenericType && type.GetGenericTypeDefinition() == definition;
 		}
 
 		public static T CreateWithDefaultParameters<T>() => (T)CreateWithDefaultParameters(typeof(T));

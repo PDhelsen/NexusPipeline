@@ -68,7 +68,7 @@ namespace NexusPipeline.Execution
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
 			CommandDescriptor? descriptor = _commands.GetDescriptor(commandlet);
-			Dictionary<string, object?>? values = Parser.ParseCommand(descriptor, tokens);
+			Dictionary<string, object?> values = Parser.ParseCommand(descriptor, tokens);
 			CommandArgs? arguments = Parser.ParseArguments(descriptor, values);
 
 			ExecutorResult result = await Execute(descriptor, arguments, cancellable, token);
