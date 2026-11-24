@@ -16,7 +16,7 @@ namespace NexusLauncher.Presentation
 		public string Path { get; init; } = string.Empty;
 	}
 
-	public partial class ConfigurationModel : ObservableObject, IDisposable
+	public partial class ProjectsModel : ObservableObject, IDisposable
 	{
 		public ObservableCollection<ProjectItem> Projects { get; } = new();
 
@@ -26,7 +26,7 @@ namespace NexusLauncher.Presentation
 		private readonly IConfigurations _configurations;
 		private readonly IServices _services;
 
-		public ConfigurationModel(IConfigurations configurations, IServices services)
+		public ProjectsModel(IConfigurations configurations, IServices services)
 		{
 			_configurations = configurations;
 			_services = services;
@@ -84,7 +84,7 @@ namespace NexusLauncher.Presentation
 		}
 
 		[RelayCommand]
-		private void OpenSettings()
+		private void OpenConfigurations()
 		{
 			var window = _services.Create<SettingWindow>();
 			window.Owner = Application.Current.MainWindow;

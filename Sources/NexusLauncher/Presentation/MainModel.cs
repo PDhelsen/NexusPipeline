@@ -6,13 +6,13 @@ namespace NexusLauncher.Presentation
 	{
 		public RunnerModel Runner { get; }
 		public CommandModel Commands { get; }
-		public ConfigurationModel Configurations { get; }
+		public ProjectsModel Projects { get; }
 
-		public MainModel(RunnerModel runner, CommandModel commands, ConfigurationModel configurations)
+		public MainModel(RunnerModel runner, CommandModel commands, ProjectsModel projects)
 		{
 			Runner = runner;
 			Commands = commands;
-			Configurations = configurations;
+			Projects = projects;
 		}
 	}
 }

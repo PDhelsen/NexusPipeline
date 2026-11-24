@@ -2,9 +2,9 @@ using System.Windows.Controls;
 
 namespace NexusLauncher.Presentation
 {
-	public partial class ConfigurationPanel : UserControl
+	public partial class ProjectsPanel : UserControl
 	{
-		public ConfigurationPanel()
+		public ProjectsPanel()
 		{
 			InitializeComponent();
 		}

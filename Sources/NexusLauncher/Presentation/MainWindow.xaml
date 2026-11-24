@@ -14,7 +14,7 @@
 			<ColumnDefinition Width="*" />
 		</Grid.ColumnDefinitions>
 
-		<ContentControl Grid.Column="0" Content="{Binding Configurations}" />
+		<ContentControl Grid.Column="0" Content="{Binding Projects}" />
 		
 		<Grid Grid.Column="1">
 			<Grid.RowDefinitions>

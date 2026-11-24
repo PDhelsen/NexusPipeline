@@ -9,11 +9,11 @@
     <DataTemplate DataType="{x:Type presentation:CommandModel}">
         <presentation:CommandPanel />
     </DataTemplate>
-	<DataTemplate DataType="{x:Type presentation:ConfigurationModel}">
-		<presentation:ConfigurationPanel />
+	<DataTemplate DataType="{x:Type presentation:ProjectsModel}">
+		<presentation:ProjectsPanel />
 	</DataTemplate>
-	<DataTemplate DataType="{x:Type presentation:SettingModel}">
-		<presentation:SettingPanel />
+	<DataTemplate DataType="{x:Type presentation:ConfigurationsModel}">
+		<presentation:ConfigurationsPanel />
 	</DataTemplate>
 
 	<DataTemplate DataType="{x:Type utils:ObjectMemberScalar}">
