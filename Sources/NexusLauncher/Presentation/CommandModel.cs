@@ -22,7 +22,7 @@ namespace NexusLauncher.Presentation
 		public ObservableCollection<CommandField> Fields { get; init; } = new ();
 	}
 
-	public partial class CommandFavorite
+	public partial class CommandShortcut
 	{
 		public string Label { get; set; } = string.Empty;
 		public string CommandLine { get; set; } = string.Empty;
@@ -31,7 +31,7 @@ namespace NexusLauncher.Presentation
 	public partial class CommandModel : ObservableObject, IDisposable
 	{
 		public ObservableCollection<CommandItem> Commands { get; } = new();
-		public ObservableCollection<CommandFavorite> Favorites { get; } = new();
+		public ObservableCollection<CommandShortcut> Shortcuts { get; } = new();
 
 		[ObservableProperty] private CommandItem? _selected = null;
 
@@ -49,8 +49,8 @@ namespace NexusLauncher.Presentation
 			_runner.OnExecute += OnRunAndExecute;
 			_configurations.OnProjectChanged += OnProjectChanged;
 
-			GenerateCommandList();
-			GenerateFavoriteList(_configurations.Project);
+			GenerateCommandsList();
+			GenerateShortcutsList(_configurations.Project);
 		}
 
 		public void Dispose()
@@ -62,7 +62,7 @@ namespace NexusLauncher.Presentation
 
 		partial void OnSelectedChanged(CommandItem? value) => RefreshExecuteButton();
 		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) => RefreshExecuteButton();
-		private void OnProjectChanged(IConfigurationProject? project) { GenerateCommandList(); GenerateFavoriteList(project); }
+		private void OnProjectChanged(IConfigurationProject? project) { GenerateCommandsList(); GenerateShortcutsList(project); }
 
 		private bool CanExecuteExecute() => Selected != null && !_runner.IsRunning;
 
@@ -87,20 +87,20 @@ namespace NexusLauncher.Presentation
 			_runner.Run(builder.ToString());
 		}
 
-		private bool CanExecuteFavoriteExecute() => !_runner.IsRunning;
+		private bool CanExecuteShortcutExecute() => !_runner.IsRunning;
 
-		[RelayCommand(CanExecute = nameof(CanExecuteFavoriteExecute))]
-		private void ExecturFavorite(CommandFavorite favorite)
+		[RelayCommand(CanExecute = nameof(CanExecuteShortcutExecute))]
+		private void ExectureShortcut(CommandShortcut shortcut)
 		{
-			if (favorite == null)
+			if (shortcut == null)
 			{
 				return;
 			}
 
-			_runner.Run(favorite.CommandLine);
+			_runner.Run(shortcut.CommandLine);
 		}
 
-		private void GenerateCommandList()
+		private void GenerateCommandsList()
 		{
 			Commands.Clear();
 			foreach (var descriptor in _commands.GetAllDescriptors())
@@ -124,23 +124,23 @@ namespace NexusLauncher.Presentation
 			}
 		}
 
-		private void GenerateFavoriteList(IConfigurationProject? project)
+		private void GenerateShortcutsList(IConfigurationProject? project)
 		{
 			if (project == null)
 			{
 				return;
 			}
 
-			Favorites.Clear();
-			foreach (var (label, commandLine) in project.Favorites)
+			Shortcuts.Clear();
+			foreach (var (label, commandLine) in project.Shortcuts)
 			{
-				var favorite = new CommandFavorite
+				var shortcut = new CommandShortcut
 				{
 					Label = label,
 					CommandLine = commandLine
 				};
 
-				Favorites.Add(favorite);
+				Shortcuts.Add(shortcut);
 			}
 		}
 
