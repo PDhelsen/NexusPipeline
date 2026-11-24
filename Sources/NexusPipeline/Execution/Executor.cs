@@ -21,17 +21,17 @@ namespace NexusPipeline.Execution
 	{
 		public event Action<ExecutorState, CommandDescriptor?>? OnExecute;
 
-		private ConfigurationsRegistry Configurations
+		private ConfigurationsRegistry _configurations
 		{
 			get => field ?? throw new FlowException("Executor is not initialized");
 			set => field = value;
 		}
-		private ServicesRegistry Services
+		private ServicesRegistry _services
 		{
 			get => field ?? throw new FlowException("Executor is not initialized");
 			set => field = value;
 		}
-		private CommandsRegistry Commands
+		private CommandsRegistry _commands
 		{
 			get => field ?? throw new FlowException("Executor is not initialized");
 			set => field = value;
@@ -39,16 +39,16 @@ namespace NexusPipeline.Execution
 
 		internal void Initialize(Pipeline pipeline)
 		{
-			Configurations = pipeline.Configurations;
-			Services = pipeline.Services;
-			Commands = pipeline.Commands;
+			_configurations = pipeline.Configurations;
+			_services = pipeline.Services;
+			_commands = pipeline.Commands;
 		}
 
 		internal void Shutdown()
 		{
-			Configurations = null!;
-			Services = null!;
-			Commands = null!;
+			_configurations = null!;
+			_services = null!;
+			_commands = null!;
 		}
 
 		public async Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args, CancellationToken cancellable, ExecutorToken token)
@@ -56,7 +56,7 @@ namespace NexusPipeline.Execution
 			where TResult : CommandResult
 			where TArgs : CommandArgs
 		{
-			CommandDescriptor? descriptor = Commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
+			CommandDescriptor? descriptor = _commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
 
 			ExecutorResult result = await Execute(descriptor, args, cancellable, token);
 
@@ -67,7 +67,7 @@ namespace NexusPipeline.Execution
 		{
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
-			CommandDescriptor? descriptor = Commands.GetDescriptor(commandlet);
+			CommandDescriptor? descriptor = _commands.GetDescriptor(commandlet);
 			Dictionary<string, object?>? values = Parser.ParseCommand(descriptor, tokens);
 			CommandArgs? arguments = Parser.ParseArguments(descriptor, values);
 
@@ -79,7 +79,7 @@ namespace NexusPipeline.Execution
 
 		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args, CancellationToken cancellable, ExecutorToken token)
 		{
-			ExecutorContext context = new ExecutorContext(Configurations, cancellable, token);
+			ExecutorContext context = new ExecutorContext(_configurations, cancellable, token);
 			CommandResult? result = null;
 			Command? command = null;
 
@@ -95,7 +95,7 @@ namespace NexusPipeline.Execution
 
 				OnExecute?.Invoke(ExecutorState.StartExecuting, descriptor);
 
-				command = (Command)Services.Create(descriptor.Command);
+				command = (Command)_services.Create(descriptor.Command);
 				result = await command.Execute(context, args);
 
 				OnExecute?.Invoke(ExecutorState.StopExecuting, descriptor);

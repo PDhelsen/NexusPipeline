@@ -20,7 +20,7 @@ namespace NexusPipeline.Common.Commands
 	{
 		protected override async Task<DummyResult> Execute(ExecutorContext context, DummyArgs? args)
 		{
-			context.RecordMessage($"Hello World {args?.First}");
+			context.RecordMessage($"Hello World {args?.First} from {context.Project?.Root}");
 			await Task.Delay(args?.Second ?? 1000, context.GetCancellable());
 
 			return new DummyResult()

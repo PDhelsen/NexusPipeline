@@ -5,7 +5,7 @@ using NexusPipeline.Services.Common;
 namespace NexusLauncher.Services
 {
 	[Service(ServiceLifetime.Singleton, typeof(IInput))]
-	internal class ProxyInput : Input
+	internal class MockInput : Input
 	{
 		public override Task<string> GetInput()
 		{

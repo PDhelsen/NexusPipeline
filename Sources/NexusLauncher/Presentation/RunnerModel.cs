@@ -7,7 +7,7 @@ using System.Collections.ObjectModel;
 
 namespace NexusLauncher.Presentation
 {
-	public partial class RunnerContext : ObservableObject, IDisposable
+	public partial class RunnerModel : ObservableObject, IDisposable
 	{
 		public ObservableCollection<string> Logs { get; } = new();
 		[ObservableProperty] private string _running = string.Empty;
@@ -16,7 +16,7 @@ namespace NexusLauncher.Presentation
 		private readonly ILogger _logger;
 		private readonly IInput _input;
 
-		public RunnerContext(IRunner runner, ILogger logger, IInput input)
+		public RunnerModel(IRunner runner, ILogger logger, IInput input)
 		{
 			_runner = runner;
 			_logger = logger;

@@ -15,7 +15,7 @@ namespace NexusLauncher.Presentation
 		public ObjectMemberView Members { get; init; } = null!;
 	}
 
-	public partial class SettingContext : ObservableObject
+	public partial class SettingModel : ObservableObject
 	{
 		private static readonly HashSet<FieldInfo> Excluded = new HashSet<FieldInfo>
 		{
@@ -30,7 +30,7 @@ namespace NexusLauncher.Presentation
 
 		private readonly IConfigurations _configurations;
 
-		public SettingContext(IConfigurations configurations)
+		public SettingModel(IConfigurations configurations)
 		{
 			_configurations = configurations;
 

@@ -4,10 +4,10 @@ namespace NexusLauncher.Presentation
 {
 	public partial class SettingWindow : Window
 	{
-		public SettingWindow(SettingContext context)
+		public SettingWindow(SettingModel model)
 		{
 			InitializeComponent();
-			DataContext = context;
+			DataContext = model;
 		}
 	}
 }

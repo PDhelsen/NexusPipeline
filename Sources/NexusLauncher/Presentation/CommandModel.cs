@@ -28,7 +28,7 @@ namespace NexusLauncher.Presentation
 		public string CommandLine { get; set; } = string.Empty;
 	}
 
-	public partial class CommandContext : ObservableObject, IDisposable
+	public partial class CommandModel : ObservableObject, IDisposable
 	{
 		public ObservableCollection<CommandItem> Commands { get; } = new();
 		public ObservableCollection<CommandFavorite> Favorites { get; } = new();
@@ -39,7 +39,7 @@ namespace NexusLauncher.Presentation
 		private readonly IConfigurations _configurations;
 		private readonly IRunner _runner;
 
-		public CommandContext(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
+		public CommandModel(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
 		{
 			_commands = commands;
 			_configurations = configurations;

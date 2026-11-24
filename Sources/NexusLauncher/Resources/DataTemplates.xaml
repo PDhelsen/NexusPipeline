@@ -3,16 +3,16 @@
 					xmlns:presentation="clr-namespace:NexusLauncher.Presentation"
 					xmlns:utils="clr-namespace:NexusLauncher.Utils">
 
-	<DataTemplate DataType="{x:Type presentation:RunnerContext}">
+	<DataTemplate DataType="{x:Type presentation:RunnerModel}">
 		<presentation:RunnerPanel />
 	</DataTemplate>
-    <DataTemplate DataType="{x:Type presentation:CommandContext}">
+    <DataTemplate DataType="{x:Type presentation:CommandModel}">
         <presentation:CommandPanel />
     </DataTemplate>
-	<DataTemplate DataType="{x:Type presentation:ConfigurationContext}">
+	<DataTemplate DataType="{x:Type presentation:ConfigurationModel}">
 		<presentation:ConfigurationPanel />
 	</DataTemplate>
-	<DataTemplate DataType="{x:Type presentation:SettingContext}">
+	<DataTemplate DataType="{x:Type presentation:SettingModel}">
 		<presentation:SettingPanel />
 	</DataTemplate>
 
