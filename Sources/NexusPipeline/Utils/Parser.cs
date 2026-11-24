@@ -1,6 +1,7 @@
 using NexusPipeline.Commands;
 using System.CommandLine;
 using System.CommandLine.Parsing;
+using System.Diagnostics;
 using System.Reflection;
 
 using Commandlet = System.CommandLine.Command;
@@ -198,6 +199,23 @@ namespace NexusPipeline.Utils
 				outputs.Add(property.Name, property.GetValue(result)?.ToString() ?? string.Empty);
 			}
 			return outputs;
+		}
+
+		public static string[] ParseCommandArgArray(string cmdArg, string separator = " ")
+		{
+			return cmdArg.Split(separator);
+		}
+
+		public static Dictionary<string, string> ParseCommandArgDict(string cmdArg, string separatorItem = " ", string separatorKeyValue = "=")
+		{
+			var result = new Dictionary<string, string>();
+			var items = ParseCommandArgArray(cmdArg, separatorItem);
+			foreach (var item in items)
+			{
+				var keyValue = item.Split(separatorKeyValue);
+				result.Add(keyValue[0], keyValue[1]);
+			}
+			return result;
 		}
 
 		private static object? GetValue(ParseResult result, ref Arg arg)
