@@ -1,0 +1,307 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!-- COLORS -->
+	<Color x:Key="PrimaryColor">#8596B4</Color>
+	<Color x:Key="SecondaryColor">#4A5C7D</Color>
+	<Color x:Key="TertiaryColor">#2C3F61</Color>
+	<Color x:Key="LightColor">#B6BECB</Color>
+	<Color x:Key="DarkColor">#122444</Color>
+
+	<Color x:Key="BackgroundColor">#0F1724</Color>
+	<Color x:Key="TextColor">#D5D8DD</Color>
+	<Color x:Key="TextSecondaryColor">#9ca3b0</Color>
+	
+	<!-- BRUSHES -->
+	<SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+	<SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource SecondaryColor}"/>
+	<SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource TertiaryColor}"/>
+	<SolidColorBrush x:Key="LightBrush" Color="{StaticResource LightColor}"/>
+	<SolidColorBrush x:Key="DarkBrush" Color="{StaticResource DarkColor}"/>
+	<SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}"/>
+	<SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
+	<SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}"/>
+
+	<!-- STYLES -->
+	<Style TargetType="{x:Type Window}">
+		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+	<Style TargetType="{x:Type UserControl}">
+		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+	<Style TargetType="{x:Type Grid}">
+		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+	</Style>
+
+	<Style TargetType="{x:Type TextBlock}">
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+	</Style>
+	<Style TargetType="{x:Type TextBox}">
+		<Setter Property="Background" Value="{StaticResource TertiaryBrush}"/>
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="BorderBrush" Value="{StaticResource SecondaryBrush}"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+		<Setter Property="CaretBrush" Value="{StaticResource LightBrush}"/>
+		<Setter Property="SelectionBrush" Value="{StaticResource LightBrush}"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type TextBox}">
+					<Border x:Name="TextBoxBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+						<ScrollViewer x:Name="PART_ContentHost">
+							<ScrollViewer.Resources>
+								<Style TargetType="{x:Type TextBlock}">
+									<Setter Property="Foreground"
+                                        Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type TextBox}}}"/>
+								</Style>
+							</ScrollViewer.Resources>
+						</ScrollViewer>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsKeyboardFocused" Value="True">
+							<Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Background" Value="{StaticResource DarkBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource DarkBrush}"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style TargetType="{x:Type Button}">
+		<Setter Property="Background" Value="{StaticResource TertiaryBrush}"/>
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="BorderBrush" Value="{StaticResource SecondaryBrush}"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+		<Setter Property="Cursor" Value="Hand"/>
+		<Setter Property="HorizontalContentAlignment" Value="Center"/>
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type Button}">
+					<Border x:Name="ButtonBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+					>
+						<ContentPresenter
+							HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+							VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+							>
+							<ContentPresenter.Resources>
+								<Style TargetType="{x:Type TextBlock}">
+									<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"/>
+								</Style>
+							</ContentPresenter.Resources>
+						</ContentPresenter>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter Property="Background" Value="{StaticResource SecondaryBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+						</Trigger>
+						<Trigger Property="IsPressed" Value="True">
+							<Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource LightBrush}"/>
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Background" Value="{StaticResource DarkBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource DarkBrush}"/>
+							<Setter Property="Cursor" Value="Arrow"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style TargetType="{x:Type ListBox}">
+		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ListBox}">
+					<Border Background="{TemplateBinding Background}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+						<ScrollViewer Background="Transparent" BorderThickness="0">
+							<ItemsPresenter/>
+						</ScrollViewer>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<Style TargetType="{x:Type ListBoxItem}">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ListBoxItem}">
+					<Border x:Name="ItemBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+						<ContentPresenter/>
+					</Border>
+
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter Property="Background" Value="{StaticResource SecondaryBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+						</Trigger>
+						<Trigger Property="IsSelected" Value="True">
+							<Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource LightBrush}"/>
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter Property="Background" Value="{StaticResource DarkBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+							<Setter Property="BorderBrush" Value="{StaticResource DarkBrush}"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style TargetType="{x:Type ScrollViewer}">
+		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+
+	<Style TargetType="{x:Type ScrollBar}">
+		<Setter Property="Background" Value="{StaticResource TertiaryBrush}"/>
+		<Setter Property="BorderBrush" Value="{StaticResource SecondaryBrush}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ScrollBar}">
+					<Grid Background="{StaticResource TertiaryBrush}">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="16"/>
+							<RowDefinition Height="*"/>
+							<RowDefinition Height="16"/>
+						</Grid.RowDefinitions>
+						<RepeatButton Grid.Row="0"
+                                  Background="{StaticResource SecondaryBrush}"
+                                  BorderBrush="{StaticResource PrimaryBrush}"
+                                  BorderThickness="0"
+                                  Command="ScrollBar.LineUpCommand">
+							<RepeatButton.Template>
+								<ControlTemplate TargetType="{x:Type RepeatButton}">
+									<Border Background="{TemplateBinding Background}">
+										<Path Data="M 0,5 L 5,0 L 10,5 Z"
+                                          Fill="{StaticResource LightBrush}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+									</Border>
+								</ControlTemplate>
+							</RepeatButton.Template>
+						</RepeatButton>
+						<Track x:Name="PART_Track"
+                           Grid.Row="1"
+                           IsDirectionReversed="True">
+							<Track.Thumb>
+								<Thumb Background="{StaticResource SecondaryBrush}">
+									<Thumb.Template>
+										<ControlTemplate TargetType="{x:Type Thumb}">
+											<Border Background="{TemplateBinding Background}"/>
+										</ControlTemplate>
+									</Thumb.Template>
+								</Thumb>
+							</Track.Thumb>
+						</Track>
+						<RepeatButton Grid.Row="2"
+                                  Background="{StaticResource SecondaryBrush}"
+                                  BorderBrush="{StaticResource PrimaryBrush}"
+                                  BorderThickness="0"
+                                  Command="ScrollBar.LineDownCommand">
+							<RepeatButton.Template>
+								<ControlTemplate TargetType="{x:Type RepeatButton}">
+									<Border Background="{TemplateBinding Background}">
+										<Path Data="M 0,0 L 10,0 L 5,5 Z"
+                                          Fill="{StaticResource LightBrush}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+									</Border>
+								</ControlTemplate>
+							</RepeatButton.Template>
+						</RepeatButton>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style TargetType="{x:Type ContextMenu}">
+		<Setter Property="Background" Value="{StaticResource TertiaryBrush}"/>
+		<Setter Property="BorderBrush" Value="{StaticResource SecondaryBrush}"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type ContextMenu}">
+					<Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+						<ItemsPresenter/>
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<Style TargetType="{x:Type MenuItem}">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="FontFamily" Value="Segoe UI"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type MenuItem}">
+					<Border x:Name="MenuItemBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+						<ContentPresenter
+						  ContentSource="Header"
+						  VerticalAlignment="Center" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsHighlighted" Value="True">
+							<Setter TargetName="MenuItemBorder" Property="Background" Value="{StaticResource SecondaryBrush}"/>
+							<Setter TargetName="MenuItemBorder" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+						</Trigger>
+						<Trigger Property="IsPressed" Value="True">
+							<Setter TargetName="MenuItemBorder" Property="Background" Value="{StaticResource PrimaryBrush}"/>
+							<Setter TargetName="MenuItemBorder" Property="BorderBrush" Value="{StaticResource LightBrush}"/>
+						</Trigger>
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="MenuItemBorder" Property="Background" Value="{StaticResource DarkBrush}"/>
+							<Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+							<Setter TargetName="MenuItemBorder" Property="BorderBrush" Value="{StaticResource DarkBrush}"/>
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+</ResourceDictionary>
