@@ -6,8 +6,8 @@ namespace NexusPipeline.Common.Commands
 {
 	public class DummyArgs : CommandArgs
 	{
-		[CommandArgument] public string First { get; init; } = string.Empty;
-		[CommandArgument] public int Second { get; init; } = 0; 
+		[CommandArgument] public string First { get; init; } = "Dummy";
+		[CommandArgument] public int Second { get; init; } = 1000; 
 	}
 
 	public class DummyResult : CommandResult

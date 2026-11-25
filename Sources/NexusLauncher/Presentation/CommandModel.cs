@@ -74,17 +74,8 @@ namespace NexusLauncher.Presentation
 				return;
 			}
 
-			StringBuilder builder = new StringBuilder();
-			builder.Append(Selected.Label);
-			foreach (var field in Selected.Fields)
-			{
-				builder.Append(Parser.Separator);
-				builder.Append($"-{field.Label.ToLower()}");
-				builder.Append(Parser.Separator);
-				builder.Append($"\"{field.Value}\"");
-			}
-
-			_runner.Run(builder.ToString());
+			var commandline = Parser.BuildCommandline(Selected.Label, Selected.Fields.ToDictionary(k => k.Label, v => v.Value));
+			_runner.Run(commandline);
 		}
 
 		private bool CanExecuteShortcutExecute() => !_runner.IsRunning;
@@ -110,12 +101,14 @@ namespace NexusLauncher.Presentation
 					Label = descriptor.Commandlet,
 					Fields = new()
 				};
-				foreach (var (property, attribute) in descriptor.Properties)
+
+				var defaultValue = Reflection.GetArgumentDefaultValues(descriptor);
+				foreach (var (key, value) in defaultValue)
 				{
 					var field = new CommandField
 					{
-						Label = property.Name,
-						Value = string.Empty
+						Label = key,
+						Value = value
 					};
 					command.Fields.Add(field);
 				}

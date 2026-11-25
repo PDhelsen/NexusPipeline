@@ -171,5 +171,23 @@ namespace NexusPipeline.Utils
 			return common != null && extension != null && common.Command != extension.Command
 				&& common.Command.IsAssignableFrom(extension.Command);
 		}
+
+		public static Dictionary<string, string> GetArgumentDefaultValues(CommandDescriptor? descriptor)
+		{
+			if (descriptor == null || !descriptor.IsValid())
+			{
+				return new Dictionary<string, string>();
+			}
+
+			var temp = Activator.CreateInstance(descriptor.Arguments);
+			var result = new Dictionary<string, string>();
+
+			foreach (var (property, attribute) in descriptor.Properties)
+			{
+				result.Add(property.Name, property.GetValue(temp)?.ToString() ?? string.Empty);
+			}
+
+			return result;
+		}
 	}
 }

@@ -3,7 +3,7 @@ using System.CommandLine;
 using System.CommandLine.Parsing;
 using System.Diagnostics;
 using System.Reflection;
-
+using System.Text;
 using Commandlet = System.CommandLine.Command;
 using CommandResult = NexusPipeline.Commands.CommandResult;
 
@@ -29,6 +29,22 @@ namespace NexusPipeline.Utils
 		public static string[] Split(string line)
 		{
 			return CommandLineParser.SplitCommandLine(line).ToArray();
+		}
+
+		public static string BuildCommandline(string commandlet, Dictionary<string, string> args)
+		{
+			StringBuilder result = new StringBuilder();
+
+			result.Append(commandlet);
+			foreach (var (key, value) in args)
+			{
+				result.Append(Separator);
+				result.Append($"-{key.ToLower()}");
+				result.Append(Separator);
+				result.Append($"\"{value}\"");
+			}
+
+			return result.ToString();
 		}
 
 		public static string ExtractCommandlet(string[] tokens)
