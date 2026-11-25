@@ -13,7 +13,7 @@
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
-		<Grid Grid.Row="0" Margin="5">
+		<Grid Grid.Row="0" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="75"/>
 				<ColumnDefinition Width="*"/>
@@ -21,16 +21,16 @@
 				<ColumnDefinition Width="200"/>
 			</Grid.ColumnDefinitions>
 
-			<TextBlock Grid.Column="0" Text="Running: " VerticalAlignment="Center" Margin="5,0"/>
-			<TextBlock Grid.Column="1" Text="{Binding Running}" VerticalAlignment="Center" Margin="5,0"/>
-			<Button Grid.Column="2" Content="Cancel" Command="{Binding CancelCommand}" Width="150" Height="50" Margin="5"/>
-			<Button Grid.Column="3" Content="Clear" Command="{Binding ClearCommand}" Width="150" Height="50" Margin="5"/>
+			<TextBlock Grid.Column="0" Text="Running: " />
+			<TextBlock Grid.Column="1" Text="{Binding Running}" />
+			<Button Grid.Column="2" Content="Cancel" Command="{Binding CancelCommand}" />
+			<Button Grid.Column="3" Content="Clear" Command="{Binding ClearCommand}" />
 		</Grid>
 
-		<ListBox Grid.Row="1" ItemsSource="{Binding Logs}"  HorizontalContentAlignment="Stretch">
+		<ListBox Grid.Row="1" ItemsSource="{Binding Logs}" >
 			<ListBox.ItemTemplate>
 				<DataTemplate>
-					<TextBlock Text="{Binding}" TextWrapping="Wrap" />
+					<TextBlock Text="{Binding}" />
 				</DataTemplate>
 			</ListBox.ItemTemplate>
 		</ListBox>

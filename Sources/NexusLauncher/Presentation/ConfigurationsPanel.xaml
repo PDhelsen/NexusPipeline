@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:NexusLauncher.Presentation"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignWidth="1920" d:DesignHeight="1080">
 
 	<Grid>
 		<Grid.ColumnDefinitions>
@@ -22,7 +22,7 @@
 			<ListBox Grid.Row="0" ItemsSource="{Binding Configurations}" SelectedItem="{Binding Selected, Mode=TwoWay}" >
 				<ListBox.ItemTemplate>
 					<DataTemplate>
-						<TextBlock Text="{Binding Label}" Padding="5" />
+						<TextBlock Text="{Binding Label}" />
 					</DataTemplate>
 				</ListBox.ItemTemplate>
 			</ListBox>
@@ -33,13 +33,13 @@
 		<ItemsControl Grid.Column="1" ItemsSource="{Binding Selected.Members.Members}">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
-					<Grid Margin="5">
+					<Grid>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="120" />
 							<ColumnDefinition Width="*" />
 						</Grid.ColumnDefinitions>
 
-						<TextBlock Grid.Column="0" Text="{Binding Info.Name}" VerticalAlignment="Center" Margin="0,0,10,0" />
+						<TextBlock Grid.Column="0" Text="{Binding Info.Name}" />
 						<ContentControl Grid.Column="1" Content="{Binding}" />
 						
 					</Grid>
