@@ -1,0 +1,30 @@
+# Folder structure
+
+**/builds/
+**/cooked/
+**/saved/
+**/temp/
+
+**/Configs/User.pipeline
+
+# Visual Studio
+
+.vs/
+.vsconfig
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+
+# CPP
+
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+
+# C#
+
