@@ -77,16 +77,16 @@
 							<Style TargetType="{x:Type TextBlock}">
 								<Setter Property="Foreground" Value="{StaticResource LogInfoBrush}"/>
 								<Style.Triggers>
-									<DataTrigger Binding="{Binding Style}" Value="Exception">
+									<DataTrigger Binding="{Binding Level}" Value="Exception">
 										<Setter Property="Foreground" Value="{StaticResource LogExceptionBrush}"/>
 									</DataTrigger>
-									<DataTrigger Binding="{Binding Style}" Value="Important">
+									<DataTrigger Binding="{Binding Level}" Value="Important">
 										<Setter Property="Foreground" Value="{StaticResource LogImportantBrush}"/>
 									</DataTrigger>
-									<DataTrigger Binding="{Binding Style}" Value="Warning">
+									<DataTrigger Binding="{Binding Level}" Value="Warning">
 										<Setter Property="Foreground" Value="{StaticResource LogWarningBrush}"/>
 									</DataTrigger>
-									<DataTrigger Binding="{Binding Style}" Value="Error">
+									<DataTrigger Binding="{Binding Level}" Value="Error">
 										<Setter Property="Foreground" Value="{StaticResource LogErrorBrush}"/>
 									</DataTrigger>
 								</Style.Triggers>

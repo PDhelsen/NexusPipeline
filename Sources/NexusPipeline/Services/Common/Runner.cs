@@ -167,7 +167,7 @@ namespace NexusPipeline.Services.Common
 				}
 			}
 
-			_logger.Log(string.Empty, LoggerStyle.Info, false);
+			_logger.Log(string.Empty, LogLevel.Info, false);
 		}
 
 		protected virtual void UpdateRunningStatus(ExecutorState state, CommandDescriptor? descriptor)

@@ -10,7 +10,7 @@ namespace NexusLauncher.Presentation
 	public struct LogEntry
 	{
 		public string Message { get; set; }
-		public LoggerStyle Style { get; set; }
+		public LogLevel Level { get; set; }
 	}
 
 	public partial class RunnerModel : ObservableObject, IDisposable
@@ -41,7 +41,7 @@ namespace NexusLauncher.Presentation
 		}
 
 		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) { RefreshRunningLabel(); RefreshCancelButton(); }
-		private void OnLog(string message, LoggerStyle style) => Print(message, style);
+		private void OnLog(string message, LogLevel style) => Print(message, style);
 
 		private bool CanCancel() => _input.TryGetCancellable() != CancellationToken.None;
 
@@ -67,14 +67,14 @@ namespace NexusLauncher.Presentation
 			CancelCommand.NotifyCanExecuteChanged();
 		}
 
-		private void Print(string message, LoggerStyle style)
+		private void Print(string message, LogLevel style)
 		{
 			App.Current.Dispatcher.Invoke(() =>
 			{
 				Logs.Add(new LogEntry
 				{
 					Message = message,
-					Style = style
+					Level = style
 				});
 			});
 		}

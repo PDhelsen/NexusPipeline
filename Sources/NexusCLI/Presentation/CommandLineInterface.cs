@@ -24,7 +24,7 @@ namespace NexusCLI.Presentation
 			_logger.OnLog -= OnLog;
 		}
 
-		private void OnLog(string message, LoggerStyle style) => Print(message, style);
+		private void OnLog(string message, LogLevel style) => Print(message, style);
 
 		public async Task<int> Run()
 		{
@@ -35,7 +35,7 @@ namespace NexusCLI.Presentation
 				var cancellable = _input.CreateCancellable();
 				var line = await _input.GetInput();
 
-				_logger.Log(string.Empty, LoggerStyle.Info, false);
+				_logger.Log(string.Empty, LogLevel.Info, false);
 
 				ExecutorResults result = await _runner.Run(line, cancellable);
 
@@ -54,16 +54,16 @@ namespace NexusCLI.Presentation
 			return result.ExitCode;
 		}
 
-		private void Print(string message, LoggerStyle style)
+		private void Print(string message, LogLevel style)
 		{
-			bool error = style == LoggerStyle.Error || style == LoggerStyle.Exception;
+			bool error = style == LogLevel.Error || style == LogLevel.Exception;
 			Console.ForegroundColor = style switch
 			{
-				LoggerStyle.Info => ConsoleColor.White,
-				LoggerStyle.Important => ConsoleColor.Green,
-				LoggerStyle.Warning => ConsoleColor.Yellow,
-				LoggerStyle.Error => ConsoleColor.Red,
-				LoggerStyle.Exception => ConsoleColor.Magenta,
+				LogLevel.Info => ConsoleColor.White,
+				LogLevel.Important => ConsoleColor.Green,
+				LogLevel.Warning => ConsoleColor.Yellow,
+				LogLevel.Error => ConsoleColor.Red,
+				LogLevel.Exception => ConsoleColor.Magenta,
 				_ => ConsoleColor.White
 			};
 
