@@ -62,6 +62,12 @@ namespace NexusLauncher.Presentation
 		}
 
 		[RelayCommand]
+		private void CreateProject()
+		{
+			
+		}
+
+		[RelayCommand]
 		private void RemoveProject(ProjectItem item)
 		{
 			if (item == null)
@@ -70,6 +76,15 @@ namespace NexusLauncher.Presentation
 			}
 
 			RemoveProject(item.Path);
+		}
+
+		[RelayCommand]
+		private void DeleteProject(ProjectItem item)
+		{
+			if (item == null)
+			{
+				return;
+			}
 		}
 
 		[RelayCommand]

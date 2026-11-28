@@ -9,39 +9,95 @@
 	
 	<Grid>
 		<Grid.RowDefinitions>
-			<RowDefinition Height="100" />
-			<RowDefinition Height="*" />
-			<RowDefinition Height="100" />
+			<RowDefinition Height="60"/>
+			<RowDefinition Height="*"/>
+			<RowDefinition Height="60"/>
 		</Grid.RowDefinitions>
 
-		<Grid>
+		<Grid Grid.Row="0" Margin="10,0">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*"/>
-				<ColumnDefinition Width="100"/>
+				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="Auto"/>
 			</Grid.ColumnDefinitions>
-			
-			<TextBlock Grid.Column="0" Text="Projects" />
-			<Button Grid.Column="1" Content="Add" Command="{Binding AddProjectCommand}"/>
+
+			<TextBlock Grid.Column="0"
+                       Text="Projects"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+
+			<Button Grid.Column="1"
+                    Content="Add"
+                    Command="{Binding AddProjectCommand}"
+					Width="65"
+                    Height="40"
+                    Margin="10"/>
+
+			<Button Grid.Column="2"
+                    Content="Create"
+                    Command="{Binding CreateProjectCommand}"
+					Width="65"
+                    Height="40"
+                    Margin="0"/>
+
+			<Border Grid.ColumnSpan="3"
+                    Height="1"
+                    Background="{StaticResource SecondaryBrush}"
+                    VerticalAlignment="Bottom"/>
 		</Grid>
-		
-		<ListBox Grid.Row="1" ItemsSource="{Binding Projects}" SelectedItem="{Binding Selected, Mode=TwoWay}" >
+
+		<ListBox Grid.Row="1"
+                 ItemsSource="{Binding Projects}"
+                 SelectedItem="{Binding Selected, Mode=TwoWay}"
+				 Margin="10">
+
 			<ListBox.ItemTemplate>
 				<DataTemplate>
-					<TextBlock Text="{Binding Label}" >
+					<TextBlock Text="{Binding Label}"
+                               Margin="10">
 						<TextBlock.ContextMenu>
 							<ContextMenu>
-								<MenuItem Header="Show in Explorer" Command="{Binding PlacementTarget.Tag.ShowInExplorerCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
-								<MenuItem Header="Remove" Command="{Binding PlacementTarget.Tag.RemoveProjectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+								<MenuItem Header="Show in Explorer"
+                                          Command="{Binding PlacementTarget.Tag.ShowInExplorerCommand,
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                          CommandParameter="{Binding}"/>
+
+								<MenuItem Header="Remove"
+                                          Command="{Binding PlacementTarget.Tag.RemoveProjectCommand,
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                          CommandParameter="{Binding}"/>
+
+								<MenuItem Header="Delete"
+                                          Command="{Binding PlacementTarget.Tag.DeleteProjectCommand,
+                                          RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                          CommandParameter="{Binding}"/>
 							</ContextMenu>
 						</TextBlock.ContextMenu>
 						<TextBlock.Tag>
-							<Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+							<Binding Path="DataContext"
+                                     RelativeSource="{RelativeSource AncestorType=ListBox}"/>
 						</TextBlock.Tag>
 					</TextBlock>
 				</DataTemplate>
 			</ListBox.ItemTemplate>
 		</ListBox>
 
-		<Button Grid.Row="2" Content="Configurations" Command="{Binding OpenConfigurationsCommand}"/>
+		<Grid Grid.Row="2" Margin="10,0">
+
+			<Border Height="1"
+					Background="{StaticResource SecondaryBrush}"
+					VerticalAlignment="Top"/>
+		
+			<Button Content="Configurations"
+					Command="{Binding OpenConfigurationsCommand}"
+					Height="40" />
+		</Grid>
+
+		<Border Grid.RowSpan="3"
+			Width="1"
+			Background="{StaticResource SecondaryBrush}"
+			HorizontalAlignment="Right" />
+		
 	</Grid>
 </UserControl>

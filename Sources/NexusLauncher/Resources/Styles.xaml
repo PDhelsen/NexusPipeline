@@ -11,7 +11,7 @@
 	<Color x:Key="BackgroundColor">#0F1724</Color>
 	<Color x:Key="TextColor">#D5D8DD</Color>
 	<Color x:Key="TextSecondaryColor">#9ca3b0</Color>
-	
+
 	<!-- BRUSHES -->
 	<SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
 	<SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource SecondaryColor}"/>
@@ -22,6 +22,12 @@
 	<SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
 	<SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}"/>
 
+	<SolidColorBrush x:Key="LogInfoBrush" Color="#D5D8DD"/>
+	<SolidColorBrush x:Key="LogImportantBrush" Color="#81C784"/>
+	<SolidColorBrush x:Key="LogWarningBrush" Color="#E6B566"/>
+	<SolidColorBrush x:Key="LogErrorBrush" Color="#E57373"/>
+	<SolidColorBrush x:Key="LogExceptionBrush" Color="#B473E5"/>
+	
 	<!-- STYLES -->
 	<Style TargetType="{x:Type Window}">
 		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
@@ -94,6 +100,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="2"
 					>
 						<ContentPresenter
 							HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"

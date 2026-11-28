@@ -7,9 +7,15 @@ using System.Collections.ObjectModel;
 
 namespace NexusLauncher.Presentation
 {
+	public struct LogEntry
+	{
+		public string Message { get; set; }
+		public LoggerStyle Style { get; set; }
+	}
+
 	public partial class RunnerModel : ObservableObject, IDisposable
 	{
-		public ObservableCollection<string> Logs { get; } = new();
+		public ObservableCollection<LogEntry> Logs { get; } = new();
 		[ObservableProperty] private string _running = string.Empty;
 
 		private readonly IRunner _runner;
@@ -65,7 +71,11 @@ namespace NexusLauncher.Presentation
 		{
 			App.Current.Dispatcher.Invoke(() =>
 			{
-				Logs.Add(message);
+				Logs.Add(new LogEntry
+				{
+					Message = message,
+					Style = style
+				});
 			});
 		}
 	}
