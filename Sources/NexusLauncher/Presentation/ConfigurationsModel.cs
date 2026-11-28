@@ -19,8 +19,8 @@ namespace NexusLauncher.Presentation
 	{
 		private static readonly HashSet<FieldInfo> Excluded = new HashSet<FieldInfo>
 		{
-			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.projects)),
-			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.active))
+			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.projects))!,
+			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.active))!
 		};
 
 		public ObservableCollection<ConfigurationItem> Configurations { get; } = new();

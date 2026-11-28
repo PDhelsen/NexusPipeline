@@ -11,6 +11,8 @@ namespace NexusPipeline.Services.Common
 		public void Cancel();
 
 		public Task<string> GetInput();
+		public Task<bool> GetConfirmation(string message = "");
+		public Task<string> OpenFileDialogue(string title, string path, bool directory = false);
 	}
 
 	public abstract class Input : IInput
@@ -65,5 +67,7 @@ namespace NexusPipeline.Services.Common
 		}
 
 		public abstract Task<string> GetInput();
+		public abstract Task<bool> GetConfirmation(string message = "");
+		public abstract Task<string> OpenFileDialogue(string title, string path, bool directory = false);
 	}
 }

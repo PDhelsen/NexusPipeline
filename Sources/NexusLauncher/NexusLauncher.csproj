@@ -5,11 +5,11 @@
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <LangVersion>preview</LangVersion>
-    <ApplicationIcon>$(NexusRoot)Assets\Logo.ico</ApplicationIcon>
+    <ApplicationIcon>$(NexusRoot)Assets\UserInterface\Logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="..\..\Assets\Logo.ico" Link="Resources\Logo.ico" />
+    <Resource Include="..\..\Assets\UserInterface\Logo.ico" Link="Resources\Logo.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NexusPipeline.Common\NexusPipeline.Common.csproj" />
     <ProjectReference Include="..\NexusPipeline\NexusPipeline.csproj" />
   </ItemGroup>
 

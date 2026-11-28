@@ -31,5 +31,21 @@ namespace NexusCLI.Services
 			await Task.Delay(100); // Hack to let the time to OnCancelKeyPressed to run 
 			return input ?? string.Empty;
 		}
+
+		public override async Task<bool> GetConfirmation(string message = "")
+		{
+			message = !string.IsNullOrEmpty(message) ? message : "Do you confirm ?";
+			Console.WriteLine(message);
+			Console.WriteLine("Y/N ?");
+
+			string result = await GetInput();
+			return result == "Y";
+		}
+
+		public override Task<string> OpenFileDialogue(string title, string path, bool directory = false)
+		{
+			Console.WriteLine("Enter path:");
+			return GetInput();
+		}
 	}
 }

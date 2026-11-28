@@ -1,3 +1,2 @@
 dll: builds/artifacts/NexusPipeline.Extension.dll
-shortcuts:
-  dummy: "dummy -first \"This is my favorite command !\" -second 1000"
+shortcuts: null
