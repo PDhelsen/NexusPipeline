@@ -93,8 +93,10 @@ namespace NexusLauncher.Presentation
 
 		private void GenerateCommandsList()
 		{
+			var commands = _commands.GetAllDescriptors().OrderBy(d => d.Commandlet);
+
 			Commands.Clear();
-			foreach (var descriptor in _commands.GetAllDescriptors())
+			foreach (var descriptor in commands)
 			{
 				var command = new CommandItem
 				{
@@ -124,8 +126,10 @@ namespace NexusLauncher.Presentation
 				return;
 			}
 
+			var commands = project.Shortcuts.OrderBy(s => s.Key);
+
 			Shortcuts.Clear();
-			foreach (var (label, commandLine) in project.Shortcuts)
+			foreach (var (label, commandLine) in commands)
 			{
 				var shortcut = new CommandShortcut
 				{
