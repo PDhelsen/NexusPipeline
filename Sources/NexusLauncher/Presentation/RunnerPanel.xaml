@@ -17,15 +17,16 @@
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto"/>
 				<ColumnDefinition Width="*"/>
+				<ColumnDefinition Width="40"/>
 				<ColumnDefinition Width="120"/>
 				<ColumnDefinition Width="120"/>
 			</Grid.ColumnDefinitions>
 
-			<Border Grid.ColumnSpan="4"
+			<Border Grid.ColumnSpan="5"
                     Height="1"
                     Background="{StaticResource SecondaryBrush}"
                     VerticalAlignment="Top"/>
-			
+
 			<TextBlock Grid.Column="0"
                        Text="Running:"
                        FontSize="16"
@@ -39,7 +40,47 @@
 					   FontSize="16"
                        Margin="10"/>
 
-			<Button Grid.Column="2"
+			<Ellipse Grid.Column="2"
+					 Width="30"
+					 Height="30"
+					 Stroke="{StaticResource PrimaryBrush}"
+					 StrokeThickness="4"
+					 StrokeDashArray="2 5"
+					 Margin="0, 0, 0, 0">
+
+				<Ellipse.Style>
+					<Style TargetType="Ellipse">
+						<Setter Property="Visibility" Value="Visible"/>
+
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding Running}" Value="">
+								<Setter Property="Visibility" Value="Collapsed"/>
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</Ellipse.Style>
+				
+				<Ellipse.RenderTransform>
+					<RotateTransform CenterX="15" CenterY="15"/>
+				</Ellipse.RenderTransform>
+
+				<Ellipse.Triggers>
+					<EventTrigger RoutedEvent="Loaded">
+						<BeginStoryboard>
+							<Storyboard>
+								<DoubleAnimation
+									Storyboard.TargetProperty="(Ellipse.RenderTransform).(RotateTransform.Angle)"
+									From="0"
+									To="360"
+									Duration="0:0:1.2"
+									RepeatBehavior="Forever"/>
+							</Storyboard>
+						</BeginStoryboard>
+					</EventTrigger>
+				</Ellipse.Triggers>
+			</Ellipse>
+
+			<Button Grid.Column="3"
                     Content="Cancel"
                     Command="{Binding CancelCommand}"
 					Margin="10,0,5,0"
@@ -47,7 +88,7 @@
 					Width="120"
 					HorizontalAlignment="Center"/>
 
-			<Button Grid.Column="3"
+			<Button Grid.Column="4"
                     Content="Clear"
                     Command="{Binding ClearCommand}"
 					Margin="5,0,0,0"
@@ -55,7 +96,7 @@
 					Width="120"
 					HorizontalAlignment="Center" />
 
-			<Border Grid.ColumnSpan="4"
+			<Border Grid.ColumnSpan="5"
                     Height="1"
                     Background="{StaticResource SecondaryBrush}"
                     VerticalAlignment="Bottom"/>
