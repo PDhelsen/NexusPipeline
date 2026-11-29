@@ -6,9 +6,9 @@ namespace NexusPipeline.Common.Projects
 {
 	public class ProjectCleanupArgs : CommandArgs
 	{
-		[CommandArgument] public string Folders { get; set; } = ".vs;builds;cooked;saved;temp";
-		[CommandArgument] public string Files { get; set; } = "";
-		[CommandArgument] public string Extensions { get; set; } = ".vcxproj;.vcxproj.filters;.vcxproj.user";
+		[CommandArgument] public string Folders { get; init; } = ".vs;builds;cooked;saved;temp";
+		[CommandArgument] public string Files { get; init; } = "";
+		[CommandArgument] public string Extensions { get; init; } = ".vcxproj;.vcxproj.filters;.vcxproj.user";
 	}
 
 	[Command("project.cleanup")]

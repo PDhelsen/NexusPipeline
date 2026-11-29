@@ -20,8 +20,10 @@ namespace NexusPipeline.Common.Projects
 
 		protected override async Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
-			if (!ProjectUtils.AssertProjectArg(context, args, out var path))
+			Paths paths = new Paths(args?.Path ?? string.Empty);
+			if (args == null || string.IsNullOrEmpty(args.Path) || !paths.IsValid())
 			{
+				context.RecordMessage("Invalid project arguments");
 				return new ProjectResult
 				{
 					Status = Status.Failed,
@@ -29,7 +31,7 @@ namespace NexusPipeline.Common.Projects
 				};
 			}
 
-			bool confirmed = await _input.GetConfirmation($"Are you sure you want to delete the project at {path}");
+			bool confirmed = await _input.GetConfirmation($"Are you sure you want to delete the project at {args.Path}");
 			if (!confirmed)
 			{
 				context.RecordMessage("Not confirmed by the user");
@@ -40,15 +42,15 @@ namespace NexusPipeline.Common.Projects
 				};
 			}
 
-			_configurations.RemoveProject(path);
+			_configurations.RemoveProject(args.Path);
 			_configurations.Save();
 
-			Directory.Delete(path, true);
+			Directory.Delete(args.Path, true);
 
 			return new ProjectResult
 			{
 				Status = Status.Succeeded,
-				Path = path
+				Path = args.Path
 			};
 		}
 	}

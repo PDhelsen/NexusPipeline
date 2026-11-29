@@ -25,8 +25,9 @@ namespace NexusPipeline.Common.Projects
 
 		protected override Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
-			if (!ProjectUtils.AssertProjectArg(context, args, out var path, skipExistCheck: true))
+			if (args == null || string.IsNullOrEmpty(args.Path))
 			{
+				context.RecordMessage("Invalid project arguments");
 				return Task.FromResult(new ProjectResult
 				{
 					Status = Status.Failed,
@@ -34,7 +35,7 @@ namespace NexusPipeline.Common.Projects
 				});
 			}
 
-			Paths paths = new Paths(path);
+			Paths paths = new Paths(args.Path);
 			Directory.CreateDirectory(paths.Root);
 			Directory.CreateDirectory(paths.Assets);
 			Directory.CreateDirectory(paths.Configs);
@@ -51,13 +52,13 @@ namespace NexusPipeline.Common.Projects
 				File.Copy(source, destination);
 			}
 
-			_configurations.AddProject(path);
+			_configurations.AddProject(args.Path);
 			_configurations.Save();
 
 			return Task.FromResult(new ProjectResult
 			{
 				Status = Status.Succeeded,
-				Path = path
+				Path = args.Path
 			});
 		}
 	}
