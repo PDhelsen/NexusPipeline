@@ -19,6 +19,8 @@ namespace NexusPipeline.Utils
 		}
 
 		public const string Separator = " ";
+		public const string SeparatorCollection = ";";
+		public const string SeparatorKeyValue = "=";
 		private static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
 
 		public static string Join(string[] args)
@@ -217,13 +219,25 @@ namespace NexusPipeline.Utils
 			return outputs;
 		}
 
-		public static string[] ParseCommandArgArray(string cmdArg, string separator = " ")
+		public static string[] ParseCommandArgArray(string cmdArg, string separator = SeparatorCollection)
 		{
+			cmdArg = cmdArg.TrimEnd();
+			if (string.IsNullOrEmpty(cmdArg))
+			{
+				return Array.Empty<string>();
+			}
+
 			return cmdArg.Split(separator);
 		}
 
-		public static Dictionary<string, string> ParseCommandArgDict(string cmdArg, string separatorItem = " ", string separatorKeyValue = "=")
+		public static Dictionary<string, string> ParseCommandArgDict(string cmdArg, string separatorItem = SeparatorCollection, string separatorKeyValue = SeparatorKeyValue)
 		{
+			cmdArg = cmdArg.TrimEnd();
+			if (string.IsNullOrEmpty(cmdArg))
+			{
+				return new Dictionary<string, string>();
+			}
+
 			var result = new Dictionary<string, string>();
 			var items = ParseCommandArgArray(cmdArg, separatorItem);
 			foreach (var item in items)

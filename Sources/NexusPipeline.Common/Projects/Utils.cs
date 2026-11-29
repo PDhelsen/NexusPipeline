@@ -1,7 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Execution;
 using NexusPipeline.Utils;
-using System.Net.NetworkInformation;
 
 
 namespace NexusPipeline.Common.Projects
@@ -40,5 +39,6 @@ namespace NexusPipeline.Common.Projects
 			path = args.Path;
 			return true;
 		}
+
 	}
 }
