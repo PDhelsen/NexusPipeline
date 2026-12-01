@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Common.Process;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
 using NexusPipeline.Utils;
@@ -10,38 +11,39 @@ namespace NexusPipeline.Common.Projects
 	public sealed class Show : Command<ProjectResult, ProjectArgs>
 	{
 		private readonly IConfigurations _configurations;
+		private readonly IExecutor _executor;
 
-		public Show(IConfigurations configurations)
+		public Show(IConfigurations configurations, IExecutor executor)
 		{
 			_configurations = configurations;
+			_executor = executor;
 		}
 
-		protected override Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
+		protected override async Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
 			Paths paths = new Paths(args?.Path ?? string.Empty);
 			if (args == null || string.IsNullOrEmpty(args.Path) || !paths.IsValid())
 			{
 				context.RecordMessage("Invalid project arguments");
-				return Task.FromResult(new ProjectResult
+				return new ProjectResult
 				{
 					Status = Status.Failed,
 					Path = string.Empty
-				});
+				};
 			}
 
-			ProcessStartInfo start = new ProcessStartInfo()
+			TerminalArgs info = new TerminalArgs()
 			{
-				FileName = "explorer.exe",
-				ArgumentList = { args.Path },
+				Command = "explorer.exe",
+				Arguments = args.Path,
 			};
+			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
 
-			Process.Start(start);
-
-			return Task.FromResult(new ProjectResult
+			return new ProjectResult
 			{
-				Status = Status.Succeeded,
+				Status = result.Status,
 				Path = args.Path
-			});
+			};
 		}
 	}
 }
