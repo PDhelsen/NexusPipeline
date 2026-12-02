@@ -16,6 +16,7 @@ namespace NexusPipeline.Common.Process
 	public class Program : Command<TerminalResult, ProgramArgs>
 	{
 		private readonly IExecutor _executor;
+
 		public Program(IExecutor executor)
 		{
 			_executor = executor;
