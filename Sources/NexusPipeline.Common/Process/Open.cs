@@ -2,7 +2,6 @@ using NexusPipeline.Commands;
 using NexusPipeline.Commands.Common;
 using NexusPipeline.Execution;
 using NexusPipeline.Utils;
-using static NexusPipeline.Utils.Parser;
 
 namespace NexusPipeline.Common.Process
 {
