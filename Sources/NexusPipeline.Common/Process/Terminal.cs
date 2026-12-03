@@ -52,7 +52,10 @@ namespace NexusPipeline.Common.Process
 			ProcessStartInfo info = new ProcessStartInfo();
 			info.FileName = args.Command;
 			info.Arguments = args.Arguments;
-			info.WorkingDirectory = !string.IsNullOrEmpty(args.WorkingDir) ? args.WorkingDir : Paths.WorkingDirectory;
+			info.WorkingDirectory =
+				!string.IsNullOrEmpty(args.WorkingDir) ? args.WorkingDir :
+				context.Project != null ? context.Project.Root :
+				Paths.WorkingDirectory;
 			info.CreateNoWindow = args.NoWindow;
 			info.UseShellExecute = false;
 			if (redirect)
@@ -71,9 +74,21 @@ namespace NexusPipeline.Common.Process
 
 			using ProcessHandle handle = new ProcessHandle();
 			handle.StartInfo = info;
-			if (!handle.Start())
+
+			bool hasStarted = false;
+			string exception = string.Empty;
+			try
+			{
+				hasStarted = handle.Start();
+			}
+			catch (Exception ex)
+			{
+				exception = ex.Message;
+			}
+			if (!hasStarted || !string.IsNullOrEmpty(exception))
 			{
 				context.RecordMessage("Process failed to start");
+				context.RecordMessage(exception);
 				return new TerminalResult
 				{
 					Status = Status.Failed,

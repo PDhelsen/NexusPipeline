@@ -13,13 +13,10 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.program")]
-	public class Program : Command<TerminalResult, ProgramArgs>
+	public class Program : CommandWorkflow<TerminalResult, ProgramArgs>
 	{
-		private readonly IExecutor _executor;
-
-		public Program(IExecutor executor)
+		public Program(IExecutor executor) : base(executor)
 		{
-			_executor = executor;
 		}
 
 		protected override async Task<TerminalResult> Execute(ExecutorContext context, ProgramArgs? args)
@@ -43,12 +40,9 @@ namespace NexusPipeline.Common.Process
 				Wait = false
 			};
 			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
+			AggregateAndPropagateResult(context, result);
 
-			return new TerminalResult
-			{
-				Status = result.Status,
-				ExitCode = result.ExitCode
-			};
+			return result.Result!;
 		}
 	}
 }

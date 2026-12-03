@@ -10,12 +10,10 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.editor")]
-	public class Editor : Command<TerminalResult, EngineArgs>
+	public class Editor : CommandWorkflow<TerminalResult, EngineArgs>
 	{
-		private readonly IExecutor _executor;
-		public Editor(IExecutor executor)
+		public Editor(IExecutor executor) : base(executor)
 		{
-			_executor = executor;
 		}
 
 		protected override async Task<TerminalResult> Execute(ExecutorContext context, EngineArgs? args)
@@ -36,6 +34,7 @@ namespace NexusPipeline.Common.Process
 				Arguments = args?.Arguments ?? string.Empty,
 			};
 			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
+			AggregateAndPropagateResult(context, result);
 
 			return result.Result!;
 		}
