@@ -35,7 +35,7 @@ namespace NexusPipeline.Common.Projects
 			TerminalArgs info = new TerminalArgs()
 			{
 				Command = "explorer.exe",
-				Arguments = args.Path,
+				Arguments = args.Path
 			};
 			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
 

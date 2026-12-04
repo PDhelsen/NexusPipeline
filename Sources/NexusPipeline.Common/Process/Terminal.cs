@@ -115,7 +115,7 @@ namespace NexusPipeline.Common.Process
 				handle.BeginErrorReadLine();
 			}
 
-			await handle.WaitForExitAsync();
+			await handle.WaitForExitAsync(context.GetCancellable());
 
 			var exitCode = handle.ExitCode;
 			var status = StatusExtension.GetRelatedStatus(exitCode);

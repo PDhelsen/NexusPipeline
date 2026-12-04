@@ -32,6 +32,8 @@ namespace NexusPipeline.Common.Process
 			{
 				Command = context.Pipeline.Engine,
 				Arguments = args?.Arguments ?? string.Empty,
+				RedirectOutput = false,
+				Wait = false,
 			};
 			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
