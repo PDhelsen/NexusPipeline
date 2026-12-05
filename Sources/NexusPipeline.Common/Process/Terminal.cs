@@ -2,9 +2,6 @@ using NexusPipeline.Commands;
 using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
-using System.Diagnostics;
-
-using ProcessHandle = System.Diagnostics.Process;
 
 namespace NexusPipeline.Common.Process
 {
@@ -19,103 +16,42 @@ namespace NexusPipeline.Common.Process
 		[CommandArgument] public bool Wait { get; init; } = true;
 	}
 
-	public class TerminalResult : CommandResult
-	{
-		[CommandResult] public int ExitCode { get; init; } = 0;
-	}
-
 	[Command("process.terminal")]
-	public class Terminal : Command<TerminalResult, TerminalArgs>
+	public class Terminal : Command<ProcessResult, TerminalArgs>
 	{
-		private readonly ILogger _logger;
+		private readonly IProcess _process;
 
-		public Terminal(ILogger logger)
+		public Terminal(IProcess process)
 		{
-			_logger = logger;
+			_process = process;
 		}
 
-		protected override async Task<TerminalResult> Execute(ExecutorContext context, TerminalArgs? args)
+		protected override async Task<ProcessResult> Execute(ExecutorContext context, TerminalArgs? args)
 		{
 			if (args == null || string.IsNullOrWhiteSpace(args.Command))
 			{
-				context.RecordMessage("Invalid process arguments");
-				return new TerminalResult
+				context.RecordMessage("Invalid terminal arguments");
+				return new ProcessResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
 				};
 			}
 
-			var environments = Parser.ParseCommandArgDict(args.Environment);
-			ProcessUtils.InjectDefaultEnvironment(context, environments);
-			var workingDir = ProcessUtils.ResolveWorkingDir(context, args.WorkingDir);
-			var arguments = ProcessUtils.ReplaceTokens(args.Arguments, environments);
-			var redirect = args.RedirectOutput && args.Wait;
-
-			ProcessStartInfo info = new ProcessStartInfo();
-			info.FileName = args.Command;
-			info.Arguments = arguments;
-			info.WorkingDirectory = workingDir;
-			info.CreateNoWindow = args.NoWindow;
-			info.UseShellExecute = false;
-			if (redirect)
+			ProcessInfo info = new ProcessInfo
 			{
-				info.RedirectStandardOutput = true;
-				info.RedirectStandardError = true;
-			}
-			foreach (var (env, value) in environments)
-			{
-				info.Environment[env] = value;
-			}
+				Command = args.Command,
+				Arguments = args.Arguments,
+				WorkingDir = args.WorkingDir,
+				Environment = args.Environment,
+				NoWindow = args.NoWindow,
+				RedirectOutput = args.RedirectOutput,
+				Wait = args.Wait,
+			};
 
-			using ProcessHandle handle = new ProcessHandle();
-			handle.StartInfo = info;
-
-			bool hasStarted = false;
-			string exception = string.Empty;
-			try
-			{
-				hasStarted = handle.Start();
-			}
-			catch (Exception ex)
-			{
-				exception = ex.Message;
-			}
-			if (!hasStarted || !string.IsNullOrEmpty(exception))
-			{
-				context.RecordMessage("Process failed to start");
-				context.RecordMessage(exception);
-				return new TerminalResult
-				{
-					Status = Status.Failed,
-					ExitCode = ExitCode.Error
-				};
-			}
-
-			_logger.Info($"Process {args.Command} is starting (Wait = {args.Wait}) with arguments: {args.Arguments}");
-			if (!args.Wait)
-			{
-				return new TerminalResult
-				{
-					Status = Status.Succeeded,
-					ExitCode = ExitCode.Success
-				};
-			}
-
-			if (redirect)
-			{
-				handle.OutputDataReceived += (_, e) => _logger.Info(e.Data);
-				handle.ErrorDataReceived += (_, e) => _logger.Error(e.Data);
-
-				handle.BeginOutputReadLine();
-				handle.BeginErrorReadLine();
-			}
-
-			await handle.WaitForExitAsync(context.GetCancellable());
-
-			var exitCode = handle.ExitCode;
+			var exitCode = await _process.Execute(info, context);
 			var status = StatusExtension.GetRelatedStatus(exitCode);
-			return new TerminalResult
+			return new ProcessResult
 			{
 				Status = status,
 				ExitCode = exitCode

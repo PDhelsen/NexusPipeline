@@ -1,5 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Execution;
+using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Common.Process
@@ -15,18 +16,21 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.run")]
-	public class Run : CommandWorkflow<TerminalResult, RunArgs>
+	public class Run : Command<ProcessResult, RunArgs>
 	{
-		public Run(IExecutor executor) : base(executor)
+		private readonly IProcess _process;
+
+		public Run(IProcess process)
 		{
+			_process = process;
 		}
 
-		protected override async Task<TerminalResult> Execute(ExecutorContext context, RunArgs? args)
+		protected override async Task<ProcessResult> Execute(ExecutorContext context, RunArgs? args)
 		{
 			if (args == null || string.IsNullOrWhiteSpace(args.Target) || context.Project == null)
 			{
-				context.RecordMessage("Target is not found");
-				return new TerminalResult
+				context.RecordMessage("Invalid run arguments or Target is not found");
+				return new ProcessResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
@@ -34,18 +38,24 @@ namespace NexusPipeline.Common.Process
 			}
 
 			var paths = new Paths(context.Project.Root);
-			var info = new TerminalArgs
+			ProcessInfo info = new ProcessInfo
 			{
 				Command = Path.Combine(paths.Builds, "artifacts", args.Target),
-				Arguments = args.Arguments ?? string.Empty,
+				Arguments = args.Arguments,
+				WorkingDir = string.Empty,
+				Environment = string.Empty,
 				NoWindow = args.NoWindow,
 				RedirectOutput = args.RedirectOutput,
 				Wait = args.Wait,
 			};
-			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
-			AggregateAndPropagateResult(context, result);
 
-			return result.Result!;
+			var exitCode = await _process.Execute(info, context);
+			var status = StatusExtension.GetRelatedStatus(exitCode);
+			return new ProcessResult
+			{
+				Status = status,
+				ExitCode = exitCode
+			};
 		}
 	}
 }

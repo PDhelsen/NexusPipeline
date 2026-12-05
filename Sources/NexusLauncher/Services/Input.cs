@@ -7,7 +7,7 @@ using System.Windows;
 namespace NexusLauncher.Services
 {
 	[Service(ServiceLifetime.Singleton, typeof(IInput))]
-	internal class MockInput : Input
+	internal class InputLauncher : Input
 	{
 		public override Task<string> GetInput()
 		{

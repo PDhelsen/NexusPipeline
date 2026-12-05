@@ -1,5 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Execution;
+using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Common.Process
@@ -13,37 +14,45 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.program")]
-	public class Program : CommandWorkflow<TerminalResult, ProgramArgs>
+	public class Program : Command<ProcessResult, ProgramArgs>
 	{
-		public Program(IExecutor executor) : base(executor)
+		private readonly IProcess _process;
+
+		public Program(IProcess process)
 		{
+			_process = process;
 		}
 
-		protected override async Task<TerminalResult> Execute(ExecutorContext context, ProgramArgs? args)
+		protected override async Task<ProcessResult> Execute(ExecutorContext context, ProgramArgs? args)
 		{
 			if (args == null || !context.User.Programs.TryGetValue(args.Command, out var program) || string.IsNullOrWhiteSpace(program))
 			{
-				context.RecordMessage("Invalid program arguments");
-				return new TerminalResult
+				context.RecordMessage("Invalid program arguments or program is not found");
+				return new ProcessResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
 				};
 			}
 
-			TerminalArgs info = new TerminalArgs()
+			ProcessInfo info = new ProcessInfo
 			{
 				Command = program,
 				Arguments = args.Arguments,
 				WorkingDir = args.WorkingDir,
 				Environment = args.Environment,
+				NoWindow = false,
 				RedirectOutput = false,
 				Wait = false,
 			};
-			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
-			AggregateAndPropagateResult(context, result);
 
-			return result.Result!;
+			var exitCode = await _process.Execute(info, context);
+			var status = StatusExtension.GetRelatedStatus(exitCode);
+			return new ProcessResult
+			{
+				Status = status,
+				ExitCode = exitCode
+			};
 		}
 	}
 }

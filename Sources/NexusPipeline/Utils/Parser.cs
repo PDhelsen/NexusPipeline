@@ -28,13 +28,23 @@ namespace NexusPipeline.Utils
 			return string.Join(Separator, args);
 		}
 
-		public static string[] Split(string line)
+		public static string[] Split(string? line)
 		{
+			if (string.IsNullOrEmpty(line))
+			{
+				return Array.Empty<string>();
+			}
+
 			return CommandLineParser.SplitCommandLine(line).ToArray();
 		}
 
-		public static string BuildCommandline(string commandlet, Dictionary<string, string> args)
+		public static string BuildCommandline(string? commandlet, Dictionary<string, string> args)
 		{
+			if (string.IsNullOrEmpty(commandlet))
+			{
+				return string.Empty;
+			}
+
 			StringBuilder result = new StringBuilder();
 
 			result.Append(commandlet);
@@ -221,8 +231,13 @@ namespace NexusPipeline.Utils
 			return outputs;
 		}
 
-		public static string[] ParseCommandArgArray(string cmdArg, string separator = SeparatorCollection)
+		public static string[] ParseCommandArgArray(string? cmdArg, string separator = SeparatorCollection)
 		{
+			if (string.IsNullOrEmpty(cmdArg))
+			{
+				return Array.Empty<string>();
+			}
+
 			cmdArg = cmdArg.TrimEnd();
 			if (string.IsNullOrEmpty(cmdArg))
 			{
@@ -232,8 +247,13 @@ namespace NexusPipeline.Utils
 			return cmdArg.Split(separator);
 		}
 
-		public static Dictionary<string, string> ParseCommandArgDict(string cmdArg, string separatorItem = SeparatorCollection, string separatorKeyValue = SeparatorKeyValue)
+		public static Dictionary<string, string> ParseCommandArgDict(string? cmdArg, string separatorItem = SeparatorCollection, string separatorKeyValue = SeparatorKeyValue)
 		{
+			if (string.IsNullOrEmpty(cmdArg))
+			{
+				return new Dictionary<string, string>();
+			}
+
 			cmdArg = cmdArg.TrimEnd();
 			if (string.IsNullOrEmpty(cmdArg))
 			{

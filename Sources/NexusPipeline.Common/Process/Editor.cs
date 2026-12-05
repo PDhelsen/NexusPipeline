@@ -1,5 +1,6 @@
 using NexusPipeline.Commands;
 using NexusPipeline.Execution;
+using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
 
 namespace NexusPipeline.Common.Process
@@ -10,35 +11,45 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.editor")]
-	public class Editor : CommandWorkflow<TerminalResult, EngineArgs>
+	public class Editor : Command<ProcessResult, EngineArgs>
 	{
-		public Editor(IExecutor executor) : base(executor)
+		private readonly IProcess _process;
+
+		public Editor(IProcess process)
 		{
+			_process = process;
 		}
 
-		protected override async Task<TerminalResult> Execute(ExecutorContext context, EngineArgs? args)
+		protected override async Task<ProcessResult> Execute(ExecutorContext context, EngineArgs? args)
 		{
-			if (string.IsNullOrWhiteSpace(context.Pipeline.Engine))
+			if (args == null || string.IsNullOrWhiteSpace(context.Pipeline.Engine))
 			{
-				context.RecordMessage("Engine install is not found");
-				return new TerminalResult
+				context.RecordMessage("Invalid editor arguments or the engine install is not found");
+				return new ProcessResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
 				};
 			}
 
-			var info = new TerminalArgs
+			ProcessInfo info = new ProcessInfo
 			{
 				Command = context.Pipeline.Engine,
-				Arguments = args?.Arguments ?? string.Empty,
+				Arguments = args.Arguments,
+				WorkingDir = string.Empty,
+				Environment = string.Empty,
+				NoWindow = false,
 				RedirectOutput = false,
 				Wait = false,
 			};
-			var result = await _executor.Execute<Terminal, TerminalResult, TerminalArgs>(info, context.GetCancellable(), context.GetToken());
-			AggregateAndPropagateResult(context, result);
 
-			return result.Result!;
+			var exitCode = await _process.Execute(info, context);
+			var status = StatusExtension.GetRelatedStatus(exitCode);
+			return new ProcessResult
+			{
+				Status = status,
+				ExitCode = exitCode
+			};
 		}
 	}
 }

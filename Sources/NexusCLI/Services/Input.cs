@@ -5,9 +5,9 @@ using NexusPipeline.Services.Common;
 namespace NexusCLI.Services
 {
 	[Service(ServiceLifetime.Singleton, typeof(IInput))]
-	internal class ConsoleInput : Input, IDisposable
+	internal class InputCLI : Input, IDisposable
 	{
-		public ConsoleInput()
+		public InputCLI()
 		{
 			Console.Title = "Nexus CLI";
 			Console.CancelKeyPress += OnCancelKeyPressed;

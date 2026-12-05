@@ -24,15 +24,15 @@ namespace NexusPipeline.Common.Process
 			}
 
 			var info = new ProgramArgs { Command = "GitGui", Arguments = $"--working-dir {context.Project.Root}" };
-			var result = await _executor.Execute<Program, TerminalResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
+			var result = await _executor.Execute<Program, ProcessResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			info = new ProgramArgs { Command = "VSCode", Arguments = context.Project.Root };
-			result = await _executor.Execute<Program, TerminalResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute<Program, ProcessResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			info = new ProgramArgs { Command = "VisualStudio", Arguments = Path.Combine(context.Project.Root, $"{context.Project.Name}.sln") };
-			result = await _executor.Execute<Program, TerminalResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute<Program, ProcessResult, ProgramArgs>(info, context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			return new DefaultResult
