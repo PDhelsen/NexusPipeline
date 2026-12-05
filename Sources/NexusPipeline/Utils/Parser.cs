@@ -136,7 +136,9 @@ namespace NexusPipeline.Utils
 				return new Dictionary<string, object?>();
 			}
 
-			return args.ToDictionary(arg => arg.Name, arg => GetValue(result, ref arg), Comparer);
+			return args
+				.Where(arg => result.GetResult(arg.Option)?.Tokens.Count > 0)
+				.ToDictionary(arg => arg.Name, arg => GetValue(result, ref arg), Comparer);
 		}
 
 		public static CommandArgs? ParseArguments(CommandDescriptor? descriptor, Dictionary<string, object?> args)

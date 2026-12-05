@@ -47,15 +47,15 @@ namespace NexusPipeline.Common.Process
 			}
 
 			var environments = Parser.ParseCommandArgDict(args.Environment);
-			bool redirect = args.RedirectOutput && args.Wait;
+			ProcessUtils.InjectDefaultEnvironment(context, environments);
+			var workingDir = ProcessUtils.ResolveWorkingDir(context, args.WorkingDir);
+			var arguments = ProcessUtils.ReplaceTokens(args.Arguments, environments);
+			var redirect = args.RedirectOutput && args.Wait;
 
 			ProcessStartInfo info = new ProcessStartInfo();
 			info.FileName = args.Command;
-			info.Arguments = args.Arguments;
-			info.WorkingDirectory =
-				!string.IsNullOrEmpty(args.WorkingDir) ? args.WorkingDir :
-				context.Project != null ? context.Project.Root :
-				Paths.WorkingDirectory;
+			info.Arguments = arguments;
+			info.WorkingDirectory = workingDir;
 			info.CreateNoWindow = args.NoWindow;
 			info.UseShellExecute = false;
 			if (redirect)
@@ -66,10 +66,6 @@ namespace NexusPipeline.Common.Process
 			foreach (var (env, value) in environments)
 			{
 				info.Environment[env] = value;
-			}
-			foreach (var (env, value) in ProcessUtils.GetDefaultEnvironmentVars(context))
-			{
-				info.Environment.TryAdd(env, value);
 			}
 
 			using ProcessHandle handle = new ProcessHandle();
