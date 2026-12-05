@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Commands.Common;
 using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
@@ -17,7 +18,7 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.terminal")]
-	public class Terminal : Command<ProcessResult, TerminalArgs>
+	public class Terminal : Command<DefaultResult, TerminalArgs>
 	{
 		private readonly IProcess _process;
 
@@ -26,12 +27,12 @@ namespace NexusPipeline.Common.Process
 			_process = process;
 		}
 
-		protected override async Task<ProcessResult> Execute(ExecutorContext context, TerminalArgs? args)
+		protected override async Task<DefaultResult> Execute(ExecutorContext context, TerminalArgs? args)
 		{
 			if (args == null || string.IsNullOrWhiteSpace(args.Command))
 			{
 				context.RecordMessage("Invalid terminal arguments");
-				return new ProcessResult
+				return new DefaultResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
@@ -51,7 +52,8 @@ namespace NexusPipeline.Common.Process
 
 			var exitCode = await _process.Execute(info, context);
 			var status = StatusExtension.GetRelatedStatus(exitCode);
-			return new ProcessResult
+
+			return new DefaultResult
 			{
 				Status = status,
 				ExitCode = exitCode

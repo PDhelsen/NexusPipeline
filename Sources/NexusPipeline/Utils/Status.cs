@@ -1,3 +1,5 @@
+using NexusPipeline.Services.Common;
+
 namespace NexusPipeline.Utils
 {
 	public static class ExitCode
@@ -83,12 +85,23 @@ namespace NexusPipeline.Utils
 				case ExitCode.Error: return Status.Failed;
 			}
 
-			return Status.Succeeded;
+			return exitCode == ExitCode.Success ? Status.Succeeded : Status.SucceededWithError;
 		}
 
 		public static bool ShouldTerminate(this Status status)
 		{
 			return status > Status.SucceededWithError;
 		}
+
+		public static LogLevel ToLogLevel(this Status status, int exitCode = ExitCode.Success) => status switch
+		{
+			Status.NotStarted => LogLevel.Warning,
+			Status.Succeeded => LogLevel.Important,
+			Status.SucceededWithError => LogLevel.Warning,
+			Status.Quitted => exitCode == ExitCode.Success ? LogLevel.Important : LogLevel.Error,
+			Status.Cancelled => exitCode == ExitCode.Success ? LogLevel.Important : LogLevel.Error,
+			Status.Failed => LogLevel.Error,
+			_ => LogLevel.Info
+		};
 	}
 }

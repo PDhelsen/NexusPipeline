@@ -100,7 +100,7 @@ namespace NexusPipeline.Execution
 
 				OnExecute?.Invoke(ExecutorState.StopExecuting, descriptor);
 
-				context.UpdateStatus(result.Status);
+				context.UpdateStatus(result.Status, result.ExitCode);
 			}
 			catch (CommandException exception)
 			{

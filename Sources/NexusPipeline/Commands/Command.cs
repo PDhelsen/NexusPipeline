@@ -8,6 +8,7 @@ namespace NexusPipeline.Commands
 	public abstract class CommandResult
 	{
 		[CommandResult] public Status Status { get; init; } = Status.NotStarted;
+		[CommandResult] public int ExitCode { get; init; } = Utils.ExitCode.Success;
 	}
 
 	public abstract class Command

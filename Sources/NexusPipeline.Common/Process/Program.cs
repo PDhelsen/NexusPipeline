@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Commands.Common;
 using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
@@ -14,7 +15,7 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.program")]
-	public class Program : Command<ProcessResult, ProgramArgs>
+	public class Program : Command<DefaultResult, ProgramArgs>
 	{
 		private readonly IProcess _process;
 
@@ -23,12 +24,12 @@ namespace NexusPipeline.Common.Process
 			_process = process;
 		}
 
-		protected override async Task<ProcessResult> Execute(ExecutorContext context, ProgramArgs? args)
+		protected override async Task<DefaultResult> Execute(ExecutorContext context, ProgramArgs? args)
 		{
 			if (args == null || !context.User.Programs.TryGetValue(args.Command, out var program) || string.IsNullOrWhiteSpace(program))
 			{
 				context.RecordMessage("Invalid program arguments or program is not found");
-				return new ProcessResult
+				return new DefaultResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
@@ -48,7 +49,8 @@ namespace NexusPipeline.Common.Process
 
 			var exitCode = await _process.Execute(info, context);
 			var status = StatusExtension.GetRelatedStatus(exitCode);
-			return new ProcessResult
+
+			return new DefaultResult
 			{
 				Status = status,
 				ExitCode = exitCode

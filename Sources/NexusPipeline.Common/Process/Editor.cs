@@ -1,4 +1,5 @@
 using NexusPipeline.Commands;
+using NexusPipeline.Commands.Common;
 using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
 using NexusPipeline.Utils;
@@ -11,7 +12,7 @@ namespace NexusPipeline.Common.Process
 	}
 
 	[Command("process.editor")]
-	public class Editor : Command<ProcessResult, EngineArgs>
+	public class Editor : Command<DefaultResult, EngineArgs>
 	{
 		private readonly IProcess _process;
 
@@ -20,12 +21,12 @@ namespace NexusPipeline.Common.Process
 			_process = process;
 		}
 
-		protected override async Task<ProcessResult> Execute(ExecutorContext context, EngineArgs? args)
+		protected override async Task<DefaultResult> Execute(ExecutorContext context, EngineArgs? args)
 		{
 			if (args == null || string.IsNullOrWhiteSpace(context.Pipeline.Engine))
 			{
 				context.RecordMessage("Invalid editor arguments or the engine install is not found");
-				return new ProcessResult
+				return new DefaultResult
 				{
 					Status = Status.NotStarted,
 					ExitCode = ExitCode.Error
@@ -45,7 +46,8 @@ namespace NexusPipeline.Common.Process
 
 			var exitCode = await _process.Execute(info, context);
 			var status = StatusExtension.GetRelatedStatus(exitCode);
-			return new ProcessResult
+
+			return new DefaultResult
 			{
 				Status = status,
 				ExitCode = exitCode

@@ -132,7 +132,7 @@ namespace NexusPipeline.Services.Common
 
 		protected virtual void LogResult(string commandlet, Dictionary<string, string> inputs, ExecutorResult result, Dictionary<string, string> outputs)
 		{
-			_logger.Important($"Executed: {commandlet} exited with {result.Status} (ExitCode: {result.ExitCode})");
+			_logger.Log($"Executed: {commandlet} exited with {result.Status} (ExitCode: {result.ExitCode})", result.Status.ToLogLevel(result.ExitCode));
 
 			if (inputs.Count > 0)
 			{

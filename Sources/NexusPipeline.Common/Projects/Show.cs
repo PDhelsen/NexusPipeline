@@ -1,6 +1,4 @@
 using NexusPipeline.Commands;
-using NexusPipeline.Common.Process;
-using NexusPipeline.Common.Projects;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
 using NexusPipeline.Services.Common;
@@ -11,12 +9,10 @@ namespace NexusPipeline.Common.Projects
 	[Command("project.show")]
 	public sealed class Show : Command<ProjectResult, ProjectArgs>
 	{
-		private readonly IConfigurations _configurations;
 		private readonly IProcess _process;
 
-		public Show(IConfigurations configurations, IProcess process)
+		public Show(IProcess process)
 		{
-			_configurations = configurations;
 			_process = process;
 		}
 
@@ -41,9 +37,11 @@ namespace NexusPipeline.Common.Projects
 
 			var exitCode = await _process.Execute(info, context);
 			var status = StatusExtension.GetRelatedStatus(exitCode);
+
 			return new ProjectResult
 			{
 				Status = status,
+				ExitCode = exitCode,
 				Path = args.Path
 			};
 		}
