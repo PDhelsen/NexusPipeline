@@ -33,25 +33,9 @@ namespace NexusPipeline.Utils
 			Saved = Path.Combine(Root, nameof(Saved).ToLower());
 			Temp = Path.Combine(Root, nameof(Temp).ToLower());
 
-			if (create && Directory.Exists(Root))
+			if (create)
 			{
-				if (!Directory.Exists(Builds))
-				{
-					Directory.CreateDirectory(Builds);
-				}
-				if (!Directory.Exists(Cooked))
-				{
-					Directory.CreateDirectory(Cooked);
-				}
-				if (!Directory.Exists(Saved))
-				{
-					Directory.CreateDirectory(Saved);
-				}
-				if (!Directory.Exists(Temp))
-				{
-					Directory.CreateDirectory(Temp);
-					_tempCreated = true;
-				}
+				Create();
 			}
 		}
 
@@ -72,6 +56,31 @@ namespace NexusPipeline.Utils
 				&& Directory.Exists(Resources)
 				&& Directory.Exists(Scripts)
 				&& Directory.Exists(Sources);
+		}
+
+		public void Create(bool persistent = false, bool transient = true)
+		{
+			if (persistent)
+			{
+				Directory.CreateDirectory(Root);
+
+				Directory.CreateDirectory(Assets);
+				Directory.CreateDirectory(Configs);
+				Directory.CreateDirectory(Libraries);
+				Directory.CreateDirectory(Resources);
+				Directory.CreateDirectory(Scripts);
+				Directory.CreateDirectory(Sources);
+			}
+
+			if (transient && Directory.Exists(Root))
+			{
+				Directory.CreateDirectory(Builds);
+				Directory.CreateDirectory(Cooked);
+				Directory.CreateDirectory(Saved);
+
+				Directory.CreateDirectory(Temp);
+				_tempCreated = true;
+			}
 		}
 
 		public static string FindWorkingRoot(string path)
