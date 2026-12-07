@@ -8,6 +8,12 @@ call :DeleteFolder %Root%cooked
 call :DeleteFolder %Root%saved
 call :DeleteFolder %Root%temp
 
+call :DeleteVisualStudioProject %Root%Libraries
+call :DeleteVisualStudioProject %Root%Sources
+
+del %Root%NexusPipeline.sln
+del Directory.Build.props
+
 if errorlevel 1 (pause) else (exit /b 0)
 
 ::------------------------------------------------
@@ -15,7 +21,7 @@ if errorlevel 1 (pause) else (exit /b 0)
 setlocal
 
 call :DeleteByExtension %1 csproj
-call :DeleteByExtension %1 Build.props
+call :DeleteByExtension %1 props
 
 endlocal
 exit /b 0
