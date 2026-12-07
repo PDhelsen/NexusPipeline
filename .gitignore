@@ -12,8 +12,12 @@
 .vs/
 .vsconfig
 .vscode/
+*.sln
+*.props
 
 # C#
+*.csproj
+*.csproj.user
 
 # Python
 
