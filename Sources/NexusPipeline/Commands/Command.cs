@@ -32,6 +32,15 @@ namespace NexusPipeline.Commands
 		where TResult : CommandResult
 		where TArgs : CommandArgs
 	{
+		[Flags]
+		protected enum Flags
+		{
+			None = 0,
+			UpdateStatus = 1 << 0,
+ 			QuitOnFailed = 1 << 1,
+			All = ~0
+		}
+
 		protected readonly IExecutor _executor;
 
 		public CommandWorkflow(IExecutor executor)
@@ -39,10 +48,10 @@ namespace NexusPipeline.Commands
 			_executor = executor;
 		}
 
-		protected void AggregateAndPropagateResult(ExecutorContext context, ExecutorResult result, bool updateStatus = true)
+		protected void AggregateAndPropagateResult(ExecutorContext context, ExecutorResult result, Flags flags = Flags.All)
 		{
 			AggregateResultData(context, result);
-			PropagateResultStatus(context, result, updateStatus);
+			PropagateResultStatus(context, result, flags);
 		}
 
 		protected void AggregateResultData(ExecutorContext context, ExecutorResult result)
@@ -58,7 +67,7 @@ namespace NexusPipeline.Commands
 			}
 		}
 
-		protected void PropagateResultStatus(ExecutorContext context, ExecutorResult result, bool updateStatus)
+		protected void PropagateResultStatus(ExecutorContext context, ExecutorResult result, Flags flags = Flags.All)
 		{
 			switch (result.Status)
 			{
@@ -70,11 +79,21 @@ namespace NexusPipeline.Commands
 					context.CheckCancellable();
 					break;
 
+				case Status.Failed:
+					if (flags.HasFlag(Flags.UpdateStatus))
+					{
+						context.UpdateStatus(result.Status, result.ExitCode);
+					}
+					if (flags.HasFlag(Flags.QuitOnFailed))
+					{
+						context.Quit();
+					}
+					break;
+
 				case Status.NotStarted:
 				case Status.Succeeded:
 				case Status.SucceededWithError:
-				case Status.Failed:
-					if (updateStatus)
+					if (flags.HasFlag(Flags.UpdateStatus))
 					{
 						context.UpdateStatus(result.Status, result.ExitCode);
 					}

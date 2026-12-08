@@ -42,33 +42,17 @@ namespace NexusPipeline.Common.Generate
 
 			result = await _executor.Execute($"generate.solution", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
-			if (result.Status == Status.Failed)
-			{
-				context.Quit();
-			}
 
 			result = await _executor.Execute($"generate.build -configuration {args.Configuration} -platform {args.Platform}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
-			if (result.Status == Status.Failed)
-			{
-				context.Quit();
-			}
 
 			result = await _executor.Execute($"generate.package", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
-			if (result.Status == Status.Failed)
-			{
-				context.Quit();
-			}
 
 			if (args.Deploy)
 			{
 				result = await _executor.Execute($"project.deploy", context.GetCancellable(), context.GetToken());
 				AggregateAndPropagateResult(context, result);
-				if (result.Status == Status.Failed)
-				{
-					context.Quit();
-				}
 			}
 
 			return new DefaultResult

@@ -168,8 +168,9 @@ namespace NexusPipeline.Utils
 
 		public static bool IsValidCommandOverride(CommandDescriptor? common, CommandDescriptor? extension)
 		{
-			return common != null && extension != null && common.Command != extension.Command
-				&& common.Command.IsAssignableFrom(extension.Command);
+			return common != null && extension != null
+				&& common.Command != extension.Command && common.Commandlet == extension.Commandlet
+				&& !common.Command.IsSealed;
 		}
 
 		public static Dictionary<string, string> GetArgumentDefaultValues(CommandDescriptor? descriptor)

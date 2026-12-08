@@ -9,11 +9,6 @@ namespace NexusPipeline.Execution
 	{
 		public event Action<ExecutorState, CommandDescriptor?> OnExecute;
 
-		public Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args, CancellationToken cancellable, ExecutorToken token)
-			where TCommand : Command<TResult, TArgs>
-			where TResult : CommandResult
-			where TArgs : CommandArgs;
-
 		public Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token);
 	}
 
@@ -49,18 +44,6 @@ namespace NexusPipeline.Execution
 			_configurations = null!;
 			_services = null!;
 			_commands = null!;
-		}
-
-		public async Task<ExecutorResult<TResult>> Execute<TCommand, TResult, TArgs>(TArgs? args, CancellationToken cancellable, ExecutorToken token)
-			where TCommand : Command<TResult, TArgs>
-			where TResult : CommandResult
-			where TArgs : CommandArgs
-		{
-			CommandDescriptor? descriptor = _commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
-
-			ExecutorResult result = await Execute(descriptor, args, cancellable, token);
-
-			return new ExecutorResult<TResult>(result);
 		}
 
 		public async Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token)

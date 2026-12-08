@@ -15,11 +15,6 @@ namespace NexusPipeline.Services.Common
 		public string RunningBottomLevel { get; }
 		public IReadOnlyList<CommandDescriptor?> Running { get; }
 
-		public Task<ExecutorResult<TResult>> Run<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken cancellable = default)
-			where TCommand : Command<TResult, TArgs>
-			where TResult : CommandResult
-			where TArgs : CommandArgs;
-
 		public Task<ExecutorResults> Run(string cmdline, CancellationToken cancellable = default);
 	}
 
@@ -60,41 +55,6 @@ namespace NexusPipeline.Services.Common
 		{
 			UpdateRunningStatus(state, descriptor);
 			OnExecute?.Invoke(state, descriptor);
-		}
-
-		public virtual async Task<ExecutorResult<TResult>> Run<TCommand, TResult, TArgs>(TArgs? args = null, CancellationToken cancellable = default)
-			where TCommand : Command<TResult, TArgs>
-			where TResult : CommandResult
-			where TArgs : CommandArgs
-		{
-			if (IsRunning)
-			{
-				throw new FlowException("Runner is already running");
-			}
-
-			string commandlet = Reflection.GetCommandlet<TCommand>();
-			CommandDescriptor? descriptor = _commands.GetDescriptor(Reflection.GetCommandlet<TCommand>());
-
-			OnRun?.Invoke(ExecutorState.BeforeExecuting, descriptor);
-
-			bool createCancellable = cancellable == default;
-			if (createCancellable)
-			{
-				cancellable = _input.CreateCancellable();
-			}
-
-			var result = await _executor.Execute<TCommand, TResult, TArgs>(args, cancellable, CreateToken());
-
-			LogResult(commandlet, Parser.ParseArguments(args), result, Parser.ParseResult(result.Result));
-
-			if (createCancellable)
-			{
-				_input.ReleaseCancellable();
-			}
-
-			OnRun?.Invoke(ExecutorState.AfterExecuting, descriptor);
-
-			return result;
 		}
 
 		public virtual async Task<ExecutorResults> Run(string cmdline, CancellationToken cancellable = default)
