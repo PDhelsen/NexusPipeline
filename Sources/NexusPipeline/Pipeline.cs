@@ -2,7 +2,7 @@ using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
 using NexusPipeline.Services;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
 using System.Reflection;
 
 namespace NexusPipeline

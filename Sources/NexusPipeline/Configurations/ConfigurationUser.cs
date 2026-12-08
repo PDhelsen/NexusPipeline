@@ -1,5 +1,4 @@
 using SharpYaml.Serialization;
-using System;
 
 namespace NexusPipeline.Configuration
 {

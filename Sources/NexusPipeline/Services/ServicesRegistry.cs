@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
 using System.Reflection;
 
 namespace NexusPipeline.Services

@@ -1,5 +1,5 @@
 using NexusPipeline.Execution;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
 
 namespace NexusPipeline.Commands
 {
@@ -8,7 +8,7 @@ namespace NexusPipeline.Commands
 	public abstract class CommandResult
 	{
 		[CommandResult] public Status Status { get; init; } = Status.NotStarted;
-		[CommandResult] public int ExitCode { get; init; } = Utils.ExitCode.Success;
+		[CommandResult] public int ExitCode { get; init; } = Misc.ExitCode.Success;
 	}
 
 	public abstract class Command

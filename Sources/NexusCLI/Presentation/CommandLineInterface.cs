@@ -1,6 +1,6 @@
 using NexusPipeline.Execution;
-using NexusPipeline.Services.Common;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
+using NexusPipeline.Services;
 
 namespace NexusCLI.Presentation
 {

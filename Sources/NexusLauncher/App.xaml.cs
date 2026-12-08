@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NexusLauncher.Presentation;
 using NexusPipeline;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
 using System.Windows;
 using System.Windows.Threading;
 

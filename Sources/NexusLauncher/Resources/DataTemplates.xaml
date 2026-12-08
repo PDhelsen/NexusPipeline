@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:presentation="clr-namespace:NexusLauncher.Presentation"
-					xmlns:utils="clr-namespace:NexusLauncher.Utils">
+					xmlns:misc="clr-namespace:NexusLauncher.Misc">
 
 	<DataTemplate DataType="{x:Type presentation:RunnerModel}">
 		<presentation:RunnerPanel />
@@ -16,10 +16,10 @@
 		<presentation:ConfigurationsPanel />
 	</DataTemplate>
 
-	<DataTemplate DataType="{x:Type utils:ObjectMemberScalar}">
+	<DataTemplate DataType="{x:Type misc:ObjectMemberScalar}">
 		<TextBox Text="{Binding Value.Value, UpdateSourceTrigger=PropertyChanged}"/>
 	</DataTemplate>
-	<DataTemplate DataType="{x:Type utils:ObjectMemberList}">
+	<DataTemplate DataType="{x:Type misc:ObjectMemberList}">
 		<StackPanel>
 			<ItemsControl ItemsSource="{Binding Items}">
 				<ItemsControl.ItemTemplate>
@@ -49,7 +49,7 @@
                 Command="{Binding AddItemCommand}"/>
 		</StackPanel>
 	</DataTemplate>
-	<DataTemplate DataType="{x:Type utils:ObjectMemberDictionary}">
+	<DataTemplate DataType="{x:Type misc:ObjectMemberDictionary}">
 		<StackPanel>
 			<ItemsControl ItemsSource="{Binding Entries}">
 				<ItemsControl.ItemTemplate>

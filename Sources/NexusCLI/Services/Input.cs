@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using NexusPipeline.Services;
-using NexusPipeline.Services.Common;
 
 namespace NexusCLI.Services
 {

@@ -1,4 +1,4 @@
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
 
 namespace NexusPipeline.Configuration
 {

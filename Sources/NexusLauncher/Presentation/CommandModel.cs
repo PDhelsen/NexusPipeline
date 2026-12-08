@@ -3,10 +3,9 @@ using CommunityToolkit.Mvvm.Input;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
-using NexusPipeline.Services.Common;
-using NexusPipeline.Utils;
+using NexusPipeline.Misc;
+using NexusPipeline.Services;
 using System.Collections.ObjectModel;
-using System.Text;
 
 namespace NexusLauncher.Presentation
 {

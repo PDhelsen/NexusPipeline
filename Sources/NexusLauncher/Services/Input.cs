@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using NexusPipeline.Services;
-using NexusPipeline.Services.Common;
 using System.Windows;
 
 namespace NexusLauncher.Services

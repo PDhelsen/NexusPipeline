@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NexusPipeline.Commands;
 using NexusPipeline.Execution;
-using NexusPipeline.Services.Common;
+using NexusPipeline.Services;
 using System.Collections.ObjectModel;
 
 namespace NexusLauncher.Presentation

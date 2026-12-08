@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NexusLauncher.Utils;
+using NexusLauncher.Misc;
 using NexusPipeline.Configuration;
 using SharpYaml.Serialization;
 using System.Collections.ObjectModel;
@@ -26,7 +26,6 @@ namespace NexusLauncher.Presentation
 		public ObservableCollection<ConfigurationItem> Configurations { get; } = new();
 
 		[ObservableProperty] private ConfigurationItem? _selected = null;
-
 
 		private readonly IConfigurations _configurations;
 
