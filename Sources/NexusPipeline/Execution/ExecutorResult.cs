@@ -5,11 +5,14 @@ namespace NexusPipeline.Execution
 {
 	public class ExecutorResult
 	{
-		public readonly Status Status;
-		public readonly int ExitCode;
-		public readonly IReadOnlyCollection<string> Messages;
-		public readonly IReadOnlyCollection<string> Files;
-		public readonly CommandResult? Result;
+		public Status Status { get; }
+		public int ExitCode { get; }
+		public IReadOnlyCollection<string> Messages { get; }
+		public IReadOnlyCollection<string> Files { get; }
+		public CommandResult? Result { get; }
+		public IReadOnlyDictionary<string, string> Parsed => _parsed;
+
+		private readonly Dictionary<string, string> _parsed = new();
 
 		public ExecutorResult(Status status, int exitCode, IReadOnlyCollection<string> messages, IReadOnlyCollection<string> files, CommandResult? result = null)
 		{
@@ -19,26 +22,13 @@ namespace NexusPipeline.Execution
 			Files = files;
 			Result = result;
 		}
+
+		internal void SetParsedResult(Dictionary<string, string> results)
+		{
+			foreach (var (key, value) in results)
+			{
+				_parsed[key] = value;
+			}
+		}
 	};
-
-	public class ExecutorResult<T> : ExecutorResult where T : CommandResult
-	{
-		public new T? Result => base.Result != null ? (T)base.Result : null;
-
-		public ExecutorResult(ExecutorResult result)
-			: base(result.Status, result.ExitCode, result.Messages, result.Files, result.Result)
-		{
-		}
-	}
-
-	public class ExecutorResults : ExecutorResult
-	{
-		public new Dictionary<string, string> Result { get; }
-
-		public ExecutorResults(ExecutorResult result, Dictionary<string, string> results)
-			: base(result.Status, result.ExitCode, result.Messages, result.Files, result.Result)
-		{
-			Result = results;
-		}
-	}
 }

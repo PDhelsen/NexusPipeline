@@ -43,7 +43,7 @@ namespace NexusLauncher.Presentation
 			_configurations.OnProjectsChanged -= OnProjectsChanged;
 		}
 
-		partial void OnSelectedChanged(ProjectItem? value) => SetActiveProject(value!);
+		partial void OnSelectedChanged(ProjectItem? value) { var _ = SetActiveProject(value!); }
 		private void OnProjectChanged(IConfigurationProject? project) => RefreshSelected();
 		private void OnProjectsChanged(IConfigurationProject? project, bool state) => GenerateProjectList();
 
@@ -51,58 +51,58 @@ namespace NexusLauncher.Presentation
 		private async Task AddProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
-			_runner.Run($"project.add -path {path}");
+			await _runner.Run($"project.add -path {path}");
 		}
 
 		[RelayCommand]
 		private async Task CreateProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
-			_runner.Run($"project.create -path {path}");
+			await _runner.Run($"project.create -path {path}");
 		}
 
 		[RelayCommand]
-		private void RemoveProject(ProjectItem item)
+		private async Task RemoveProject(ProjectItem item)
 		{
 			if (item == null)
 			{
 				return;
 			}
 
-			_runner.Run($"project.remove -path {item.Path}");
+			await _runner.Run($"project.remove -path {item.Path}");
 		}
 
 		[RelayCommand]
-		private void DeleteProject(ProjectItem item)
+		private async Task DeleteProject(ProjectItem item)
 		{
 			if (item == null)
 			{
 				return;
 			}
 
-			_runner.Run($"project.delete -path {item.Path}");
+			await _runner.Run($"project.delete -path {item.Path}");
 		}
 
 		[RelayCommand]
-		private void SetActiveProject(ProjectItem item)
+		private async Task SetActiveProject(ProjectItem item)
 		{
 			if (item == null)
 			{
 				return;
 			}
 
-			_runner.Run($"project.setactive -path {item.Path}");
+			await _runner.Run($"project.setactive -path {item.Path}");
 		}
 
 		[RelayCommand]
-		private void ShowInExplorer(ProjectItem item)
+		private async Task ShowInExplorer(ProjectItem item)
 		{
 			if (item == null)
 			{
 				return;
 			}
 
-			_runner.Run($"project.show -path {item.Path}");
+			await _runner.Run($"project.show -path {item.Path}");
 		}
 
 		[RelayCommand]

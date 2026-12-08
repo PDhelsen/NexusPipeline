@@ -66,7 +66,7 @@ namespace NexusLauncher.Presentation
 		private bool CanExecuteExecute() => Selected != null && !_runner.IsRunning;
 
 		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
-		private void Execute()
+		private async Task Execute()
 		{
 			if (Selected == null)
 			{
@@ -74,20 +74,20 @@ namespace NexusLauncher.Presentation
 			}
 
 			var commandline = Parser.BuildCommandline(Selected.Label, Selected.Fields.ToDictionary(k => k.Label, v => v.Value));
-			_runner.Run(commandline);
+			await _runner.Run(commandline);
 		}
 
 		private bool CanExecuteShortcutExecute() => !_runner.IsRunning;
 
 		[RelayCommand(CanExecute = nameof(CanExecuteShortcutExecute))]
-		private void ExectureShortcut(CommandShortcut shortcut)
+		private async Task ExectureShortcut(CommandShortcut shortcut)
 		{
 			if (shortcut == null)
 			{
 				return;
 			}
 
-			_runner.Run(shortcut.CommandLine);
+			await _runner.Run(shortcut.CommandLine);
 		}
 
 		private void GenerateCommandsList()

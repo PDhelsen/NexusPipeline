@@ -22,7 +22,8 @@ namespace NexusPipeline.Common.Commands.Process
 
 		protected override async Task<DefaultResult> Execute(ExecutorContext context, EngineArgs? args)
 		{
-			if (args == null || string.IsNullOrWhiteSpace(context.Pipeline.Engine))
+			var engine = Path.Combine(context.Pipeline.Installs, "Engine");
+			if (args == null || !Path.Exists(engine))
 			{
 				context.RecordMessage("Invalid editor arguments or the engine install is not found");
 				return new DefaultResult
@@ -34,7 +35,7 @@ namespace NexusPipeline.Common.Commands.Process
 
 			ProcessInfo info = new ProcessInfo
 			{
-				Command = context.Pipeline.Engine,
+				Command = engine,
 				Arguments = args.Arguments,
 				WorkingDir = string.Empty,
 				Environment = string.Empty,

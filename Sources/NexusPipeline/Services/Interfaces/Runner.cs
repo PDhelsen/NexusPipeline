@@ -15,7 +15,7 @@ namespace NexusPipeline.Services
 		public string RunningBottomLevel { get; }
 		public IReadOnlyList<CommandDescriptor?> Running { get; }
 
-		public Task<ExecutorResults> Run(string cmdline, CancellationToken cancellable = default);
+		public Task<ExecutorResult> Run(string cmdline, CancellationToken cancellable = default);
 	}
 
 	[Service(ServiceLifetime.Singleton, typeof(IRunner))]
@@ -57,7 +57,7 @@ namespace NexusPipeline.Services
 			OnExecute?.Invoke(state, descriptor);
 		}
 
-		public virtual async Task<ExecutorResults> Run(string cmdline, CancellationToken cancellable = default)
+		public virtual async Task<ExecutorResult> Run(string cmdline, CancellationToken cancellable = default)
 		{
 			if (IsRunning)
 			{
@@ -78,7 +78,7 @@ namespace NexusPipeline.Services
 
 			var result = await _executor.Execute(cmdline, cancellable, CreateToken());
 
-			LogResult(Parser.ExtractCommandlet(tokens), Parser.ExtractArgs(tokens), result, result.Result);
+			LogResult(Parser.ExtractCommandlet(tokens), Parser.ExtractArgs(tokens), result, result.Parsed);
 
 			if (createCancellable)
 			{
@@ -90,7 +90,7 @@ namespace NexusPipeline.Services
 			return result;
 		}
 
-		protected virtual void LogResult(string commandlet, Dictionary<string, string> inputs, ExecutorResult result, Dictionary<string, string> outputs)
+		protected virtual void LogResult(string commandlet, Dictionary<string, string> inputs, ExecutorResult result, IReadOnlyDictionary<string, string> outputs)
 		{
 			_logger.Log($"Executed: {commandlet} exited with {result.Status} (ExitCode: {result.ExitCode})", ILogger.ToLogLevel(result.Status, result.ExitCode));
 

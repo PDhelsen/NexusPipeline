@@ -9,7 +9,7 @@ namespace NexusPipeline.Execution
 	{
 		public event Action<ExecutorState, CommandDescriptor?> OnExecute;
 
-		public Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token);
+		public Task<ExecutorResult> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token);
 	}
 
 	public sealed class Executor : IExecutor
@@ -46,7 +46,7 @@ namespace NexusPipeline.Execution
 			_commands = null!;
 		}
 
-		public async Task<ExecutorResults> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token)
+		public async Task<ExecutorResult> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token)
 		{
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
@@ -57,7 +57,9 @@ namespace NexusPipeline.Execution
 			ExecutorResult result = await Execute(descriptor, arguments, cancellable, token);
 
 			Dictionary<string, string> outputs = Parser.ParseResult(descriptor, result.Result);
-			return new ExecutorResults(result, outputs);
+			result.SetParsedResult(outputs);
+
+			return result;
 		}
 
 		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args, CancellationToken cancellable, ExecutorToken token)

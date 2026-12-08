@@ -37,7 +37,7 @@ namespace NexusCLI.Presentation
 
 				_logger.Log(string.Empty, LogLevel.Info, false);
 
-				ExecutorResults result = await _runner.Run(line, cancellable);
+				ExecutorResult result = await _runner.Run(line, cancellable);
 
 				_input.ReleaseCancellable();
 				if (result.Status.ShouldTerminate())
@@ -49,7 +49,7 @@ namespace NexusCLI.Presentation
 
 		public async Task<int> Run(string line)
 		{
-			ExecutorResults result = await _runner.Run(line);
+			ExecutorResult result = await _runner.Run(line);
 
 			return result.ExitCode;
 		}

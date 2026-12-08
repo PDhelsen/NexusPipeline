@@ -173,26 +173,6 @@ namespace NexusPipeline.Misc
 			return instance;
 		}
 
-		public static Dictionary<string, string> ParseArguments(CommandArgs? args)
-		{
-			if (args == null)
-			{
-				return new Dictionary<string, string>();
-			}
-
-			Dictionary<string, string> outputs = new Dictionary<string, string>();
-			foreach (var property in args.GetType().GetProperties())
-			{
-				if (property.GetCustomAttribute<CommandArgumentAttribute>() == null)
-				{
-					continue;
-				}
-
-				outputs.Add(property.Name, property.GetValue(args)?.ToString() ?? string.Empty);
-			}
-			return outputs;
-		}
-
 		public static Dictionary<string, string> ParseResult(CommandDescriptor? descriptor, CommandResult? result)
 		{
 			if (descriptor == null || !descriptor.IsValid() || result == null)
@@ -207,26 +187,6 @@ namespace NexusPipeline.Misc
 				outputs.Add(property.Name, value?.ToString() ?? "<none>");
 			}
 
-			return outputs;
-		}
-
-		public static Dictionary<string, string> ParseResult(CommandResult? result)
-		{
-			if (result == null)
-			{
-				return new Dictionary<string, string>();
-			}
-
-			Dictionary<string, string> outputs = new Dictionary<string, string>();
-			foreach (var property in result.GetType().GetProperties())
-			{
-				if (property.GetCustomAttribute<CommandResultAttribute>() == null)
-				{
-					continue;
-				}
-
-				outputs.Add(property.Name, property.GetValue(result)?.ToString() ?? string.Empty);
-			}
 			return outputs;
 		}
 
