@@ -8,9 +8,9 @@ namespace NexusPipeline.Common.Commands.Generate
 	public class PostBuildArgs : CommandArgs
 	{
 		[CommandArgument] public string Name { get; init; } = "";
-		[CommandArgument] public string Configuration { get; init; } = "";
-		[CommandArgument] public string Platform { get; init; } = "";
-		[CommandArgument] public string Filter { get; init; } = Utils.RegexBinaries;
+		[CommandArgument] public BuildConfig Configuration { get; init; } = BuildConfig.Release;
+		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.Any;
+		[CommandArgument] public string Filter { get; init; } = Utils.DefaultRegexBinaries;
 	}
 
 	[Command("generate.postbuild")]
@@ -28,9 +28,8 @@ namespace NexusPipeline.Common.Commands.Generate
 				};
 			}
 
-			var paths = new Paths(context.Project.Root);
-			var binaries = Path.Combine(paths.Builds, "binaries", Utils.BuildName(args.Name, args.Configuration, args.Platform));
-			var artifacts = Path.Combine(paths.Builds, "artifacts");
+			var binaries = Path.Combine(context.Paths.Builds, "binaries", Utils.BuildName(args.Name, args.Configuration, args.Platform));
+			var artifacts = Path.Combine(context.Paths.Builds, "artifacts");
 
 			await Misc.Utils.CopyDirectory(binaries, artifacts, filter: p => Regex.IsMatch(p, args.Filter), cancel: context.GetCancellable());
 

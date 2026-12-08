@@ -18,23 +18,23 @@ namespace NexusPipeline.Common.Commands.Projects
 		protected override Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
 			Paths paths = new Paths(args?.Path ?? string.Empty);
-			if (args == null || string.IsNullOrEmpty(args.Path) || !paths.IsValid())
+			if (args == null || string.IsNullOrWhiteSpace(paths.Root) || !paths.IsValid())
 			{
 				context.RecordMessage("Invalid project arguments");
 				return Task.FromResult(new ProjectResult
 				{
 					Status = Status.Failed,
-					Path = string.Empty
+					Path = paths.Root
 				});
 			}
 
-			_configurations.AddProject(args.Path);
+			_configurations.AddProject(paths.Root);
 			_configurations.Save();
 
 			return Task.FromResult(new ProjectResult
 			{
 				Status = Status.Succeeded,
-				Path = args.Path
+				Path = paths.Root
 			});
 		}
 	}

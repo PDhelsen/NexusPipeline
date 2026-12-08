@@ -25,7 +25,7 @@ namespace NexusPipeline.Common.Commands.Projects
 
 		protected override Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
-			if (args == null || string.IsNullOrEmpty(args.Path))
+			if (args == null || string.IsNullOrWhiteSpace(args.Path))
 			{
 				context.RecordMessage("Invalid project arguments");
 				return Task.FromResult(new ProjectResult
@@ -36,13 +36,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			}
 
 			Paths paths = new Paths(args.Path);
-			Directory.CreateDirectory(paths.Root);
-			Directory.CreateDirectory(paths.Assets);
-			Directory.CreateDirectory(paths.Configs);
-			Directory.CreateDirectory(paths.Libraries);
-			Directory.CreateDirectory(paths.Resources);
-			Directory.CreateDirectory(paths.Scripts);
-			Directory.CreateDirectory(paths.Sources);
+			paths.Create(true, true);
 
 			var template = Path.Combine(context.Pipeline.Root, "Assets", "Templates");
 			foreach (var (file, target) in Files)
@@ -52,13 +46,13 @@ namespace NexusPipeline.Common.Commands.Projects
 				File.Copy(source, destination);
 			}
 
-			_configurations.AddProject(args.Path);
+			_configurations.AddProject(paths.Root);
 			_configurations.Save();
 
 			return Task.FromResult(new ProjectResult
 			{
 				Status = Status.Succeeded,
-				Path = args.Path
+				Path = paths.Root
 			});
 		}
 	}

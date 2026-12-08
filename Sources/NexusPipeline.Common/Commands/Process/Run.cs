@@ -37,10 +37,9 @@ namespace NexusPipeline.Common.Commands.Process
 				};
 			}
 
-			var paths = new Paths(context.Project.Root);
 			ProcessInfo info = new ProcessInfo
 			{
-				Command = Path.Combine(paths.Builds, "artifacts", args.Target),
+				Command = Path.Combine(context.Paths.Builds, "artifacts", args.Target),
 				Arguments = args.Arguments,
 				WorkingDir = string.Empty,
 				Environment = string.Empty,

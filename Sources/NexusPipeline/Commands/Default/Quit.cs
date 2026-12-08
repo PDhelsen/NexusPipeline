@@ -4,7 +4,7 @@ using NexusPipeline.Misc;
 namespace NexusPipeline.Commands
 {
 	[Command("quit")]
-	public class QuitCommand : Command<DefaultResult, EmptyArgs>
+	public sealed class QuitCommand : Command<DefaultResult, EmptyArgs>
 	{
 		protected override Task<DefaultResult> Execute(ExecutorContext context, EmptyArgs? args)
 		{

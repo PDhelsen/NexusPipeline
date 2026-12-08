@@ -7,9 +7,14 @@ namespace NexusPipeline.Common.Commands.Generate
 	public class FullArgs : CommandArgs
 	{
 		[CommandArgument] public bool Cleanup { get; init; } = true;
-		[CommandArgument] public bool Deploy { get; init; } = false;
+		[CommandArgument] public string Folders { get; init; } = Projects.Utils.DefaultCleanupFolders;
+		[CommandArgument] public string Files { get; init; } = Projects.Utils.DefaultCleanupFiles;
+		[CommandArgument] public string Extensions { get; init; } = Projects.Utils.DefaultCleanupExtensions;
+		[CommandArgument] public string Ide { get; init; } = Utils.DefaultIde;
 		[CommandArgument] public BuildConfig Configuration { get; init; } = BuildConfig.Release;
 		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.Any;
+		[CommandArgument] public bool Deploy { get; init; } = false;
+
 	}
 
 	[Command("generate.full")]
@@ -35,11 +40,11 @@ namespace NexusPipeline.Common.Commands.Generate
 
 			if (args.Cleanup)
 			{
-				result = await _executor.Execute("project.cleanup", context.GetCancellable(), context.GetToken());
+				result = await _executor.Execute($"project.cleanup -folder {args.Folders} -files {args.Files} -extensions {args.Extensions}", context.GetCancellable(), context.GetToken());
 				AggregateAndPropagateResult(context, result);
 			}
 
-			result = await _executor.Execute($"generate.solution", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.solution -ide {args.Ide}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			result = await _executor.Execute($"generate.build -configuration {args.Configuration} -platform {args.Platform}", context.GetCancellable(), context.GetToken());

@@ -7,7 +7,7 @@ namespace NexusPipeline.Common.Commands.Generate
 {
 	public class SolutionArgs : CommandArgs
 	{
-		[CommandArgument] public string Ide { get; init; } = "vs2022";
+		[CommandArgument] public string Ide { get; init; } = Utils.DefaultIde;
 	}
 
 	[Command("generate.solution")]
@@ -32,9 +32,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				};
 			}
 
-			var paths = new Paths(context.Project.Root);
-
-			var cppPath = Path.Combine(paths.Scripts, "Solution", "Solution.lua");
+			var cppPath = Path.Combine(context.Paths.Scripts, "Solution", "Solution.lua");
 			if (File.Exists(cppPath))
 			{
 				context.User.Programs.TryGetValue("Premake", out var premake);
@@ -55,7 +53,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				}
 			}
 
-			var csharpPath = Path.Combine(paths.Scripts, "Solution", "Solution.py");
+			var csharpPath = Path.Combine(context.Paths.Scripts, "Solution", "Solution.py");
 			if (File.Exists(csharpPath))
 			{
 				context.User.Programs.TryGetValue("Python", out var python);
@@ -63,7 +61,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				{
 					Command = python!,
 					Arguments = csharpPath,
-					Environment = $"PYTHONPATH={new Paths(context.Pipeline.Root).Scripts}",
+					Environment = $"PYTHONPATH={context.Paths.Scripts}",
 					NoWindow = true,
 					RedirectOutput = true,
 					Wait = true,

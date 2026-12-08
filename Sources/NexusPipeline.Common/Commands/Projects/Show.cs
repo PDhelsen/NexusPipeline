@@ -17,31 +17,36 @@ namespace NexusPipeline.Common.Commands.Projects
 
 		protected override async Task<ProjectResult> Execute(ExecutorContext context, ProjectArgs? args)
 		{
-			Paths paths = new Paths(args?.Path ?? string.Empty);
-			if (args == null || string.IsNullOrEmpty(args.Path) || !paths.IsValid())
+			Paths paths = new Paths(!string.IsNullOrWhiteSpace(args?.Path) ? args.Path : context.Paths.Root);
+			if (args == null || string.IsNullOrWhiteSpace(paths.Root) || !paths.IsValid())
 			{
 				context.RecordMessage("Invalid project arguments");
 				return new ProjectResult
 				{
 					Status = Status.Failed,
-					Path = string.Empty
+					Path = paths.Root
 				};
 			}
 
 			ProcessInfo info = new ProcessInfo
 			{
 				Command = "explorer.exe",
-				Arguments = args.Path
+				Arguments = Path.GetFullPath(paths.Root)
 			};
 
 			var exitCode = await _process.Execute(info, context);
+			if (exitCode == 1)
+			{
+				exitCode = 0; //Explorer exit 1 still works.
+			}
+
 			var status = exitCode.GetRelatedStatus();
 
 			return new ProjectResult
 			{
 				Status = status,
 				ExitCode = exitCode,
-				Path = args.Path
+				Path = paths.Root
 			};
 		}
 	}

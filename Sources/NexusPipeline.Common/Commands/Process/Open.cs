@@ -23,13 +23,16 @@ namespace NexusPipeline.Common.Commands.Process
 				};
 			}
 
-			var result = await _executor.Execute($"process.program -command GitGui -arguments \"--working-dir {context.Project.Root}\"", context.GetCancellable(), context.GetToken());
+			var result = await _executor.Execute($"project.show", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"process.program -command VSCode -arguments {context.Project.Root}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"process.program -command GitGui -arguments \"--working-dir {context.Paths.Root}\"", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"process.program -command VisualStudio  -arguments {Path.Combine(context.Project.Root, $"{context.Project.Name}.sln")}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"process.program -command VSCode -arguments {context.Paths.Root}", context.GetCancellable(), context.GetToken());
+			AggregateAndPropagateResult(context, result);
+
+			result = await _executor.Execute($"process.program -command VisualStudio  -arguments {Path.Combine(context.Paths.Root, $"{context.Project.Name}.sln")}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			return new DefaultResult

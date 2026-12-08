@@ -33,11 +33,10 @@ namespace NexusPipeline.Common.Commands.Generate
 				};
 			}
 
-			var paths = new Paths(context.Project.Root);
 			ProcessInfo info = new ProcessInfo
 			{
 				Command = program,
-				Arguments = $"{Path.Combine(paths.Root, $"{context.Project.Name}.sln")} /p:Configuration={args.Configuration} /p:Platform={args.Platform}",
+				Arguments = $"{Path.Combine(context.Paths.Root, $"{context.Project.Name}.sln")} /p:Configuration={args.Configuration} /p:Platform={args.Platform}",
 				NoWindow = true,
 				RedirectOutput = true,
 				Wait = true,

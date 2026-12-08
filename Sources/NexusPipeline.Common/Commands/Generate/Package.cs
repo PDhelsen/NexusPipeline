@@ -20,18 +20,17 @@ namespace NexusPipeline.Common.Commands.Generate
 				};
 			}
 
-			var paths = new Paths(context.Project.Root);
-			var package = new Paths(Path.Combine(paths.Builds, "package"));
+			var package = new Paths(Path.Combine(context.Paths.Builds, "package"));
 			package.Create(true, false);
 
 			await Task.WhenAll(
-				Misc.Utils.CopyDirectory(paths.Assets, package.Assets, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(paths.Configs, package.Configs, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(paths.Libraries, package.Libraries, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.RegexCode)),
-				Misc.Utils.CopyDirectory(paths.Resources, package.Resources, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(paths.Scripts, package.Scripts, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(paths.Sources, package.Sources, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.RegexCode)),
-				Misc.Utils.CopyDirectory(Path.Combine(paths.Builds, "binaries"), package.Builds, cancel: context.GetCancellable())
+				Misc.Utils.CopyDirectory(context.Paths.Assets, package.Assets, cancel: context.GetCancellable()),
+				Misc.Utils.CopyDirectory(context.Paths.Configs, package.Configs, cancel: context.GetCancellable()),
+				Misc.Utils.CopyDirectory(context.Paths.Libraries, package.Libraries, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
+				Misc.Utils.CopyDirectory(context.Paths.Resources, package.Resources, cancel: context.GetCancellable()),
+				Misc.Utils.CopyDirectory(context.Paths.Scripts, package.Scripts, cancel: context.GetCancellable()),
+				Misc.Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
+				Misc.Utils.CopyDirectory(Path.Combine(context.Paths.Builds, "binaries"), package.Builds, cancel: context.GetCancellable())
 			);
 
 			return new DefaultResult

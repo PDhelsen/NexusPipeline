@@ -12,13 +12,14 @@ namespace NexusPipeline.Common.Commands.Generate
 
 	public static class Utils
 	{
-		public const string RegexCode = @"\.(h|hpp|cc|cpp|cs|xaml|xaml\.cs|py|natvis)$";
-		public const string RegexBinaries = @"\.(exe|dll|lib|deps\.json|runtimeconfig\.json)$";
+		public const string DefaultIde = "vs2022";
+		public const string DefaultRegexCode = @"\.(h|hpp|cc|cpp|cs|xaml|xaml\.cs|py|natvis)$";
+		public const string DefaultRegexBinaries = @"\.(exe|dll|lib|deps\.json|runtimeconfig\.json)$";
 
 		public static readonly string[] BuildConfigs = Enum.GetNames(typeof(BuildConfig));
 		public static readonly string[] BuildPlatforms = Enum.GetNames(typeof(BuildPlatform));
 
-		public static string BuildName(string name, string configuration, string platform)
+		public static string BuildName(string name, BuildConfig configuration, BuildPlatform platform)
 		{
 			return $"{name}_{platform}_{configuration}";
 		}

@@ -19,7 +19,7 @@ namespace NexusPipeline.Common.Commands.Projects
 				};
 			}
 
-			var source = Path.Combine(new Paths(context.Project.Root).Builds, "package");
+			var source = Path.Combine(context.Paths.Builds, "package");
 			var destination = Path.Combine(context.Pipeline.Installs, context.Project.Name);
 			await Misc.Utils.CopyDirectory(source, destination, cancel: context.GetCancellable());
 

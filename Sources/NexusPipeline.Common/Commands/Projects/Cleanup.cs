@@ -6,9 +6,9 @@ namespace NexusPipeline.Common.Commands.Projects
 {
 	public class ProjectCleanupArgs : CommandArgs
 	{
-		[CommandArgument] public string Folders { get; init; } = ".vs;builds;cooked;saved;temp";
-		[CommandArgument] public string Files { get; init; } = "";
-		[CommandArgument] public string Extensions { get; init; } = "sln;vcxproj;vcxproj.filters;vcxproj.user;csproj;csproj.user;props";
+		[CommandArgument] public string Folders { get; init; } = Utils.DefaultCleanupFolders;
+		[CommandArgument] public string Files { get; init; } = Utils.DefaultCleanupFiles;
+		[CommandArgument] public string Extensions { get; init; } = Utils.DefaultCleanupExtensions;
 	}
 
 	[Command("project.cleanup")]
@@ -29,7 +29,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			var folders = Parser.ParseCommandArgArray(args.Folders);
 			foreach (var folder in folders)
 			{
-				var target = Path.Combine(context.Project.Root, folder);
+				var target = Path.Combine(context.Paths.Root, folder);
 				context.RecordFile(target);
 				if (Directory.Exists(target))
 				{
@@ -40,7 +40,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			var files = Parser.ParseCommandArgArray(args.Files);
 			foreach (var file in files)
 			{
-				var target = Path.Combine(context.Project.Root, file);
+				var target = Path.Combine(context.Paths.Root, file);
 				context.RecordFile(target);
 				if (File.Exists(target))
 				{
@@ -49,10 +49,10 @@ namespace NexusPipeline.Common.Commands.Projects
 			}
 
 			var extensions = Parser.ParseCommandArgArray(args.Extensions);
-			foreach (var extension in extensions)
+			foreach (var target in Directory.GetFiles(context.Paths.Root, "*", SearchOption.AllDirectories))
 			{
-				var targets = Directory.GetFiles(context.Project.Root, $"*.{extension}", SearchOption.AllDirectories);
-				foreach (var target in targets)
+				var extension = Path.GetExtension(target);
+				if (extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
 				{
 					context.RecordFile(target);
 					if (File.Exists(target))
@@ -65,7 +65,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			return Task.FromResult(new ProjectResult
 			{
 				Status = Status.Succeeded,
-				Path = context.Project.Root
+				Path = context.Paths.Root
 			});
 		}
 	}
