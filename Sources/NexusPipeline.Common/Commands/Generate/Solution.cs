@@ -61,7 +61,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				{
 					Command = python!,
 					Arguments = csharpPath,
-					Environment = $"PYTHONPATH={context.Paths.Scripts}",
+					Environment = $"PYTHONPATH={Path.Combine(context.Pipeline.Root, "Scripts")}",
 					NoWindow = true,
 					RedirectOutput = true,
 					Wait = true,

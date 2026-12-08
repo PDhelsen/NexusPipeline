@@ -1,33 +1,14 @@
 import pathlib
+import re
+import uuid
 import xml.etree.ElementTree as ET
 
 from . import utils
+from . import default
 from .project import Project
 
-
-def generate_solution(path: pathlib.Path, path_projects:pathlib.Path, name: str, projects:list) -> None:
-    solution = path / name
-
-    if not solution.exists():
-        utils.run_dotnet("new", "sln", "--name", pathlib.Path(name).stem, "--output", str(path))
-
-    for project in projects:
-        csproj = path_projects / project.name / f"{project.name}.csproj"
-        args = ["sln", str(solution), "add", str(csproj)]
-        if project.folder != "":
-            args.extend(["--solution-folder", project.folder])
-        else:
-            args.append("--in-root")
-        utils.run_dotnet(*args)
-
-    # cleanup 
-    lines = solution.read_text(encoding="utf-8-sig").splitlines()
-    filtered = []
-    for line in lines:
-        if "x86" in line or "x64" in line:
-            continue
-        filtered.append(line)
-    solution.write_text("\n".join(filtered) + "\n", encoding="utf-8")
+def generate_build_props(path: pathlib.Path, text:str) -> None:
+    utils.create_file(path / "Directory.Build.props", text)
 
 def generate_csproj(path: pathlib.Path, project: Project, packages:dict, resources:dict) -> None:
     project_dir = path / project.name
@@ -71,8 +52,55 @@ def generate_csproj(path: pathlib.Path, project: Project, packages:dict, resourc
 
     utils.create_xml(project_dir / f"{project.name}.csproj", root)
 
-def generate_build_props(path: pathlib.Path, text:str) -> None:
-    utils.create_file(path / "Directory.Build.props", text)
+def add_csproj(path: pathlib.Path, path_projects: pathlib.Path, project: Project) -> None:
+    content = path.read_text(encoding="utf-8-sig")
+
+    project_path = (path_projects / project.name / f"{project.name}.csproj").relative_to(path.parent).as_posix().replace("/", "\\")
+    if f'"{project.name}", "{project_path}"' in content:
+        return
+
+
+    guid = "{" + str(uuid.uuid4()).upper() + "}"
+    declaration = (f'Project("{default.CSHARP_PROJECT_TYPE}") = "{project.name}", 'f'"{project_path}", "{guid}"\nEndProject\n')
+    content = content.replace("Global\n", declaration + "Global\n", 1)
+
+    mappings = []
+    section = re.search(r"GlobalSection\(SolutionConfigurationPlatforms\).*?\n(.*?)\n\s*EndGlobalSection", content, re.DOTALL)
+    marker = "GlobalSection(ProjectConfigurationPlatforms) = postSolution\n"
+    configurations = re.findall(r"^\s*(.+?)\s*=", section.group(1), re.MULTILINE)
+    for config in configurations:
+        name = config.split("|")[0].strip()
+        mappings.append(f"\t\t{guid}.{config}.ActiveCfg = {name}|Any CPU")
+        mappings.append(f"\t\t{guid}.{config}.Build.0 = {name}|Any CPU")
+    content = content.replace(marker, marker + "\n".join(mappings) + "\n", 1)
+
+    if project.folder:
+        marker = "GlobalSection(NestedProjects) = preSolution\n"
+        folder = re.search(rf'^Project\("{re.escape(default.SOLUTION_FOLDER_TYPE)}"\)\s*=\s*"{re.escape(project.folder)}".*?"(\{{[^"]+\}})"', content, re.MULTILINE)
+        folder_guid = folder.group(1) if folder else "{" + str(uuid.uuid4()).upper() + "}"
+        if not folder:
+            content = content.replace("Global\n", f'Project("{default.SOLUTION_FOLDER_TYPE}") = "{project.folder}", "{project.folder}", "{folder_guid}"\nEndProject\nGlobal\n', 1)
+        content = content.replace(marker, marker + f"\t\t{guid} = {folder_guid}\n", 1) if marker in content else content.replace("Global\n", f"\tGlobalSection(NestedProjects) = preSolution\n\t\t{guid} = {folder_guid}\n\tEndGlobalSection\nGlobal\n", 1)
+
+    path.write_text(content, encoding="utf-8")
+
+def add_solution_configuration(path: pathlib.Path) -> None:
+    content = path.read_text(encoding="utf-8-sig")
+
+    if not re.search(r"^\s*Distrib\|", content, re.MULTILINE):
+        content = content.replace("GlobalSection(SolutionConfigurationPlatforms) = preSolution\n", "GlobalSection(SolutionConfigurationPlatforms) = preSolution\n\t\tDistrib|Any CPU = Distrib|Any CPU\n", 1)
+
+    path.write_text(content, encoding="utf-8")
+
+def generate_solution(path: pathlib.Path, path_projects:pathlib.Path, name: str, projects:list) -> None:
+    solution = path / name
+
+    if not solution.exists():
+        utils.run_dotnet("new", "sln", "--name", pathlib.Path(name).stem, "--output", str(path))
+        add_solution_configuration(solution)
+
+    for project in projects:
+        add_csproj(solution, path_projects, project)
 
 def generate(root:pathlib.Path, solution:str, projects:dict, packages:dict, resources:dict, props:str) -> None:
     sources = root / "Sources"
