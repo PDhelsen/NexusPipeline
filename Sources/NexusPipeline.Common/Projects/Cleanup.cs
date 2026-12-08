@@ -8,7 +8,7 @@ namespace NexusPipeline.Common.Projects
 	{
 		[CommandArgument] public string Folders { get; init; } = ".vs;builds;cooked;saved;temp";
 		[CommandArgument] public string Files { get; init; } = "";
-		[CommandArgument] public string Extensions { get; init; } = ".vcxproj;.vcxproj.filters;.vcxproj.user";
+		[CommandArgument] public string Extensions { get; init; } = "sln;vcxproj;vcxproj.filters;vcxproj.user;csproj;csproj.user;props";
 	}
 
 	[Command("project.cleanup")]
@@ -51,7 +51,7 @@ namespace NexusPipeline.Common.Projects
 			var extensions = Parser.ParseCommandArgArray(args.Extensions);
 			foreach (var extension in extensions)
 			{
-				var targets = Directory.GetFiles(context.Project.Root, $"*{extension}", SearchOption.AllDirectories);
+				var targets = Directory.GetFiles(context.Project.Root, $"*.{extension}", SearchOption.AllDirectories);
 				foreach (var target in targets)
 				{
 					context.RecordFile(target);
