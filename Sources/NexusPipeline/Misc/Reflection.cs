@@ -44,14 +44,19 @@ namespace NexusPipeline.Misc
 			return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
 		}
 
-		public static Assembly? LoadAssembly(string? path)
+		public static Assembly? LoadAssembly(string? path, AssemblyLoadContext? context = null)
 		{
 			if (!File.Exists(path) || Path.GetExtension(path) != ".dll")
 			{
 				return null;
 			}
 
-			return AssemblyLoadContext.Default.LoadFromAssemblyPath(path);
+			if (context == null)
+			{
+				context = AssemblyLoadContext.Default;
+			}
+
+			return context.LoadFromAssemblyPath(path);
 		}
 
 		public static KeyValuePair<Type, T>[] GetMarkedType<T>(this Assembly assembly) where T : Attribute

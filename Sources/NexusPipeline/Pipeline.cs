@@ -17,6 +17,7 @@ namespace NexusPipeline
 		public void Create()
 		{
 			Configurations.Initialize();
+			Configurations.Load(Configurations.Paths.Root);
 
 			var assemblies = new Assembly?[]
 			{
@@ -40,8 +41,9 @@ namespace NexusPipeline
 			Services.AddService<IServices>(Services);
 			Services.AddService<ICommands>(Commands);
 			Services.AddService<IExecutor>(Executor);
-			Services.Initialize();
 
+			Services.Initialize();
+			Commands.Initialize(this);
 			Executor.Initialize(this);
 
 			Configurations.OnProjectChanged += Commands.AddCommands;
@@ -50,6 +52,9 @@ namespace NexusPipeline
 
 		public void Dispose()
 		{
+			Configurations.Save();
+
+			Configurations.SetActiveProject(string.Empty, true);
 			Configurations.OnProjectChanged -= Commands.AddCommands;
 
 			Executor.Shutdown();

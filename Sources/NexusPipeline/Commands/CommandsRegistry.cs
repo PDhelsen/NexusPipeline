@@ -1,6 +1,7 @@
 using NexusPipeline.Configuration;
 using NexusPipeline.Misc;
 using System.Reflection;
+using System.Runtime.Loader;
 
 namespace NexusPipeline.Commands
 {
@@ -17,28 +18,73 @@ namespace NexusPipeline.Commands
 		private HashSet<CommandDescriptor> _common = new HashSet<CommandDescriptor>();
 		private HashSet<CommandDescriptor> _extension = new HashSet<CommandDescriptor>();
 
+		private ConfigurationsRegistry _configurations
+		{
+			get => field ?? throw new FlowException("Executor is not initialized");
+			set => field = value;
+		}
+
+		private string Folder => Path.Combine(_configurations.Paths.Builds, "extentions");
+
+		internal void Initialize(Pipeline pipeline)
+		{
+			_configurations = pipeline.Configurations;
+			Directory.CreateDirectory(Folder);
+		}
+
 		internal void Shutdown()
 		{
 			_common.Clear();
 			_extension.Clear();
+
+			try
+			{
+				Directory.Delete(Folder, true);
+			}
+			catch
+			{
+				// Some extension might still be loaded.
+				// Or their file is lock at least.
+			}
+			_configurations = null!;
 		}
 
-		public void AddCommands(Assembly? assembly) => AddCommands(assembly, false);
-		public void AddCommands(IConfigurationProject? project) => AddCommands(Reflection.LoadAssembly(project?.Dll), true);
-		private void AddCommands(Assembly? assembly, bool extension)
+		public void AddCommands(Assembly? assembly)
 		{
-			var collection = extension ? _extension : _common;
-
-			if (extension)
-			{
-				collection.Clear();
-			}
-
 			if (assembly == null)
 			{
 				return;
 			}
 
+			AddCommands(_common, assembly, false);
+		}
+
+		public void AddCommands(IConfigurationProject? project)
+		{
+			_extension.Clear();
+
+			if (project == null || !File.Exists(project.Dll))
+			{
+				return;
+			}
+
+			var guid = Guid.NewGuid().ToString();
+			var path = Path.Combine(Folder, $"{guid}.dll");
+			File.Copy(project.Dll, path);
+
+			var context = new AssemblyLoadContext(guid, true);
+			var assembly = Reflection.LoadAssembly(path, context);
+			if (assembly == null)
+			{
+				return;
+			}
+
+			AddCommands(_extension, assembly, true);
+			context.Unload();
+		}
+
+		private void AddCommands(HashSet<CommandDescriptor> collection, Assembly assembly, bool extension)
+		{
 			var types = assembly.GetMarkedType<CommandAttribute>();
 			foreach (var (type, attribute) in types)
 			{

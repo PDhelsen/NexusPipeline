@@ -78,8 +78,11 @@ namespace NexusPipeline.Misc
 				Directory.CreateDirectory(Cooked);
 				Directory.CreateDirectory(Saved);
 
-				Directory.CreateDirectory(Temp);
-				_tempCreated = true;
+				if (!Directory.Exists(Temp))
+				{
+					Directory.CreateDirectory(Temp);
+					_tempCreated = true;
+				}
 			}
 		}
 

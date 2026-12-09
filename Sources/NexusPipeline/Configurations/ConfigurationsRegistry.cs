@@ -11,6 +11,7 @@ namespace NexusPipeline.Configuration
 		public IConfigurationUser User { get; }
 		public IReadOnlyCollection<IConfigurationProject> Projects { get; }
 		public IConfigurationProject? Project { get; }
+		public Paths Paths { get; }
 
 		public void AddProject(string path);
 		public void RemoveProject(string path);
@@ -28,30 +29,30 @@ namespace NexusPipeline.Configuration
 		private ConfigurationPipeline? _pipeline = null;
 		private ConfigurationUser? _user = null;
 		private Dictionary<string, ConfigurationProject>? _projects = null;
+		private Paths? _paths = null;
 
 		public IConfigurationPipeline Pipeline => _pipeline ?? throw new FlowException("Configuration Registry is not initialized yet");
 		public IConfigurationUser User => _user ?? throw new FlowException("Configuration Registry is not initialized yet");
 		public IReadOnlyCollection<IConfigurationProject> Projects => (_projects ?? throw new FlowException("Configuration Registry is not initialized yet")).Values;
 		public IConfigurationProject? Project => GetProject(User.Active);
+		public Paths Paths => _paths ?? throw new FlowException("Configuration Registry is not initialized yet");
 
 		internal void Initialize()
 		{
-			Load();
+			_paths = new Paths(Paths.WorkingDirectory, true);
 		}
 
 		internal void Shutdown()
 		{
-			Save();
+			_paths?.Dispose();
 		}
 
-		public void Load()
+		public void Load(string root)
 		{
 			if (_pipeline != null || _user != null || _projects != null)
 			{
 				throw new FlowException("Configuration Registry is already initialized");
 			}
-
-			string root = Paths.WorkingDirectory;
 
 			_pipeline = Load<ConfigurationPipeline>(root);
 			_user = LoadOrCreate<ConfigurationUser>(root);
