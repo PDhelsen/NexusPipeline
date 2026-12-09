@@ -1,41 +1,45 @@
+using NexusLauncher.Misc;
 using System.Collections.Specialized;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace NexusLauncher.Presentation
 {
 	public partial class RunnerPanel : UserControl
 	{
+		private ScrollViewer? _scrollViewer;
+
 		public RunnerPanel()
 		{
 			InitializeComponent();
 
+			Logs.Loaded += (_, _) =>
+			{
+				_scrollViewer = Utils.FindVisualChild<ScrollViewer>(Logs);
+			};
+
 			Loaded += (_, _) =>
 			{
 				if (DataContext is RunnerModel model)
-				{
 					model.Logs.CollectionChanged += OnLogsChanged;
-				}
 			};
+
 			Unloaded += (_, _) =>
 			{
 				if (DataContext is RunnerModel model)
-				{
 					model.Logs.CollectionChanged -= OnLogsChanged;
-				}
 			};
 		}
 
 		private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
 			if (e.Action != NotifyCollectionChangedAction.Add)
-			{
 				return;
-			}
 
 			Dispatcher.BeginInvoke(() =>
 			{
-				Logs.ScrollIntoView(Logs.Items[^1]);
-			}, System.Windows.Threading.DispatcherPriority.Background);
+				_scrollViewer?.ScrollToEnd();
+			}, DispatcherPriority.Loaded);
 		}
 	}
 }
