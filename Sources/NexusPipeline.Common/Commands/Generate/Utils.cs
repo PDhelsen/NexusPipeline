@@ -1,5 +1,10 @@
 namespace NexusPipeline.Common.Commands.Generate
 {
+	public enum BuildTool
+	{
+		MSBuild, DotNet
+	}
+
 	public enum BuildConfig
 	{
 		Debug, Release, Distrib
@@ -7,11 +12,13 @@ namespace NexusPipeline.Common.Commands.Generate
 
 	public enum BuildPlatform
 	{
-		Any, Win64, Win64Editor
+		AnyCPU, Win64, Win64Editor
 	}
 
 	public static class Utils
 	{
+		public const string Separator = "_";
+
 		public const string DefaultIde = "vs2022";
 		public const string DefaultRegexCode = @"\.(h|hpp|cc|cpp|cs|xaml|xaml\.cs|py|natvis)$";
 		public const string DefaultRegexBinaries = @"\.(exe|dll|lib|deps\.json|runtimeconfig\.json)$";
@@ -19,38 +26,46 @@ namespace NexusPipeline.Common.Commands.Generate
 		public static readonly string[] BuildConfigs = Enum.GetNames(typeof(BuildConfig));
 		public static readonly string[] BuildPlatforms = Enum.GetNames(typeof(BuildPlatform));
 
-		public static string BuildName(string name, BuildConfig configuration, BuildPlatform platform)
+		public static bool Match<T>(string name, T filter) where T : struct, Enum
 		{
-			return $"{name}_{platform}_{configuration}";
+			var parts = name.Split(Separator);
+			foreach (var part in parts)
+			{
+				if (Check(part))
+				{
+					return true;
+				}
+			}
+
+			return false;
+
+			bool Check(string value) =>
+				Enum.TryParse<T>(value, false, out T result) && Enum.IsDefined(typeof(T), result) && result.Equals(filter);
 		}
 
-		public static bool MatchBuildName(string name)
+		public static string BuildName(string name, BuildPlatform platform, BuildConfig configuration)
 		{
-			var parts = name.Split('_');
+			return $"{name}{Separator}{platform}{Separator}{configuration}";
+		}
 
-			if (parts.Length is < 2 or > 3)
+		public static string PlatformName(this BuildPlatform platform)
+		{
+			if (platform == BuildPlatform.AnyCPU)
 			{
-				return false;
+				return "Any CPU";
 			}
 
-			if (string.IsNullOrWhiteSpace(parts[0]))
-			{
-				return false;
-			}
+			return platform.ToString();
+		}
 
-			if (parts.Length == 2)
+		public static string FindDependency(string root, string name, BuildPlatform platform, BuildConfig configuration)
+		{
+			var dependency = Misc.Utils.FindFolder(root, p => p == BuildName(name, platform, configuration));
+			if (string.IsNullOrEmpty(dependency) && platform == BuildPlatform.Win64Editor)
 			{
-				return Check<BuildConfig>(parts[1]);
+				dependency = Misc.Utils.FindFolder(root, p => p == BuildName(name, BuildPlatform.Win64, configuration));
 			}
-
-			return Check<BuildPlatform>(parts[1])
-				&& Check<BuildConfig>(parts[2]);
-
-			static bool Check<T>(string value) where T : struct, Enum
-			{
-				return Enum.TryParse<T>(value, false, out var result)
-					&& Enum.IsDefined(typeof(T), result);
-			}
+			return dependency;
 		}
 	}
 }

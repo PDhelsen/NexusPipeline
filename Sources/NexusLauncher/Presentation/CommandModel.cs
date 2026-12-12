@@ -87,6 +87,7 @@ namespace NexusLauncher.Presentation
 				return;
 			}
 
+			Selected = null;
 			await _runner.Run(shortcut.CommandLine);
 		}
 

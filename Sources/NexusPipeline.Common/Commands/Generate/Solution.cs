@@ -32,7 +32,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				};
 			}
 
-			var cppPath = Path.Combine(context.Paths.Scripts, "Solution", "Solution.lua");
+			var cppPath = Path.Combine(context.Paths.Configs, "Solution", "Solution.lua");
 			if (File.Exists(cppPath))
 			{
 				context.User.Programs.TryGetValue("Premake", out var premake);
@@ -53,7 +53,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				}
 			}
 
-			var csharpPath = Path.Combine(context.Paths.Scripts, "Solution", "Solution.py");
+			var csharpPath = Path.Combine(context.Paths.Configs, "Solution", "Solution.py");
 			if (File.Exists(csharpPath))
 			{
 				context.User.Programs.TryGetValue("Python", out var python);

@@ -203,12 +203,12 @@ namespace NexusPipeline.Configuration
 			Yaml.Serialize<T>(path, config);
 		}
 
-		private static string GetConfigPath<T>(T config) where T : Configuration
+		public static string GetConfigPath<T>(T config) where T : Configuration
 			=> GetConfigPath<T>(config.Root);
-		private static string GetConfigPath<T>(string root) where T : Configuration
+		public static string GetConfigPath<T>(string root) where T : Configuration
 		{
 			string name = typeof(T).Name.Substring(typeof(Configuration).Name.Length);
-			return Path.Combine(root, nameof(Paths.Configs), $"{name}.pipeline");
+			return Path.Combine(root, nameof(Paths.Configs), "Pipeline", $"{name}.pipeline");
 		}
 	}
 }

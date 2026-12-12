@@ -64,24 +64,39 @@ def add_csproj(path: pathlib.Path, path_projects: pathlib.Path, project: Project
     declaration = (f'Project("{default.CSHARP_PROJECT_TYPE}") = "{project.name}", 'f'"{project_path}", "{guid}"\nEndProject\n')
     content = content.replace("Global\n", declaration + "Global\n", 1)
 
-    mappings = []
     section = re.search(r"GlobalSection\(SolutionConfigurationPlatforms\).*?\n(.*?)\n\s*EndGlobalSection", content, re.DOTALL)
-    marker = "GlobalSection(ProjectConfigurationPlatforms) = postSolution\n"
-    configurations = re.findall(r"^\s*(.+?)\s*=", section.group(1), re.MULTILINE)
-    for config in configurations:
-        name = config.split("|")[0].strip()
-        mappings.append(f"\t\t{guid}.{config}.ActiveCfg = {name}|Any CPU")
-        mappings.append(f"\t\t{guid}.{config}.Build.0 = {name}|Any CPU")
-    content = content.replace(marker, marker + "\n".join(mappings) + "\n", 1)
+    if section:
+        mappings = []
+        configurations = re.findall(r"^\s*(.+?)\s*=", section.group(1), re.MULTILINE)
+        for config in configurations:
+            name = config.split("|")[0].strip()
+            mappings.append(f"\t\t{guid}.{config}.ActiveCfg = {name}|Any CPU")
+            mappings.append(f"\t\t{guid}.{config}.Build.0 = {name}|Any CPU")
+
+        marker = "GlobalSection(ProjectConfigurationPlatforms) = postSolution\n"
+        if marker in content:
+            content = content.replace(marker, marker + "\n".join(mappings) + "\n", 1)
+        else:
+            section_text = ("\tGlobalSection(ProjectConfigurationPlatforms) = postSolution\n" + "\n".join(mappings) + "\n\tEndGlobalSection\n")
+            content = content.replace("Global\n", "Global\n" + section_text, 1)
 
     if project.folder:
-        marker = "GlobalSection(NestedProjects) = preSolution\n"
         folder = re.search(rf'^Project\("{re.escape(default.SOLUTION_FOLDER_TYPE)}"\)\s*=\s*"{re.escape(project.folder)}".*?"(\{{[^"]+\}})"', content, re.MULTILINE)
-        folder_guid = folder.group(1) if folder else "{" + str(uuid.uuid4()).upper() + "}"
-        if not folder:
+        if folder:
+            folder_guid = folder.group(1)
+        else:
+            folder_guid = "{" + str(uuid.uuid4()).upper() + "}"
             content = content.replace("Global\n", f'Project("{default.SOLUTION_FOLDER_TYPE}") = "{project.folder}", "{project.folder}", "{folder_guid}"\nEndProject\nGlobal\n', 1)
-        content = content.replace(marker, marker + f"\t\t{guid} = {folder_guid}\n", 1) if marker in content else content.replace("Global\n", f"\tGlobalSection(NestedProjects) = preSolution\n\t\t{guid} = {folder_guid}\n\tEndGlobalSection\nGlobal\n", 1)
 
+        nested = re.search(r"(\t*GlobalSection\(NestedProjects\)\s*=\s*preSolution\n)(.*?)(\t*EndGlobalSection)", content, re.DOTALL)
+        mapping = f"\t\t{guid} = {folder_guid}\n"
+
+        if nested:
+            content = content[:nested.end(2)] + mapping + content[nested.end(2):]
+        else:
+            nested_section = ("\tGlobalSection(NestedProjects) = preSolution\n" + mapping + "\tEndGlobalSection\n")
+            content = content.replace("EndGlobal", nested_section + "EndGlobal", 1)
+            
     path.write_text(content, encoding="utf-8")
 
 def add_solution_configuration(path: pathlib.Path) -> None:

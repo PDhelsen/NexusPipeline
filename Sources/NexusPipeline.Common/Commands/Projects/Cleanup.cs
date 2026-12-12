@@ -30,10 +30,17 @@ namespace NexusPipeline.Common.Commands.Projects
 			foreach (var folder in folders)
 			{
 				var target = Path.Combine(context.Paths.Root, folder);
-				context.RecordFile(target);
-				if (Directory.Exists(target))
+				try
 				{
-					Directory.Delete(target, true);
+					if (Directory.Exists(target))
+					{
+						Directory.Delete(target, true);
+						context.RecordFile(target);
+					}
+				}
+				catch
+				{
+					context.RecordMessage($"Failed to delete {target}");
 				}
 			}
 
@@ -41,10 +48,17 @@ namespace NexusPipeline.Common.Commands.Projects
 			foreach (var file in files)
 			{
 				var target = Path.Combine(context.Paths.Root, file);
-				context.RecordFile(target);
-				if (File.Exists(target))
+				try
 				{
-					File.Delete(target);
+					if (File.Exists(target))
+					{
+						File.Delete(target);
+						context.RecordFile(target);
+					}
+				}
+				catch
+				{
+					context.RecordMessage($"Failed to delete {target}");
 				}
 			}
 
@@ -54,10 +68,17 @@ namespace NexusPipeline.Common.Commands.Projects
 				var extension = Path.GetExtension(target);
 				if (extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
 				{
-					context.RecordFile(target);
-					if (File.Exists(target))
+					try
 					{
-						File.Delete(target);
+						if (File.Exists(target))
+						{
+							File.Delete(target);
+							context.RecordFile(target);
+						}
+					}
+					catch
+					{
+						context.RecordMessage($"Failed to delete {extension}");
 					}
 				}
 			}

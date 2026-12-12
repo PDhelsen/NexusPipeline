@@ -13,7 +13,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			{ ".editorconfig", ".editorconfig" },
 			{ ".gitignore", ".gitignore" },
 			{ "README.md", "README.md" },
-			{ "Project.pipeline", "Configs/Project.pipeline" },
+			{ "Project.pipeline", "Configs/Pipeline/Project.pipeline" },
 		};
 
 		private readonly IConfigurations _configurations;
@@ -43,6 +43,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			{
 				var source = Path.Combine(template, file);
 				var destination = Path.Combine(paths.Root, target);
+				Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
 				File.Copy(source, destination);
 			}
 

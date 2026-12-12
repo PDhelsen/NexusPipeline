@@ -12,7 +12,7 @@ namespace NexusPipeline.Common.Commands.Generate
 		[CommandArgument] public string Extensions { get; init; } = Projects.Utils.DefaultCleanupExtensions;
 		[CommandArgument] public string Ide { get; init; } = Utils.DefaultIde;
 		[CommandArgument] public BuildConfig Configuration { get; init; } = BuildConfig.Release;
-		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.Any;
+		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.AnyCPU;
 		[CommandArgument] public bool Deploy { get; init; } = false;
 
 	}

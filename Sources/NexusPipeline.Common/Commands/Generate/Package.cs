@@ -29,15 +29,23 @@ namespace NexusPipeline.Common.Commands.Generate
 				Misc.Utils.CopyDirectory(context.Paths.Libraries, package.Libraries, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
 				Misc.Utils.CopyDirectory(context.Paths.Resources, package.Resources, cancel: context.GetCancellable()),
 				Misc.Utils.CopyDirectory(context.Paths.Scripts, package.Scripts, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
-				Misc.Utils.CopyDirectory(Path.Combine(context.Paths.Builds, "binaries"), package.Builds, cancel: context.GetCancellable())
+				Misc.Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode))
 			);
+
+			await PackageBinaries(Path.Combine(context.Paths.Builds, "binaries"), package.Root, context.GetCancellable());
 
 			return new DefaultResult
 			{
 				Status = Status.Succeeded,
 				ExitCode = ExitCode.Success
 			};
+		}
+
+		protected virtual Task PackageBinaries(string binaries, string root, CancellationToken cancel)
+		{
+			return Misc.Utils.CopyDirectoryContent(binaries, root, cancel: cancel,
+				filterDirectory: p => Utils.Match(Path.GetFileName(p), BuildConfig.Distrib),
+				filterFile: p => !Regex.IsMatch(Path.GetFileName(p), Utils.DefaultRegexBinaries));
 		}
 	}
 }
