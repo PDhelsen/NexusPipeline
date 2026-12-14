@@ -11,11 +11,12 @@ BUILD_PROPS = """<Project>
     <Nullable>enable</Nullable>
     <Configurations>Debug;Release;Distrib</Configurations>
     <Platforms>AnyCPU</Platforms>
-    <OutputPath>$(NexusRoot)\\builds\\binaries\\$(MSBuildProjectName)_$(Configuration)\\</OutputPath>
-    <BaseIntermediateOutputPath>$(NexusRoot)\\builds\\intermediates\\$(MSBuildProjectName)_$(Configuration)\\</BaseIntermediateOutputPath>
+    <OutputPath>$(NexusRoot)\\builds\\binaries\\$(MSBuildProjectName)_$(Platform)_$(Configuration)\\</OutputPath>
+    <BaseIntermediateOutputPath>$(NexusRoot)\\builds\\intermediates\\$(MSBuildProjectName)_$(Platform)_$(Configuration)\\</BaseIntermediateOutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <RunWorkingDirectory>$(NexusRoot)</RunWorkingDirectory>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(Configuration)' == 'Debug'">
@@ -40,6 +41,6 @@ BUILD_PROPS = """<Project>
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="Build" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <Exec Command="$(NexusRoot)\\Scripts\\Build\\Steps\\PostBuild.bat $(MSBuildProjectName)_$(Configuration) $(TargetFileName)" />
+    <Exec Command="nexuscli.exe generate.postbuild -name $(MSBuildProjectName) -platform $(Platform) -configuration $(Configuration)" />
   </Target>
 </Project>"""

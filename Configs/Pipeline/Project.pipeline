@@ -1,2 +1,8 @@
 dll: builds/artifacts/NexusPipeline.Extension.dll
-shortcuts: {}
+shortcuts:
+  Open: process.open
+  Cleanup: project.cleanup
+  Solution: generate.solution
+  Build: generate.build -tool DotNet -platform AnyCPU -configuration Release
+  Launcher: process.run -target NexusLauncher.exe -nowindow false -redirectoutput false -wait false
+  Cli: process.run -target NexusCLI.exe -nowindow false -redirectoutput false -wait false
