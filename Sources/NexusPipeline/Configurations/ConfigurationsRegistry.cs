@@ -17,6 +17,7 @@ namespace NexusPipeline.Configuration
 		public void RemoveProject(string path);
 		public IConfigurationProject? GetProject(string path);
 		public void SetActiveProject(string path, bool force = false);
+		public bool IsTrackedProject(string path);
 
 		public void Save();
 	}
@@ -39,7 +40,7 @@ namespace NexusPipeline.Configuration
 
 		internal void Initialize()
 		{
-			_paths = new Paths(Paths.WorkingDirectory, true);
+			_paths = new Paths(Paths.InstallDirectory, true);
 		}
 
 		internal void Shutdown()
@@ -87,7 +88,8 @@ namespace NexusPipeline.Configuration
 				throw new FlowException("Configuration Registry is not initialized yet");
 			}
 
-			if (_projects.ContainsKey(path))
+			path = Paths.Sanitize(path);
+			if (IsTrackedProject(path))
 			{
 				return;
 			}
@@ -109,7 +111,8 @@ namespace NexusPipeline.Configuration
 				throw new FlowException("Configuration Registry is not initialized yet");
 			}
 
-			if (!_projects.ContainsKey(path))
+			path = Paths.Sanitize(path);
+			if (!IsTrackedProject(path))
 			{
 				return;
 			}
@@ -133,6 +136,7 @@ namespace NexusPipeline.Configuration
 				throw new FlowException("Configuration Registry is not initialized yet");
 			}
 
+			path = Paths.Sanitize(path);
 			return _projects.TryGetValue(path, out var project) ? project : null;
 		}
 
@@ -143,6 +147,12 @@ namespace NexusPipeline.Configuration
 				throw new FlowException("Configuration Registry is not initialized yet");
 			}
 
+			path = Paths.Sanitize(path);
+			if (!string.IsNullOrEmpty(path) && !IsTrackedProject(path))
+			{
+				throw new ArgumentException($"Untracked project {path}");
+			}
+
 			if (path == _user.active && !force)
 			{
 				return;
@@ -151,6 +161,17 @@ namespace NexusPipeline.Configuration
 			_user.active = path;
 
 			OnProjectChanged?.Invoke(Project);
+		}
+
+		public bool IsTrackedProject(string path)
+		{
+			if (_pipeline == null || _user == null || _projects == null)
+			{
+				throw new FlowException("Configuration Registry is not initialized yet");
+			}
+
+			path = Paths.Sanitize(path);
+			return _projects.ContainsKey(path);
 		}
 
 		private static T Create<T>(string root) where T : Configuration

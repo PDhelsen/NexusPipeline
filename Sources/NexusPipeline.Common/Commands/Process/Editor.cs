@@ -22,7 +22,7 @@ namespace NexusPipeline.Common.Commands.Process
 
 		protected override async Task<DefaultResult> Execute(ExecutorContext context, EngineArgs? args)
 		{
-			var engine = Path.Combine(context.Pipeline.Installs, "Engine");
+			var engine = Path.Combine(context.Pipeline.Installs, "NexusEngine", "NexusEditor.exe");
 			if (args == null || !Path.Exists(engine))
 			{
 				context.RecordMessage("Invalid editor arguments or the engine install is not found");

@@ -40,7 +40,7 @@ namespace NexusPipeline.Common.Commands.Generate
 			ProcessInfo info = new ProcessInfo
 			{
 				Command = program,
-				Arguments = GenereBuildCommand(context, args),
+				Arguments = GenereRestoreCommand(context, args),
 				NoWindow = true,
 				RedirectOutput = true,
 				Wait = true,
@@ -48,6 +48,28 @@ namespace NexusPipeline.Common.Commands.Generate
 
 			var exitCode = await _process.Execute(info, context);
 			var status = exitCode.GetRelatedStatus();
+
+			if (status != Status.Succeeded)
+			{
+				return new DefaultResult
+				{
+					Status = status,
+					ExitCode = exitCode
+				};
+			}
+
+			info = new ProcessInfo
+			{
+				Command = program,
+				Arguments = GenereBuildCommand(context, args),
+				NoWindow = true,
+				RedirectOutput = true,
+				Wait = true,
+			};
+
+			exitCode = await _process.Execute(info, context);
+			status = exitCode.GetRelatedStatus();
+
 			_configurations.SetActiveProject(context.Project.Root, true); // Force reload extension dll
 
 			return new DefaultResult
@@ -57,15 +79,29 @@ namespace NexusPipeline.Common.Commands.Generate
 			};
 		}
 
+		private string GenereRestoreCommand(ExecutorContext context, BuildArgs args)
+		{
+			switch (args.Tool)
+			{
+				case BuildTool.MSBuild:
+					return $"\"{Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")}\" /t:Restore /p:Platform=\"{args.Platform.PlatformName()}\" /p:Configuration=\"{args.Configuration}\"";
+
+				case BuildTool.DotNet:
+					return $"restore \"{Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")}\" -p:Platform=\"{args.Platform.PlatformName()}\" -p:Configuration=\"{args.Configuration}\"";
+			}
+
+			return string.Empty;
+		}
+
 		private string GenereBuildCommand(ExecutorContext context, BuildArgs args)
 		{
 			switch (args.Tool)
 			{
 				case BuildTool.MSBuild:
-					return $"{Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")} /p:Platform=\"{args.Platform.PlatformName()}\" /p:Configuration={args.Configuration}";
+					return $"\"{Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")}\" /t:Build /p:Platform=\"{args.Platform.PlatformName()}\" /p:Configuration=\"{args.Configuration}\"";
 
 				case BuildTool.DotNet:
-					return $"build {Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")} -p:Platform=\"{args.Platform.PlatformName()}\" -p:Configuration=\"{args.Configuration}\"";
+					return $"build \"{Path.Combine(context.Paths.Root, $"{context.Project!.Name}.sln")}\" -p:Platform=\"{args.Platform.PlatformName()}\" -p:Configuration=\"{args.Configuration}\"";
 			}
 
 			return string.Empty;

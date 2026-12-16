@@ -2,7 +2,6 @@ using NexusPipeline.Commands;
 using NexusPipeline.Execution;
 using NexusPipeline.Misc;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 
 namespace NexusPipeline.Common.Commands.Generate
 {
@@ -34,23 +33,7 @@ namespace NexusPipeline.Common.Commands.Generate
 			var artifacts = Path.Combine(context.Paths.Builds, "artifacts");
 			await Misc.Utils.CopyDirectory(binaries, artifacts, filter: p => Regex.IsMatch(p, args.Filters), cancel: context.GetCancellable());
 
-			bool missing = false;
-			var dependencies = Parser.ParseCommandArgArray(args.Dependencies);
-			foreach (var dependency in dependencies)
-			{
-				var install = Path.Combine(context.Pipeline.Installs, dependency, "Builds");
-				var dep = Utils.FindDependency(install, dependency, args.Platform, args.Configuration);
-
-				if (!string.IsNullOrEmpty(dep))
-				{
-					await Misc.Utils.CopyDirectory(dep, artifacts, filter: p => Regex.IsMatch(p, args.Filters), cancel: context.GetCancellable());
-				}
-				else
-				{
-					context.RecordMessage($"Failed to resolve {dependency}");
-					missing = true;
-				}
-			}
+			bool missing = await Utils.ResolveDependencies(artifacts, context.Pipeline.Installs, args.Dependencies, args.Platform, args.Configuration, context.GetCancellable());
 
 			return new DefaultResult
 			{

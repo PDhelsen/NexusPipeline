@@ -5,10 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace NexusPipeline.Common.Commands.Generate
 {
-	[Command("generate.package")]
-	public class Package : Command<DefaultResult, EmptyArgs>
+	public class PackageArgs : CommandArgs
 	{
-		protected async override Task<DefaultResult> Execute(ExecutorContext context, EmptyArgs? args)
+		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.Win64;
+		[CommandArgument] public BuildConfig Configuration { get; init; } = BuildConfig.Distrib;
+	}
+
+	[Command("generate.package")]
+	public class Package : Command<DefaultResult, PackageArgs>
+	{
+		protected async override Task<DefaultResult> Execute(ExecutorContext context, PackageArgs? args)
 		{
 			if (args == null || context.Project == null)
 			{
@@ -23,16 +29,8 @@ namespace NexusPipeline.Common.Commands.Generate
 			var package = new Paths(Path.Combine(context.Paths.Builds, "package"));
 			package.Create(true, false);
 
-			await Task.WhenAll(
-				Misc.Utils.CopyDirectory(context.Paths.Assets, package.Assets, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(context.Paths.Configs, package.Configs, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(context.Paths.Libraries, package.Libraries, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
-				Misc.Utils.CopyDirectory(context.Paths.Resources, package.Resources, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(context.Paths.Scripts, package.Scripts, cancel: context.GetCancellable()),
-				Misc.Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancel: context.GetCancellable(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode))
-			);
-
-			await PackageBinaries(Path.Combine(context.Paths.Builds, "binaries"), package.Root, context.GetCancellable());
+			await PackageProject(context.Paths, package, context.GetCancellable());
+			await PackageBinaries(context.Paths, package, context.GetCancellable(), context.Project.Name, args.Platform, args.Configuration);
 
 			return new DefaultResult
 			{
@@ -41,11 +39,26 @@ namespace NexusPipeline.Common.Commands.Generate
 			};
 		}
 
-		protected virtual Task PackageBinaries(string binaries, string root, CancellationToken cancel)
+		private Task PackageProject(Paths project, Paths package, CancellationToken cancel)
 		{
-			return Misc.Utils.CopyDirectoryContent(binaries, root, cancel: cancel,
-				filterDirectory: p => Utils.Match(Path.GetFileName(p), BuildConfig.Distrib),
-				filterFile: p => !Regex.IsMatch(Path.GetFileName(p), Utils.DefaultRegexBinaries));
+			return Task.WhenAll(
+				Misc.Utils.CopyDirectory(project.Assets, package.Assets, cancel: cancel),
+				Misc.Utils.CopyDirectory(project.Configs, package.Configs, cancel: cancel),
+				Misc.Utils.CopyDirectory(project.Libraries, package.Libraries, cancel: cancel, filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
+				Misc.Utils.CopyDirectory(project.Resources, package.Resources, cancel: cancel),
+				Misc.Utils.CopyDirectory(project.Scripts, package.Scripts, cancel: cancel),
+				Misc.Utils.CopyDirectory(project.Sources, package.Sources, cancel: cancel, filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode))
+			);
+		}
+
+		private Task PackageBinaries(Paths project, Paths package, CancellationToken cancel, string name, BuildPlatform platform, BuildConfig config)
+		{
+			var folder = Utils.BuildName(name, platform, config);
+			var binaries = Path.Combine(project.Builds, "binaries");
+			return Misc.Utils.CopyDirectoryContent(binaries, package.Root, cancel: cancel,
+				filterDirectory: p => Path.GetFileName(p) == folder,
+				filterFile: p => Regex.IsMatch(p, Utils.DefaultRegexBinaries)
+				);
 		}
 	}
 }

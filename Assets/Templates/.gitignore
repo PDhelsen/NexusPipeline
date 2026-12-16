@@ -5,7 +5,9 @@
 **/saved/
 **/temp/
 
-**/Configs/User.pipeline
+# File
+
+Configs/Pipeline/User.pipeline
 
 # Visual Studio
 
@@ -13,11 +15,14 @@
 .vsconfig
 .vscode/
 *.sln
+*.props
 *.vcxproj
 *.vcxproj.user
 *.vcxproj.filters
+*.csproj
+*.csproj.user
 
-# CPP
+# C++
 
 *.slo
 *.lo
@@ -26,5 +31,6 @@
 *.gch
 *.pch
 
-# C#
+# Python
 
+__pycache__/

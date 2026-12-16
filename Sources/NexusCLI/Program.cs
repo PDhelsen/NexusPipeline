@@ -10,14 +10,15 @@ namespace NexusCLI
 		private static async Task<int> Main(string[] args)
 		{
 			int exitCode = ExitCode.Success;
-			string line = Parser.Join(args);
+			string project = args.Length > 0 ? args[0] : string.Empty;
+			string line = args.Length > 1 ? Parser.Join(args[1..]) : string.Empty;
 
 			Pipeline? pipeline = null;
 			CommandLineInterface? cli = null;
 
 			try
 			{
-				pipeline = CreatePipeline();
+				pipeline = CreatePipeline(project);
 				cli = CreateCLI(pipeline);
 
 				if (!string.IsNullOrEmpty(line))
@@ -42,10 +43,15 @@ namespace NexusCLI
 			return exitCode;
 		}
 
-		private static Pipeline CreatePipeline()
+		private static Pipeline CreatePipeline(string project)
 		{
 			Pipeline pipeline = new Pipeline();
 			pipeline.Create();
+
+			if (pipeline.Configurations.IsTrackedProject(project))
+			{
+				pipeline.Configurations.SetActiveProject(project);
+			}
 
 			return pipeline;
 		}

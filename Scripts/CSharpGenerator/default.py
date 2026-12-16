@@ -41,6 +41,6 @@ BUILD_PROPS = """<Project>
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="Build" Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <Exec Command="nexuscli.exe generate.postbuild -name $(MSBuildProjectName) -platform $(Platform) -configuration $(Configuration)" />
+    <Exec Command="nexuscli.exe $(NexusRoot) generate.postbuild -name $(MSBuildProjectName) -platform $(Platform) -configuration $(Configuration)" />
   </Target>
 </Project>"""

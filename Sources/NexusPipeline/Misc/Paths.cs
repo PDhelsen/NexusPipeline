@@ -2,7 +2,7 @@ namespace NexusPipeline.Misc
 {
 	public class Paths : IDisposable
 	{
-		public static readonly string WorkingDirectory = FindWorkingRoot(AppContext.BaseDirectory);
+		public static readonly string InstallDirectory = FindRoot(AppContext.BaseDirectory);
 
 		public string Root { get; }
 		public string Assets { get; }
@@ -86,15 +86,13 @@ namespace NexusPipeline.Misc
 			}
 		}
 
-		public static string FindWorkingRoot(string path)
+		public static string FindRoot(string path)
 		{
 			DirectoryInfo? directory = new DirectoryInfo(path);
 
 			while (directory != null)
 			{
-				using var paths = new Paths(directory.FullName);
-
-				if (paths.IsValid())
+				if (IsRoot(directory.FullName))
 				{
 					return directory.FullName;
 				}
@@ -103,6 +101,27 @@ namespace NexusPipeline.Misc
 			}
 
 			throw new DirectoryNotFoundException("Failed to locate the Nexus installation directory.");
+		}
+
+		public static bool IsRoot(string path)
+		{
+			using var paths = new Paths(path);
+			return paths.IsValid();
+		}
+
+		public static string Sanitize(string path)
+		{
+			return SanitizeOs(path).Replace("\\", "/");
+		}
+
+		public static string SanitizeOs(string path)
+		{
+			if (string.IsNullOrEmpty(path))
+			{
+				return string.Empty;
+			}
+
+			return path = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 		}
 	}
 }

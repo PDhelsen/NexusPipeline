@@ -82,6 +82,7 @@
 			<ListBox Grid.Row="1"
                      ItemsSource="{Binding Commands}"
                      SelectedItem="{Binding Selected, Mode=TwoWay}"
+					 IsEnabled="{Binding IsCommandSelectionEnabled}"
 					 ScrollViewer.VerticalScrollBarVisibility="Auto"
 					 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 

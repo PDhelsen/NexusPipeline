@@ -14,6 +14,8 @@ namespace NexusPipeline.Common.Commands.Projects
 			{ ".gitignore", ".gitignore" },
 			{ "README.md", "README.md" },
 			{ "Project.pipeline", "Configs/Pipeline/Project.pipeline" },
+			{ "Solution.lua", "Configs/Solution/Solution.lua" },
+			{ "Solution.py", "Configs/Solution/Solution.py" },
 		};
 
 		private readonly IConfigurations _configurations;

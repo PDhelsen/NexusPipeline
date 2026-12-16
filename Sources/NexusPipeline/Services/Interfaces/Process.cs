@@ -84,12 +84,12 @@ namespace NexusPipeline.Services
 		{
 			var environments = Parser.ParseCommandArgDict(info.Environment);
 			environments.TryAdd(EnvironmentPipeline, context.Pipeline.Root);
-			environments.TryAdd(EnvironmentFramework, Path.Combine(context.Pipeline.Installs, "Framework"));
-			environments.TryAdd(EnvironmentEngine, Path.Combine(context.Pipeline.Installs, "Engine"));
+			environments.TryAdd(EnvironmentFramework, Path.Combine(context.Pipeline.Installs, "NexusFramework"));
+			environments.TryAdd(EnvironmentEngine, Path.Combine(context.Pipeline.Installs, "NexusEngine"));
 			environments.TryAdd(EnvironmentProject, context.Project?.Root ?? string.Empty);
 			var workingDir = !string.IsNullOrEmpty(info.WorkingDir) ? info.WorkingDir :
 				context.Project != null ? context.Project.Root :
-				Paths.WorkingDirectory;
+				Paths.InstallDirectory;
 			var arguments = !string.IsNullOrEmpty(info.Arguments) ? info.Arguments : string.Empty;
 			foreach (var (key, value) in environments)
 			{

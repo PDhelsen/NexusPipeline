@@ -83,6 +83,30 @@ namespace NexusPipeline.Common.Commands.Projects
 				}
 			}
 
+			foreach (var source in Directory.EnumerateDirectories(context.Paths.Sources))
+			{
+
+				var bin = Path.Combine(source, "bin");
+				var obj = Path.Combine(source, "obj");
+				try
+				{
+					if (Directory.Exists(bin))
+					{
+						Directory.Delete(bin, true);
+						context.RecordFile(bin);
+					}
+					if (Directory.Exists(obj))
+					{
+						Directory.Delete(obj, true);
+						context.RecordFile(obj);
+					}
+				}
+				catch
+				{
+					context.RecordMessage($"Failed to delete {bin} or {obj}");
+				}
+			}
+
 			return Task.FromResult(new ProjectResult
 			{
 				Status = Status.Succeeded,

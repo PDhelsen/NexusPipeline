@@ -11,10 +11,10 @@ namespace NexusPipeline.Common.Commands.Generate
 		[CommandArgument] public string Files { get; init; } = Projects.Utils.DefaultCleanupFiles;
 		[CommandArgument] public string Extensions { get; init; } = Projects.Utils.DefaultCleanupExtensions;
 		[CommandArgument] public string Ide { get; init; } = Utils.DefaultIde;
+		[CommandArgument] public BuildTool Tool { get; init; } = BuildTool.MSBuild;
 		[CommandArgument] public BuildConfig Configuration { get; init; } = BuildConfig.Release;
 		[CommandArgument] public BuildPlatform Platform { get; init; } = BuildPlatform.AnyCPU;
 		[CommandArgument] public bool Deploy { get; init; } = false;
-
 	}
 
 	[Command("generate.full")]
@@ -47,10 +47,10 @@ namespace NexusPipeline.Common.Commands.Generate
 			result = await _executor.Execute($"generate.solution -ide {args.Ide}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.build -configuration {args.Configuration} -platform {args.Platform}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.build -tool {args.Tool} -platform {args.Platform} -configuration {args.Configuration}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.package", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.package -platform {args.Platform} -configuration {args.Configuration}", context.GetCancellable(), context.GetToken());
 			AggregateAndPropagateResult(context, result);
 
 			if (args.Deploy)

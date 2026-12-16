@@ -9,10 +9,10 @@ namespace NexusPipeline.Common.Commands.Process
 	{
 		[CommandArgument] public string Target { get; init; } = "";
 		[CommandArgument] public string Arguments { get; init; } = "";
+		[CommandArgument] public bool Package { get; init; } = false;
 		[CommandArgument] public bool NoWindow { get; init; } = true;
 		[CommandArgument] public bool RedirectOutput { get; init; } = true;
 		[CommandArgument] public bool Wait { get; init; } = true;
-
 	}
 
 	[Command("process.run")]
@@ -37,11 +37,14 @@ namespace NexusPipeline.Common.Commands.Process
 				};
 			}
 
+			var directory = Path.Combine(context.Paths.Builds, args.Package ? "package" : "artifacts");
+			var workingDir = args.Package ? directory : context.Project.Root;
+
 			ProcessInfo info = new ProcessInfo
 			{
-				Command = Path.Combine(context.Paths.Builds, "artifacts", args.Target),
+				Command = Path.Combine(directory, args.Target),
 				Arguments = args.Arguments,
-				WorkingDir = string.Empty,
+				WorkingDir = workingDir,
 				Environment = string.Empty,
 				NoWindow = args.NoWindow,
 				RedirectOutput = args.RedirectOutput,

@@ -37,14 +37,17 @@ namespace NexusPipeline.Commands
 			_common.Clear();
 			_extension.Clear();
 
-			try
+			foreach (var file in Directory.EnumerateFiles(Folder))
 			{
-				Directory.Delete(Folder, true);
-			}
-			catch
-			{
-				// Some extension might still be loaded.
-				// Or their file is lock at least.
+				try
+				{
+					File.Delete(file);
+				}
+				catch
+				{
+					// Some extension might still be loaded.
+					// Or their file is lock at least.
+				}
 			}
 			_configurations = null!;
 		}
@@ -132,14 +135,14 @@ namespace NexusPipeline.Commands
 
 		public IEnumerable<CommandDescriptor> GetAllDescriptors()
 		{
-			foreach (var descriptor in _common)
+			foreach (var descriptor in _extension)
 			{
 				yield return descriptor;
 			}
 
-			foreach (var descriptor in _extension)
+			foreach (var descriptor in _common)
 			{
-				if (_common.Contains(descriptor))
+				if (_extension.Contains(descriptor))
 				{
 					continue;
 				}
