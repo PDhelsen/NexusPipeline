@@ -1,5 +1,4 @@
 using NexusPipeline.Misc;
-using static NexusPipeline.Misc.Parser;
 
 namespace NexusPipeline.Common.Misc
 {

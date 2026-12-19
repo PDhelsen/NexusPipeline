@@ -34,7 +34,8 @@ namespace NexusPipeline.Common.Commands.Projects
 				Arguments = Path.GetFullPath(paths.Root)
 			};
 
-			var exitCode = await _process.Execute(info, context);
+			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var exitCode = result.ExitCode;
 			if (exitCode == 1)
 			{
 				exitCode = 0; //Explorer exit 1 still works.

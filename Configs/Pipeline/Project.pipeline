@@ -3,8 +3,8 @@ shortcuts:
   Cleanup: project.cleanup
   Solution: generate.solution
   Build: generate.build -tool DotNet -platform AnyCPU -configuration Release
-  Launcher: process.run -target NexusLauncher.exe -nowindow false -redirectoutput false -wait false
-  Cli: process.run -target NexusCLI.exe -nowindow false -redirectoutput false -wait false
+  Launcher: process.run -target NexusLauncher.exe -nowindow false -wait false -redirectoutput false
+  Cli: process.run -target NexusCLI.exe -nowindow false -wait false -redirectoutput false
   Open - All: process.open -explorer true -git true -visualstudio true -vscode true
   Open - Git: process.open -git true
   Open - Solution: process.open -visualstudio true

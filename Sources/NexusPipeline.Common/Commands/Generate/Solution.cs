@@ -41,12 +41,12 @@ namespace NexusPipeline.Common.Commands.Generate
 					Command = premake!,
 					Arguments = $"{args.Ide} --file={cppPath} --verbose",
 					NoWindow = true,
-					RedirectOutput = true,
 					Wait = true,
+					RedirectOutput = true,
 				};
 
-				var exitCode = await _process.Execute(info, context);
-				var status = exitCode.GetRelatedStatus();
+				var result = await _process.Execute(info, context.Project, context.GetCancellable());
+				var status = result.ExitCode.GetRelatedStatus();
 				if (status != Status.Succeeded)
 				{
 					context.Quit();
@@ -63,12 +63,12 @@ namespace NexusPipeline.Common.Commands.Generate
 					Arguments = csharpPath,
 					Environment = $"PYTHONPATH={Path.Combine(context.Pipeline.Root, "Scripts")}",
 					NoWindow = true,
-					RedirectOutput = true,
 					Wait = true,
+					RedirectOutput = true,
 				};
 
-				var exitCode = await _process.Execute(info, context);
-				var status = exitCode.GetRelatedStatus();
+				var result = await _process.Execute(info, context.Project, context.GetCancellable());
+				var status = result.ExitCode.GetRelatedStatus();
 				if (status != Status.Succeeded)
 				{
 					context.Quit();

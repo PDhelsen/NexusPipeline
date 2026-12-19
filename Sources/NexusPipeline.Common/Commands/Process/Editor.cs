@@ -40,17 +40,17 @@ namespace NexusPipeline.Common.Commands.Process
 				WorkingDir = string.Empty,
 				Environment = string.Empty,
 				NoWindow = false,
-				RedirectOutput = false,
 				Wait = false,
+				RedirectOutput = false,
 			};
 
-			var exitCode = await _process.Execute(info, context);
-			var status = exitCode.GetRelatedStatus();
+			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var status = result.ExitCode.GetRelatedStatus();
 
 			return new DefaultResult
 			{
 				Status = status,
-				ExitCode = exitCode
+				ExitCode = result.ExitCode
 			};
 		}
 	}

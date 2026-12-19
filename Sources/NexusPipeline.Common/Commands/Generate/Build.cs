@@ -42,19 +42,19 @@ namespace NexusPipeline.Common.Commands.Generate
 				Command = program,
 				Arguments = GenereRestoreCommand(context, args),
 				NoWindow = true,
-				RedirectOutput = true,
 				Wait = true,
+				RedirectOutput = true,
 			};
 
-			var exitCode = await _process.Execute(info, context);
-			var status = exitCode.GetRelatedStatus();
+			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var status = result.ExitCode.GetRelatedStatus();
 
 			if (status != Status.Succeeded)
 			{
 				return new DefaultResult
 				{
 					Status = status,
-					ExitCode = exitCode
+					ExitCode = result.ExitCode
 				};
 			}
 
@@ -63,19 +63,19 @@ namespace NexusPipeline.Common.Commands.Generate
 				Command = program,
 				Arguments = GenereBuildCommand(context, args),
 				NoWindow = true,
-				RedirectOutput = true,
 				Wait = true,
+				RedirectOutput = true,
 			};
 
-			exitCode = await _process.Execute(info, context);
-			status = exitCode.GetRelatedStatus();
+			result = await _process.Execute(info, context.Project, context.GetCancellable());
+			status = result.ExitCode.GetRelatedStatus();
 
 			_configurations.SetActiveProject(context.Project.Root, true); // Force reload extension dll
 
 			return new DefaultResult
 			{
 				Status = status,
-				ExitCode = exitCode
+				ExitCode = result.ExitCode
 			};
 		}
 

@@ -12,8 +12,8 @@ namespace NexusPipeline.Common.Commands.Process
 		[CommandArgument] public string WorkingDir { get; init; } = "";
 		[CommandArgument] public string Environment { get; init; } = "";
 		[CommandArgument] public bool NoWindow { get; init; } = true;
-		[CommandArgument] public bool RedirectOutput { get; init; } = true;
 		[CommandArgument] public bool Wait { get; init; } = true;
+		[CommandArgument] public bool RedirectOutput { get; init; } = true;
 	}
 
 	[Command("process.terminal")]
@@ -45,17 +45,17 @@ namespace NexusPipeline.Common.Commands.Process
 				WorkingDir = args.WorkingDir,
 				Environment = args.Environment,
 				NoWindow = args.NoWindow,
-				RedirectOutput = args.RedirectOutput,
 				Wait = args.Wait,
+				RedirectOutput = args.RedirectOutput,
 			};
 
-			var exitCode = await _process.Execute(info, context);
-			var status = exitCode.GetRelatedStatus();
+			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var status = result.ExitCode.GetRelatedStatus();
 
 			return new DefaultResult
 			{
 				Status = status,
-				ExitCode = exitCode
+				ExitCode = result.ExitCode
 			};
 		}
 	}
