@@ -44,7 +44,7 @@ namespace NexusPipeline.Common.Commands.Process
 				RedirectOutput = false,
 			};
 
-			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var result = await _process.Execute(info, context.Project, context.GetCancelToken());
 			var status = result.ExitCode.GetRelatedStatus();
 
 			return new DefaultResult

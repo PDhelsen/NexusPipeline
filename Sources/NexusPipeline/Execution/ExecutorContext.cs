@@ -26,10 +26,10 @@ namespace NexusPipeline.Execution
 
 	public sealed class ExecutorContext
 	{
-		private ExecutorToken _token;
+		private ExecutorToken _executionToken;
 		private Status _status;
 		private int _exitCode;
-		private CancellationToken _cancellable;
+		private CancellationToken _cancelToken;
 		private List<string> _messages;
 		private List<string> _files;
 
@@ -38,12 +38,12 @@ namespace NexusPipeline.Execution
 		public IConfigurationProject? Project { get; }
 		public Paths Paths { get; }
 
-		internal ExecutorContext(IConfigurations configs, CancellationToken cancellable, ExecutorToken token)
+		internal ExecutorContext(IConfigurations configs, CancellationToken cancelToken, ExecutorToken executionToken)
 		{
-			_token = token;
+			_executionToken = executionToken;
 			_status = Status.NotStarted;
 			_exitCode = ExitCode.Success;
-			_cancellable = cancellable;
+			_cancelToken = cancelToken;
 			_messages = new List<string>();
 			_files = new List<string>();
 
@@ -74,19 +74,19 @@ namespace NexusPipeline.Execution
 			throw new QuitException(exitCode, message);
 		}
 
-		public void CheckCancellable()
+		public void CheckCancelToken()
 		{
-			_cancellable.ThrowIfCancellationRequested();
+			_cancelToken.ThrowIfCancellationRequested();
 		}
 
-		public CancellationToken GetCancellable()
+		public CancellationToken GetCancelToken()
 		{
-			return _cancellable;
+			return _cancelToken;
 		}
 
-		public ExecutorToken GetToken()
+		public ExecutorToken GetExecutionToken()
 		{
-			return _token;
+			return _executionToken;
 		}
 
 		public void RecordMessage(string message)

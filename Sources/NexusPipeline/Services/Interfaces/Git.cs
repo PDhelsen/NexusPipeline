@@ -11,11 +11,11 @@ namespace NexusPipeline.Services.Interfaces
 
 	public interface IGit
 	{
-		public Task<bool> Commit(IConfigurationProject? project, string? message, IEnumerable<string>? files = null, bool amend = false, CancellationToken cancellation = default);
-		public Task<bool> Reset(IConfigurationProject? project, IEnumerable<string>? files = null, CancellationToken cancellation = default);
-		public Task<bool> Status(IConfigurationProject? project, Dictionary<string, GitFileState> files, CancellationToken cancellation = default);
-		public Task<bool> Diff(IConfigurationProject? project, IEnumerable<string> files, CancellationToken cancellation = default);
-		public Task<bool> Clone(string path, string repository, CancellationToken cancellation = default);
+		public Task<bool> Commit(IConfigurationProject? project, string? message, IEnumerable<string>? files = null, bool amend = false, CancellationToken cancelToken = default);
+		public Task<bool> Reset(IConfigurationProject? project, IEnumerable<string>? files = null, CancellationToken cancelToken = default);
+		public Task<bool> Status(IConfigurationProject? project, Dictionary<string, GitFileState> files, CancellationToken cancelToken = default);
+		public Task<bool> Diff(IConfigurationProject? project, IEnumerable<string> files, CancellationToken cancelToken = default);
+		public Task<bool> Clone(string path, string repository, CancellationToken cancelToken = default);
 	}
 
 	[Service(ServiceLifetime.Singleton, typeof(IGit))]
@@ -30,7 +30,7 @@ namespace NexusPipeline.Services.Interfaces
 			_configurations = configurations;
 		}
 
-		public async Task<bool> Commit(IConfigurationProject? project, string? message, IEnumerable<string>? files = null, bool amend = false, CancellationToken cancellation = default)
+		public async Task<bool> Commit(IConfigurationProject? project, string? message, IEnumerable<string>? files = null, bool amend = false, CancellationToken cancelToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(message))
 			{
@@ -40,14 +40,14 @@ namespace NexusPipeline.Services.Interfaces
 			var selectedFiles = files?.ToArray() ?? [];
 
 			var resetArgument = "reset";
-			var reset = await Run(resetArgument, project, cancellation);
+			var reset = await Run(resetArgument, project, cancelToken);
 			if (reset.ExitCode != ExitCode.Success)
 			{
 				return false;
 			}
 
 			var addArgument = selectedFiles.Length == 0 ? "add -A" : $"add -- {string.Join(" ", selectedFiles.Select(Utils.Quote))}";
-			var add = await Run(addArgument, project, cancellation);
+			var add = await Run(addArgument, project, cancelToken);
 			if (add.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -59,7 +59,7 @@ namespace NexusPipeline.Services.Interfaces
 				commitArgument += " --amend";
 			}
 			commitArgument += $" -m {Utils.Quote(message)}";
-			var commit = await Run(commitArgument, project, cancellation);
+			var commit = await Run(commitArgument, project, cancelToken);
 			if (commit.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -68,12 +68,12 @@ namespace NexusPipeline.Services.Interfaces
 			return true;
 		}
 
-		public async Task<bool> Reset(IConfigurationProject? project, IEnumerable<string>? files = null, CancellationToken cancellation = default)
+		public async Task<bool> Reset(IConfigurationProject? project, IEnumerable<string>? files = null, CancellationToken cancelToken = default)
 		{
 			var selectedFiles = files?.ToArray() ?? [];
 
 			var resetArgument = selectedFiles.Length == 0 ? $"reset --hard HEAD" : $"restore --source=HEAD --staged --worktree -- {string.Join(" ", selectedFiles.Select(Utils.Quote))}";
-			var reset = await Run(resetArgument, project, cancellation);
+			var reset = await Run(resetArgument, project, cancelToken);
 			if (reset.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -82,7 +82,7 @@ namespace NexusPipeline.Services.Interfaces
 			return true;
 		}
 
-		public async Task<bool> Status(IConfigurationProject? project, Dictionary<string, GitFileState> files, CancellationToken cancellation = default)
+		public async Task<bool> Status(IConfigurationProject? project, Dictionary<string, GitFileState> files, CancellationToken cancelToken = default)
 		{
 			var selectedFiles = files.Keys?.ToArray() ?? [];
 
@@ -91,7 +91,7 @@ namespace NexusPipeline.Services.Interfaces
 			{
 				statusArgument += $" -- {string.Join(" ", selectedFiles.Select(Utils.Quote))}";
 			}
-			var status = await Run(statusArgument, project, cancellation);
+			var status = await Run(statusArgument, project, cancelToken);
 			if (status.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -119,7 +119,7 @@ namespace NexusPipeline.Services.Interfaces
 			return true;
 		}
 
-		public async Task<bool> Diff(IConfigurationProject? project, IEnumerable<string> files, CancellationToken cancellation = default)
+		public async Task<bool> Diff(IConfigurationProject? project, IEnumerable<string> files, CancellationToken cancelToken = default)
 		{
 			var selectedFiles = files.ToArray();
 			if (selectedFiles.Length == 0)
@@ -129,7 +129,7 @@ namespace NexusPipeline.Services.Interfaces
 
 			var diffArgument = "diff";
 			diffArgument += $" -- {string.Join(" ", selectedFiles.Select(Utils.Quote))}";
-			var diff = await Run(diffArgument, project, cancellation);
+			var diff = await Run(diffArgument, project, cancelToken);
 			if (diff.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -138,7 +138,7 @@ namespace NexusPipeline.Services.Interfaces
 			return true;
 		}
 
-		public async Task<bool> Clone(string path, string repository, CancellationToken cancellation = default)
+		public async Task<bool> Clone(string path, string repository, CancellationToken cancelToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(repository))
 			{
@@ -153,7 +153,7 @@ namespace NexusPipeline.Services.Interfaces
 			}
 
 			var cloneArgument = $"clone {Utils.Quote(repository)} {Utils.Quote(path)}";
-			var clone = await Run(cloneArgument, null, cancellation);
+			var clone = await Run(cloneArgument, null, cancelToken);
 			if (clone.ExitCode != ExitCode.Success)
 			{
 				return false;
@@ -162,7 +162,7 @@ namespace NexusPipeline.Services.Interfaces
 			return true;
 		}
 
-		private Task<ProcessResult> Run(string arguments, IConfigurationProject? project, CancellationToken cancel)
+		private Task<ProcessResult> Run(string arguments, IConfigurationProject? project, CancellationToken cancelToken)
 		{
 			if (!_configurations.User.Programs.TryGetValue("Git", out var git))
 			{
@@ -183,7 +183,7 @@ namespace NexusPipeline.Services.Interfaces
 				Accumulate = true,
 			};
 
-			return _proces.Execute(info, project, cancel);
+			return _proces.Execute(info, project, cancelToken);
 		}
 
 		private static GitFileState ParseState(string state)

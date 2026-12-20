@@ -40,22 +40,22 @@ namespace NexusPipeline.Common.Commands.Generate
 
 			if (args.Cleanup)
 			{
-				result = await _executor.Execute($"project.cleanup -folder {args.Folders} -files {args.Files} -extensions {args.Extensions}", context.GetCancellable(), context.GetToken());
+				result = await _executor.Execute($"project.cleanup -folder {args.Folders} -files {args.Files} -extensions {args.Extensions}", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 
-			result = await _executor.Execute($"generate.solution -ide {args.Ide}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.solution -ide {args.Ide}", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.build -tool {args.Tool} -platform {args.Platform} -configuration {args.Configuration}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.build -tool {args.Tool} -platform {args.Platform} -configuration {args.Configuration}", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.package -platform {args.Platform} -configuration {args.Configuration}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.package -platform {args.Platform} -configuration {args.Configuration}", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
 			if (args.Deploy)
 			{
-				result = await _executor.Execute($"project.deploy", context.GetCancellable(), context.GetToken());
+				result = await _executor.Execute($"project.deploy", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 

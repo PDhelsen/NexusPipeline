@@ -4,7 +4,7 @@ namespace NexusPipeline.Common.Misc
 {
 	public static class Utils
 	{
-		public static async Task CopyDirectory(string source, string destination, bool overwrite = true, CancellationToken cancel = default, Func<string, bool>? filter = null)
+		public static async Task CopyDirectory(string source, string destination, bool overwrite = true, CancellationToken cancelToken = default, Func<string, bool>? filter = null)
 		{
 			if (!Directory.Exists(source))
 			{
@@ -15,7 +15,7 @@ namespace NexusPipeline.Common.Misc
 
 			foreach (var path in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
 			{
-				cancel.ThrowIfCancellationRequested();
+				cancelToken.ThrowIfCancellationRequested();
 				if (filter != null && !filter(Paths.Sanitize(path)))
 				{
 					continue;
@@ -29,7 +29,7 @@ namespace NexusPipeline.Common.Misc
 
 			foreach (var path in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
 			{
-				cancel.ThrowIfCancellationRequested();
+				cancelToken.ThrowIfCancellationRequested();
 				if (filter != null && !filter(Paths.Sanitize(path)))
 				{
 					continue;
@@ -56,11 +56,11 @@ namespace NexusPipeline.Common.Misc
 					bufferSize: 81920,
 					options: FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-				await input.CopyToAsync(ouput, cancel);
+				await input.CopyToAsync(ouput, cancelToken);
 			}
 		}
 
-		public static async Task CopyDirectoryContent(string source, string destination, bool overwrite = true, CancellationToken cancel = default, Func<string, bool>? filterDirectory = null, Func<string, bool>? filterFile = null)
+		public static async Task CopyDirectoryContent(string source, string destination, bool overwrite = true, CancellationToken cancelToken = default, Func<string, bool>? filterDirectory = null, Func<string, bool>? filterFile = null)
 		{
 			foreach (var directory in Directory.EnumerateDirectories(source))
 			{
@@ -93,7 +93,7 @@ namespace NexusPipeline.Common.Misc
 						bufferSize: 81920,
 						options: FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-					await input.CopyToAsync(ouput, cancel);
+					await input.CopyToAsync(ouput, cancelToken);
 				}
 			}
 		}

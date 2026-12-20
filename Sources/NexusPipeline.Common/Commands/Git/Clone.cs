@@ -31,7 +31,7 @@ namespace NexusPipeline.Common.Commands.Git
 				};
 			}
 
-			bool result = await _git.Clone(args.Path, args.Repository, context.GetCancellable());
+			bool result = await _git.Clone(args.Path, args.Repository, context.GetCancelToken());
 
 			return new DefaultResult
 			{

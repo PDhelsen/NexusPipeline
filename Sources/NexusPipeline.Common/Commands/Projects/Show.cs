@@ -34,7 +34,7 @@ namespace NexusPipeline.Common.Commands.Projects
 				Arguments = Path.GetFullPath(paths.Root)
 			};
 
-			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var result = await _process.Execute(info, context.Project, context.GetCancelToken());
 			var exitCode = result.ExitCode;
 			if (exitCode == 1)
 			{

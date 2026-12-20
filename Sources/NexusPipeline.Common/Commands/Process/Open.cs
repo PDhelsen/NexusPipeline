@@ -33,25 +33,25 @@ namespace NexusPipeline.Common.Commands.Process
 
 			if (args.Explorer)
 			{
-				var result = await _executor.Execute($"project.show", context.GetCancellable(), context.GetToken());
+				var result = await _executor.Execute($"project.show", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 
 			if (args.Git)
 			{
-				var result = await _executor.Execute($"process.program -command GitGui -arguments \"--working-dir {context.Paths.Root}\"", context.GetCancellable(), context.GetToken());
+				var result = await _executor.Execute($"process.program -command GitGui -arguments \"--working-dir {context.Paths.Root}\"", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 
 			if (args.VSCode)
 			{
-				var result = await _executor.Execute($"process.program -command VSCode -arguments {context.Paths.Root}", context.GetCancellable(), context.GetToken());
+				var result = await _executor.Execute($"process.program -command VSCode -arguments {context.Paths.Root}", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 
 			if (args.VisualStudio)
 			{
-				var result = await _executor.Execute($"process.program -command VisualStudio  -arguments {Path.Combine(context.Paths.Root, $"{context.Project.Name}.sln")}", context.GetCancellable(), context.GetToken());
+				var result = await _executor.Execute($"process.program -command VisualStudio  -arguments {Path.Combine(context.Paths.Root, $"{context.Project.Name}.sln")}", context.GetCancelToken(), context.GetExecutionToken());
 				AggregateAndPropagateResult(context, result);
 			}
 

@@ -28,7 +28,7 @@ namespace NexusPipeline.Services
 
 	public interface IProcess
 	{
-		public Task<ProcessResult> Execute(ProcessInfo info, IConfigurationProject? project, CancellationToken cancel = default);
+		public Task<ProcessResult> Execute(ProcessInfo info, IConfigurationProject? project, CancellationToken cancelToken = default);
 	}
 
 	public abstract class Process : IProcess
@@ -47,7 +47,7 @@ namespace NexusPipeline.Services
 			_configurations = configurations;
 		}
 
-		public async Task<ProcessResult> Execute(ProcessInfo info, IConfigurationProject? project, CancellationToken cancellable = default)
+		public async Task<ProcessResult> Execute(ProcessInfo info, IConfigurationProject? project, CancellationToken cancelToken = default)
 		{
 			ProcessStartInfo start = CreateStartInfo(info, project);
 
@@ -93,7 +93,7 @@ namespace NexusPipeline.Services
 				handle.BeginErrorReadLine();
 			}
 
-			await handle.WaitForExitAsync(cancellable);
+			await handle.WaitForExitAsync(cancelToken);
 			handle.WaitForExit(); // Make sure all output has been consumed
 
 			return new ProcessResult

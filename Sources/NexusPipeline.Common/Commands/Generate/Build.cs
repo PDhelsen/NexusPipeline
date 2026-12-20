@@ -46,7 +46,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				RedirectOutput = true,
 			};
 
-			var result = await _process.Execute(info, context.Project, context.GetCancellable());
+			var result = await _process.Execute(info, context.Project, context.GetCancelToken());
 			var status = result.ExitCode.GetRelatedStatus();
 
 			if (status != Status.Succeeded)
@@ -67,7 +67,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				RedirectOutput = true,
 			};
 
-			result = await _process.Execute(info, context.Project, context.GetCancellable());
+			result = await _process.Execute(info, context.Project, context.GetCancelToken());
 			status = result.ExitCode.GetRelatedStatus();
 
 			_configurations.SetActiveProject(context.Project.Root, true); // Force reload extension dll

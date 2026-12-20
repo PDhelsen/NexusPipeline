@@ -31,9 +31,9 @@ namespace NexusPipeline.Common.Commands.Generate
 
 			var binaries = Path.Combine(context.Paths.Builds, "binaries", Utils.BuildName(args.Name, args.Platform, args.Configuration));
 			var artifacts = Path.Combine(context.Paths.Builds, "artifacts");
-			await Misc.Utils.CopyDirectory(binaries, artifacts, filter: p => Regex.IsMatch(p, args.Filters), cancel: context.GetCancellable());
+			await Misc.Utils.CopyDirectory(binaries, artifacts, filter: p => Regex.IsMatch(p, args.Filters), cancelToken: context.GetCancelToken());
 
-			bool missing = await Utils.ResolveDependencies(artifacts, context.Pipeline.Installs, args.Dependencies, args.Platform, args.Configuration, context.GetCancellable());
+			bool missing = await Utils.ResolveDependencies(artifacts, context.Pipeline.Installs, args.Dependencies, args.Platform, args.Configuration, context.GetCancelToken());
 
 			return new DefaultResult
 			{

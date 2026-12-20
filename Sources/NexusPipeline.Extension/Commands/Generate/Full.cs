@@ -26,16 +26,16 @@ namespace NexusPipeline.Extension.Commands.Generate
 
 			ExecutorResult result = null!;
 
-			result = await _executor.Execute($"project.cleanup", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"project.cleanup", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.solution", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.solution", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.build -tool {BuildTool.DotNet} -platform {BuildPlatform.AnyCPU} -configuration {BuildConfig.Distrib}", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.build -tool {BuildTool.DotNet} -platform {BuildPlatform.AnyCPU} -configuration {BuildConfig.Distrib}", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
-			result = await _executor.Execute($"generate.package", context.GetCancellable(), context.GetToken());
+			result = await _executor.Execute($"generate.package", context.GetCancelToken(), context.GetExecutionToken());
 			AggregateAndPropagateResult(context, result);
 
 			return new DefaultResult

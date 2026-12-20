@@ -34,7 +34,7 @@ namespace NexusPipeline.Common.Commands.Git
 			}
 
 			string[] files = Parser.ParseCommandArgArray(args.Files);
-			bool result = await _git.Commit(context.Project, args.Message, files, args.Amend, context.GetCancellable());
+			bool result = await _git.Commit(context.Project, args.Message, files, args.Amend, context.GetCancelToken());
 
 			return new DefaultResult
 			{

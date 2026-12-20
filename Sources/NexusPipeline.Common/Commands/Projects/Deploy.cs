@@ -30,7 +30,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			var destination = !string.IsNullOrWhiteSpace(args.Path) ?
 				args.Path :
 				Path.Combine(context.Pipeline.Installs, context.Project.Name);
-			await Misc.Utils.CopyDirectory(source, destination, cancel: context.GetCancellable());
+			await Misc.Utils.CopyDirectory(source, destination, cancelToken: context.GetCancelToken());
 
 			if (!string.IsNullOrWhiteSpace(args.AddToEnv))
 			{

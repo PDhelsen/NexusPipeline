@@ -44,7 +44,7 @@ namespace NexusPipeline.Common.Commands.Git
 				states[file] = GitFileState.Ignored;
 			}
 
-			bool result = await _git.Status(context.Project, states, context.GetCancellable());
+			bool result = await _git.Status(context.Project, states, context.GetCancelToken());
 
 			return new GitStatusResult
 			{

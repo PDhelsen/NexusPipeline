@@ -76,7 +76,7 @@ namespace NexusPipeline.Commands
 					break;
 
 				case Status.Cancelled:
-					context.CheckCancellable();
+					context.CheckCancelToken();
 					break;
 
 				case Status.Failed:

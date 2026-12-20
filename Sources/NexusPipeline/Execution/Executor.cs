@@ -9,7 +9,7 @@ namespace NexusPipeline.Execution
 	{
 		public event Action<ExecutorState, CommandDescriptor?> OnExecute;
 
-		public Task<ExecutorResult> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token);
+		public Task<ExecutorResult> Execute(string cmdline, CancellationToken cancelToken, ExecutorToken executionToken);
 	}
 
 	public sealed class Executor : IExecutor
@@ -46,7 +46,7 @@ namespace NexusPipeline.Execution
 			_commands = null!;
 		}
 
-		public async Task<ExecutorResult> Execute(string cmdline, CancellationToken cancellable, ExecutorToken token)
+		public async Task<ExecutorResult> Execute(string cmdline, CancellationToken cancelToken, ExecutorToken executionToken)
 		{
 			string[] tokens = Parser.Split(cmdline);
 			string commandlet = Parser.ExtractCommandlet(tokens);
@@ -54,7 +54,7 @@ namespace NexusPipeline.Execution
 			Dictionary<string, object?> values = Parser.ParseCommand(descriptor, tokens);
 			CommandArgs? arguments = Parser.ParseArguments(descriptor, values);
 
-			ExecutorResult result = await Execute(descriptor, arguments, cancellable, token);
+			ExecutorResult result = await Execute(descriptor, arguments, cancelToken, executionToken);
 
 			Dictionary<string, string> outputs = Parser.ParseResult(descriptor, result.Result);
 			result.SetParsedResult(outputs);
@@ -62,9 +62,9 @@ namespace NexusPipeline.Execution
 			return result;
 		}
 
-		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args, CancellationToken cancellable, ExecutorToken token)
+		private async Task<ExecutorResult> Execute(CommandDescriptor? descriptor, CommandArgs? args, CancellationToken cancelToken, ExecutorToken executionToken)
 		{
-			ExecutorContext context = new ExecutorContext(_configurations, cancellable, token);
+			ExecutorContext context = new ExecutorContext(_configurations, cancelToken, executionToken);
 			CommandResult? result = null;
 			Command? command = null;
 
@@ -72,7 +72,7 @@ namespace NexusPipeline.Execution
 
 			try
 			{
-				context.CheckCancellable();
+				context.CheckCancelToken();
 				if (descriptor == null || !descriptor.IsValid())
 				{
 					throw new CommandException("Skip execution because an invalid command was requested");

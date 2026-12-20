@@ -32,7 +32,7 @@ namespace NexusPipeline.Common.Commands.Git
 			}
 
 			string[] files = Parser.ParseCommandArgArray(args.Files);
-			bool result = await _git.Diff(context.Project, files, context.GetCancellable());
+			bool result = await _git.Diff(context.Project, files, context.GetCancelToken());
 
 			return new DefaultResult
 			{

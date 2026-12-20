@@ -66,7 +66,7 @@ namespace NexusPipeline.Common.Commands.Generate
 			return string.Empty;
 		}
 
-		public static async Task<bool> ResolveDependencies(string path, string installs, string dependencies, BuildPlatform platform, BuildConfig configuration, CancellationToken cancel)
+		public static async Task<bool> ResolveDependencies(string path, string installs, string dependencies, BuildPlatform platform, BuildConfig configuration, CancellationToken cancelToken)
 		{
 			bool missing = false;
 			foreach (var dependency in Parser.ParseCommandArgArray(dependencies))
@@ -74,7 +74,7 @@ namespace NexusPipeline.Common.Commands.Generate
 				var d = FindDependency(installs, dependency, platform, configuration);
 				if (!string.IsNullOrEmpty(d))
 				{
-					await Misc.Utils.CopyDirectory(d, path, cancel: cancel, filter: p => Regex.IsMatch(p, DefaultRegexBinaries));
+					await Misc.Utils.CopyDirectory(d, path, cancelToken: cancelToken, filter: p => Regex.IsMatch(p, DefaultRegexBinaries));
 				}
 				else
 				{
