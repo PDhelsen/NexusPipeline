@@ -29,8 +29,8 @@ namespace NexusPipeline.Common.Commands.Generate
 			var package = new Paths(Path.Combine(context.Paths.Builds, "package"));
 			package.Create(true, false);
 
-			await PackageProject(context.Paths, package, context.GetCancelToken());
-			await PackageBinaries(context.Paths, package, context.GetCancelToken(), context.Project.Name, args.Platform, args.Configuration);
+			await PackageProject(context, package);
+			await PackageBinaries(context, args, package);
 
 			return new DefaultResult
 			{
@@ -39,23 +39,23 @@ namespace NexusPipeline.Common.Commands.Generate
 			};
 		}
 
-		private Task PackageProject(Paths project, Paths package, CancellationToken cancelToken)
+		private Task PackageProject(ExecutorContext context, Paths package)
 		{
 			return Task.WhenAll(
-				Misc.Utils.CopyDirectory(project.Assets, package.Assets, cancelToken: cancelToken),
-				Misc.Utils.CopyDirectory(project.Configs, package.Configs, cancelToken: cancelToken),
-				Misc.Utils.CopyDirectory(project.Libraries, package.Libraries, cancelToken: cancelToken, filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
-				Misc.Utils.CopyDirectory(project.Resources, package.Resources, cancelToken: cancelToken),
-				Misc.Utils.CopyDirectory(project.Scripts, package.Scripts, cancelToken: cancelToken),
-				Misc.Utils.CopyDirectory(project.Sources, package.Sources, cancelToken: cancelToken, filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode))
+				Misc.Utils.CopyDirectory(context.Paths.Assets, package.Assets, cancelToken: context.GetCancelToken()),
+				Misc.Utils.CopyDirectory(context.Paths.Configs, package.Configs, cancelToken: context.GetCancelToken()),
+				Misc.Utils.CopyDirectory(context.Paths.Libraries, package.Libraries, cancelToken: context.GetCancelToken(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode)),
+				Misc.Utils.CopyDirectory(context.Paths.Resources, package.Resources, cancelToken: context.GetCancelToken()),
+				Misc.Utils.CopyDirectory(context.Paths.Scripts, package.Scripts, cancelToken: context.GetCancelToken()),
+				Misc.Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancelToken: context.GetCancelToken(), filter: p => Regex.IsMatch(p, Utils.DefaultRegexCode))
 			);
 		}
 
-		private Task PackageBinaries(Paths project, Paths package, CancellationToken cancelToken, string name, BuildPlatform platform, BuildConfig config)
+		private Task PackageBinaries(ExecutorContext context, PackageArgs args, Paths package)
 		{
-			var folder = Utils.BuildName(name, platform, config);
-			var binaries = Path.Combine(project.Builds, "binaries");
-			return Misc.Utils.CopyDirectoryContent(binaries, package.Root, cancelToken: cancelToken,
+			var folder = Utils.BuildName(context.Project!.Name, args.Platform, args.Configuration);
+			var binaries = Path.Combine(context.Paths.Builds, "binaries");
+			return Misc.Utils.CopyDirectoryContent(binaries, package.Root, cancelToken: context.GetCancelToken(),
 				filterDirectory: p => Path.GetFileName(p) == folder,
 				filterFile: p => Regex.IsMatch(p, Utils.DefaultRegexBinaries)
 				);

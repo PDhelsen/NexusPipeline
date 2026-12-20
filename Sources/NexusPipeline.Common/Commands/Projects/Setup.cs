@@ -49,10 +49,10 @@ namespace NexusPipeline.Common.Commands.Projects
 			{
 				if (args.CloneNexusProject)
 				{
-					await Clone(Path.Combine(args.Projects, "NexusFramework"), "https://github.com/PDhelsen/NexusFramework.git", context.GetCancelToken(), context.GetExecutionToken());
-					await Clone(Path.Combine(args.Projects, "NexusEngine"), "https://github.com/PDhelsen/NexusEngine.git", context.GetCancelToken(), context.GetExecutionToken());
-					await Clone(Path.Combine(args.Projects, "NexusSandbox"), "https://github.com/PDhelsen/NexusSandbox.git", context.GetCancelToken(), context.GetExecutionToken());
-					await Clone(Path.Combine(args.Projects, "NexusPipeline"), "https://github.com/PDhelsen/NexusPipeline.git", context.GetCancelToken(), context.GetExecutionToken());
+					await Clone(context, Path.Combine(args.Projects, "NexusFramework"), "https://github.com/PDhelsen/NexusFramework.git");
+					await Clone(context, Path.Combine(args.Projects, "NexusEngine"), "https://github.com/PDhelsen/NexusEngine.git");
+					await Clone(context, Path.Combine(args.Projects, "NexusSandbox"), "https://github.com/PDhelsen/NexusSandbox.git");
+					await Clone(context, Path.Combine(args.Projects, "NexusPipeline"), "https://github.com/PDhelsen/NexusPipeline.git");
 				}
 
 				foreach (var project in Directory.EnumerateDirectories(args.Projects))
@@ -65,13 +65,13 @@ namespace NexusPipeline.Common.Commands.Projects
 			if (user != null)
 			{
 				_installs = context.Pipeline.Installs;
-				_paths = GatherSearchPaths(_installs);
+				_paths = GatherSearchPaths(context);
 
-				await Find(user, nameof(SetupArgs.Git), args.Git, FindGit, context.GetCancelToken());
-				await Find(user, nameof(SetupArgs.DotNet), args.DotNet, FindDotNet, context.GetCancelToken());
-				await Find(user, nameof(SetupArgs.MSBuild), args.MSBuild, FindMSBuild, context.GetCancelToken());
-				await Find(user, nameof(SetupArgs.Premake), args.Premake,FindPremake, context.GetCancelToken());
-				await Find(user, nameof(SetupArgs.Python), args.Python, FindPython, context.GetCancelToken());
+				await Find(context, nameof(SetupArgs.Git), args.Git, FindGit);
+				await Find(context, nameof(SetupArgs.DotNet), args.DotNet, FindDotNet);
+				await Find(context, nameof(SetupArgs.MSBuild), args.MSBuild, FindMSBuild);
+				await Find(context, nameof(SetupArgs.Premake), args.Premake,FindPremake);
+				await Find(context, nameof(SetupArgs.Python), args.Python, FindPython);
 			}
 
 			_configurations.Save();
@@ -83,11 +83,11 @@ namespace NexusPipeline.Common.Commands.Projects
 			};
 		}
 
-		private Task<string> FindGit(CancellationToken cancelToken)
+		private Task<string> FindGit(ExecutorContext context)
 		{
 			foreach (var p in _paths)
 			{
-				cancelToken.ThrowIfCancellationRequested();
+				context.CheckCancelToken();
 
 				var path = Path.Combine(p, "Git", "cmd", "git.exe");
 				if (File.Exists(path))
@@ -99,11 +99,11 @@ namespace NexusPipeline.Common.Commands.Projects
 			return Task.FromResult(string.Empty);
 		}
 
-		private Task<string> FindDotNet(CancellationToken cancelToken)
+		private Task<string> FindDotNet(ExecutorContext context)
 		{
 			foreach (var p in _paths)
 			{
-				cancelToken.ThrowIfCancellationRequested();
+				context.CheckCancelToken();
 
 				var path = Path.Combine(p, "dotnet", "dotnet.exe");
 				if (File.Exists(path))
@@ -115,11 +115,11 @@ namespace NexusPipeline.Common.Commands.Projects
 			return Task.FromResult(string.Empty);
 		}
 
-		private Task<string> FindMSBuild(CancellationToken cancelToken)
+		private Task<string> FindMSBuild(ExecutorContext context)
 		{
 			foreach (var p in _paths)
 			{
-				cancelToken.ThrowIfCancellationRequested();
+				context.CheckCancelToken();
 
 				var path = Path.Combine(p, "Microsoft Visual Studio");
 				if (!Directory.Exists(path))
@@ -143,11 +143,11 @@ namespace NexusPipeline.Common.Commands.Projects
 			return Task.FromResult(string.Empty);
 		}
 
-		private Task<string> FindPython(CancellationToken cancelToken)
+		private Task<string> FindPython(ExecutorContext context)
 		{
 			foreach (var p in _paths)
 			{
-				cancelToken.ThrowIfCancellationRequested();
+				context.CheckCancelToken();
 
 				var subfolder = Path.Combine(p, "Python");
 				subfolder = Directory.Exists(subfolder) ? subfolder : p;
@@ -165,23 +165,23 @@ namespace NexusPipeline.Common.Commands.Projects
 			return Task.FromResult(string.Empty);
 		}
 
-		private Task<string> FindPremake(CancellationToken cancelToken)
+		private Task<string> FindPremake(ExecutorContext context)
 		{
-			return Download("https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-windows.zip",
+			return Download(context,
+				"https://github.com/premake/premake-core/releases/download/v5.0.0/premake-5.0.0-windows.zip",
 				Path.Combine(_installs, "Premake"),
 				"premake.zip",
-				"premake5.exe",
-				cancelToken);
+				"premake5.exe");
 		}
 
 		#region Utils
 
-		public Task<ExecutorResult> Clone(string path, string repository, CancellationToken cancelToken, ExecutorToken executionToken)
+		public Task<ExecutorResult> Clone(ExecutorContext context, string path, string repository)
 		{
-			return _executor.Execute($"git.clone -path {path} -repository {repository}", cancelToken, executionToken);
+			return _executor.Execute($"git.clone -path {path} -repository {repository}", context.GetCancelToken(), context.GetExecutionToken());
 		}
 
-		private IReadOnlyCollection<string> GatherSearchPaths(params string[] additionalPaths)
+		private IReadOnlyCollection<string> GatherSearchPaths(ExecutorContext context)
 		{
 			List<string> paths = new List<string>();
 
@@ -212,20 +212,22 @@ namespace NexusPipeline.Common.Commands.Projects
 			{
 				paths.Add(path);
 			}
-
-			foreach (var add in additionalPaths)
+			path = context.Pipeline.Installs;
+			if (Directory.Exists(path))
 			{
-				if (Directory.Exists(add))
-				{
-					paths.Add(add);
-				}
+				paths.Add(path);
 			}
 
 			return paths;
 		}
 
-		private async Task Find(ConfigurationUser config, string key, string path, Func<CancellationToken, Task<string>> fallback, CancellationToken cancelToken)
+		private async Task Find(ExecutorContext context, string key, string path, Func<ExecutorContext, Task<string>> fallback)
 		{
+			if (context.User is not ConfigurationUser config)
+			{
+				return;
+			}
+
 			if (config.programs.TryGetValue(key, out var stored) && File.Exists(stored))
 			{
 				return;
@@ -237,7 +239,7 @@ namespace NexusPipeline.Common.Commands.Projects
 				return;
 			}
 
-			var found = await fallback(cancelToken);
+			var found = await fallback(context);
 			if (!string.IsNullOrEmpty(found))
 			{
 				config.programs[key] = found;
@@ -245,7 +247,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			}
 		}
 
-		private async Task<string> Download(string url, string folderPath, string archiveName, string executableName, CancellationToken cancellationToken)
+		private async Task<string> Download(ExecutorContext context, string url, string folderPath, string archiveName, string executableName)
 		{
 			Directory.CreateDirectory(folderPath);
 			string archivePath = Path.Combine(folderPath, archiveName);
@@ -254,12 +256,12 @@ namespace NexusPipeline.Common.Commands.Projects
 			try
 			{
 				using var client = new HttpClient();
-				using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+				using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, context.GetCancelToken());
 
 				response.EnsureSuccessStatusCode();
 				await using (var file = File.Create(archivePath))
 				{
-					await response.Content.CopyToAsync(file, cancellationToken);
+					await response.Content.CopyToAsync(file, context.GetCancelToken());
 				}
 
 				using var archive = ZipFile.OpenRead(archivePath);
@@ -273,7 +275,7 @@ namespace NexusPipeline.Common.Commands.Projects
 				{
 					await using (var output = File.Create(executablePath))
 					{
-						await input.CopyToAsync(output, cancellationToken);
+						await input.CopyToAsync(output, context.GetCancelToken());
 					}
 				}
 
