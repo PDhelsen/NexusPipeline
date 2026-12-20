@@ -53,6 +53,11 @@ namespace NexusPipeline.Common.Commands.Generate
 			foreach (var install in Directory.EnumerateDirectories(installs))
 			{
 				var binaries = Path.Combine(install, "builds");
+				if (!Directory.Exists(binaries))
+				{
+					continue;
+				}
+
 				foreach (var folder in folders)
 				{
 					var path = Misc.Utils.FindFolder(binaries, p => Path.GetFileNameWithoutExtension(p) == folder);

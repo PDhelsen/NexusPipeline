@@ -152,7 +152,7 @@ namespace NexusPipeline.Services.Interfaces
 
 			}
 
-			var cloneArgument = $"clone {Utils.Quote(repository)} {Utils.Quote(path)}";
+			var cloneArgument = $"clone --recurse-submodules {Utils.Quote(repository)} {Utils.Quote(path)}";
 			var clone = await Run(cloneArgument, null, cancelToken);
 			if (clone.ExitCode != ExitCode.Success)
 			{

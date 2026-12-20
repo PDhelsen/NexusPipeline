@@ -29,10 +29,10 @@ namespace NexusPipeline.Extension.Commands.Generate
 			var package = new Paths(Path.Combine(context.Paths.Builds, "package"));
 			package.Create(true, false);
 
-			await PackageProject(context.Paths, package, context.GetCancelToken());
-			await PackageBinaries(context.Paths, package, context.GetCancelToken());
+			await PackageProject(context, package);
+			await PackageBinaries(context, package);
 
-			await PatchConfigs(package, context.GetCancelToken());
+			await PatchConfigs(context, package);
 
 			return new DefaultResult
 			{
@@ -41,28 +41,28 @@ namespace NexusPipeline.Extension.Commands.Generate
 			};
 		}
 
-		private Task PackageProject(Paths project, Paths package, CancellationToken cancelToken)
+		private Task PackageProject(ExecutorContext context, Paths package)
 		{
 			return Task.WhenAll(
-				Utils.CopyDirectory(project.Assets, package.Assets, cancelToken: cancelToken),
-				Utils.CopyDirectory(project.Configs, package.Configs, cancelToken: cancelToken),
-				Utils.CopyDirectory(project.Libraries, package.Libraries, cancelToken: cancelToken, filter: p => Regex.IsMatch(p, GenerateUtils.DefaultRegexCode)),
-				Utils.CopyDirectory(project.Resources, package.Resources, cancelToken: cancelToken),
-				Utils.CopyDirectory(project.Scripts, package.Scripts, cancelToken: cancelToken),
-				Utils.CopyDirectory(project.Sources, package.Sources, cancelToken: cancelToken, filter: p => Regex.IsMatch(p, GenerateUtils.DefaultRegexCode))
+				Utils.CopyDirectory(context.Paths.Assets, package.Assets, cancelToken: context.GetCancelToken()),
+				Utils.CopyDirectory(context.Paths.Configs, package.Configs, cancelToken: context.GetCancelToken()),
+				Utils.CopyDirectory(context.Paths.Libraries, package.Libraries, cancelToken: context.GetCancelToken(), filter: p => Regex.IsMatch(p, GenerateUtils.DefaultRegexCode)),
+				Utils.CopyDirectory(context.Paths.Resources, package.Resources, cancelToken: context.GetCancelToken()),
+				Utils.CopyDirectory(context.Paths.Scripts, package.Scripts, cancelToken: context.GetCancelToken()),
+				Utils.CopyDirectory(context.Paths.Sources, package.Sources, cancelToken: context.GetCancelToken(), filter: p => Regex.IsMatch(p, GenerateUtils.DefaultRegexCode))
 			);
 		}
 
-		private Task PackageBinaries(Paths project, Paths package, CancellationToken cancelToken)
+		private Task PackageBinaries(ExecutorContext context, Paths package)
 		{
-			var binaries = Path.Combine(project.Builds, "binaries");
-			return Utils.CopyDirectoryContent(binaries, package.Root, cancelToken: cancelToken,
+			var binaries = Path.Combine(context.Paths.Builds, "binaries");
+			return Utils.CopyDirectoryContent(binaries, package.Root, cancelToken: context.GetCancelToken(),
 				filterDirectory: p => Regex.IsMatch(Path.GetFileName(p), BinariesRegex),
 				filterFile: p => Regex.IsMatch(p, GenerateUtils.DefaultRegexBinaries)
 				);
 		}
 
-		private async Task PatchConfigs(Paths package, CancellationToken cancelToken)
+		private async Task PatchConfigs(ExecutorContext context, Paths package)
 		{
 			Directory.Delete(Path.Combine(package.Configs, "Solution"), true);
 
@@ -70,9 +70,9 @@ namespace NexusPipeline.Extension.Commands.Generate
 			File.Delete(ConfigurationsRegistry.GetConfigPath<ConfigurationProject>(package.Root));
 
 			var pipelinePath = ConfigurationsRegistry.GetConfigPath<ConfigurationPipeline>(package.Root);
-			var pipelineConfig = await File.ReadAllTextAsync(pipelinePath, cancelToken);
+			var pipelineConfig = await File.ReadAllTextAsync(pipelinePath, context.GetCancelToken());
 			pipelineConfig = pipelineConfig.Replace("builds/artifacts/", "");
-			await File.WriteAllTextAsync(pipelinePath, pipelineConfig, cancelToken);
+			await File.WriteAllTextAsync(pipelinePath, pipelineConfig, context.GetCancelToken());
 		}
 	}
 }
