@@ -50,7 +50,8 @@
 		<ListBox Grid.Row="1"
                  ItemsSource="{Binding Projects}"
                  SelectedItem="{Binding Selected, Mode=TwoWay}"
-				 IsEnabled="{Binding IsSelectionEnabled}"
+				 IsHitTestVisible="{Binding NotRunning}"
+				 Focusable="{Binding NotRunning}"
 				 Margin="10">
 
 			<ListBox.ItemTemplate>

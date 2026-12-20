@@ -82,7 +82,7 @@
 			<ListBox Grid.Row="1"
                      ItemsSource="{Binding Commands}"
                      SelectedItem="{Binding Selected, Mode=TwoWay}"
-					 IsEnabled="{Binding IsSelectionEnabled}"
+					 IsEnabled="{Binding NotRunning}"
 					 ScrollViewer.VerticalScrollBarVisibility="Auto"
 					 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 

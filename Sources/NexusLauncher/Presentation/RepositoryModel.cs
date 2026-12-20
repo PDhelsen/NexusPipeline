@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NexusLauncher.Misc;
 using NexusPipeline.Configuration;
 using NexusPipeline.Execution;
 using NexusPipeline.Misc;
@@ -17,39 +18,33 @@ namespace NexusLauncher.Presentation
 		[ObservableProperty] private bool _selected = true;
 	}
 
-	public partial class RepositoryModel : ObservableObject, IDisposable
+	public partial class RepositoryModel : PipelineFacade
 	{
 		public ObservableCollection<RepositoryFile> Files { get; } = new();
-
 		[ObservableProperty]
 		private string _message = string.Empty;
 		[ObservableProperty]
 		private bool _amend = false;
-
-		private readonly IConfigurations _configurations;
-		private readonly IRunner _runner;
-
 		private string Selected => string.Join(";", Files.Where(e => e.Selected).Select(e => e.Path));
 
-		public RepositoryModel(IConfigurations configurations, IRunner runner)
+		protected override IRelayCommand[] RelayCommands => new IRelayCommand[]
 		{
-			_configurations = configurations;
-			_runner = runner;
+			RefreshCommand,
+			DiffCommand,
+			ResetCommand,
+			CommitCommand,
+		};
 
-			_configurations.OnProjectChanged += OnProjectChanged;
-			OnProjectChanged(null);
+		public RepositoryModel(IRunner runner, IConfigurations configurations) : base(runner, configurations)
+		{
+			var _ = Refresh();
+			Repaint();
 		}
 
-		public void Dispose()
-		{
-			_configurations.OnProjectChanged -= OnProjectChanged;
-		}
+		partial void OnMessageChanged(string value) => Repaint();
+		protected override async void OnProjectChangedAndFinishRunning() { await Refresh(); }
 
-		partial void OnMessageChanged(string value) => RefreshCommands();
-		private void OnProjectChanged(IConfigurationProject? project) => App.Current.Dispatcher.InvokeAsync(Refresh);
-
-		private bool CanRefresh() => !_runner.IsRunning;
-		[RelayCommand(CanExecute = nameof(CanRefresh))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task Refresh()
 		{
 			Message = string.Empty;
@@ -68,22 +63,22 @@ namespace NexusLauncher.Presentation
 						State = Enum.Parse<GitFileState>(file.Value),
 					};
 
-					entry.PropertyChanged += (_, _) => RefreshCommands();
+					entry.PropertyChanged += (_, _) => Repaint();
 					Files.Add(entry);
 				}
 			}
 
-			RefreshCommands();
+			Repaint();
 		}
 
-		private bool CanDiff() => !_runner.IsRunning && !string.IsNullOrEmpty(Selected);
+		private bool CanDiff() => NotRunning && !string.IsNullOrEmpty(Selected);
 		[RelayCommand(CanExecute = nameof(CanDiff))]
 		private async Task Diff()
 		{
 			await _runner.Run($"git.diff -files {Selected}");
 		}
 
-		private bool CanReset() => !_runner.IsRunning && !string.IsNullOrEmpty(Selected);
+		private bool CanReset() => NotRunning && !string.IsNullOrEmpty(Selected);
 		[RelayCommand(CanExecute = nameof(CanReset))]
 		private async Task Reset()
 		{
@@ -94,7 +89,7 @@ namespace NexusLauncher.Presentation
 			}
 		}
 
-		private bool CanCommit() => !_runner.IsRunning && !string.IsNullOrEmpty(Selected) && !string.IsNullOrWhiteSpace(Message);
+		private bool CanCommit() => NotRunning && !string.IsNullOrEmpty(Selected) && !string.IsNullOrWhiteSpace(Message);
 		[RelayCommand(CanExecute = nameof(CanCommit))]
 		private async Task Commit()
 		{
@@ -103,14 +98,6 @@ namespace NexusLauncher.Presentation
 			{
 				await Refresh();
 			}
-		}
-
-		private void RefreshCommands()
-		{
-			RefreshCommand.NotifyCanExecuteChanged();
-			DiffCommand.NotifyCanExecuteChanged();
-			ResetCommand.NotifyCanExecuteChanged();
-			CommitCommand.NotifyCanExecuteChanged();
 		}
 	}
 }

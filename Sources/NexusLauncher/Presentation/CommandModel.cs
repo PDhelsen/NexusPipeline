@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NexusLauncher.Misc;
 using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
-using NexusPipeline.Execution;
 using NexusPipeline.Misc;
 using NexusPipeline.Services;
 using System.Collections.ObjectModel;
@@ -27,44 +27,29 @@ namespace NexusLauncher.Presentation
 		public string CommandLine { get; set; } = string.Empty;
 	}
 
-	public partial class CommandModel : ObservableObject, IDisposable
+	public partial class CommandModel : PipelineFacade
 	{
 		public ObservableCollection<CommandItem> Commands { get; } = new();
 		public ObservableCollection<CommandShortcut> Shortcuts { get; } = new();
 
 		[ObservableProperty] private CommandItem? _selected = null;
 
-		private readonly ICommands _commands;
-		private readonly IConfigurations _configurations;
-		private readonly IRunner _runner;
+		protected override IRelayCommand[] RelayCommands => new IRelayCommand[] { ExecuteCommand, ExectureShortcutCommand };
 
-		public CommandModel(ICommands commands, IConfigurations configurations, IRunner runner, ILogger logger)
+		private readonly ICommands _commands;
+
+		public CommandModel(IRunner runner, IConfigurations configurations, ICommands commands) : base(runner, configurations)
 		{
 			_commands = commands;
-			_configurations = configurations;
-			_runner = runner;
 
-			_runner.OnRun += OnRunAndExecute;
-			_runner.OnExecute += OnRunAndExecute;
-			_configurations.OnProjectChanged += OnProjectChanged;
-
-			GenerateCommandsList();
-			GenerateShortcutsList(_configurations.Project);
+			Regenerate(_configurations.Project);
+			Repaint();
 		}
 
-		public void Dispose()
-		{
-			_runner.OnRun -= OnRunAndExecute;
-			_runner.OnExecute -= OnRunAndExecute;
-			_configurations.OnProjectChanged -= OnProjectChanged;
-		}
+		partial void OnSelectedChanged(CommandItem? value) => Repaint();
+		protected override void OnProjectChanged(IConfigurationProject? project) => Regenerate(project);
 
-		partial void OnSelectedChanged(CommandItem? value) => RefreshExecuteButton();
-		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) => RefreshExecuteButton();
-		private void OnProjectChanged(IConfigurationProject? project) { GenerateCommandsList(); GenerateShortcutsList(project); }
-
-		public bool IsSelectionEnabled => !_runner.IsRunning;
-		private bool CanExecuteExecute() => Selected != null && !_runner.IsRunning;
+		private bool CanExecuteExecute() => NotRunning && Selected != null;
 
 		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
 		private async Task Execute()
@@ -78,9 +63,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run(commandline);
 		}
 
-		private bool CanExecuteShortcutExecute() => !_runner.IsRunning;
-
-		[RelayCommand(CanExecute = nameof(CanExecuteShortcutExecute))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task ExectureShortcut(CommandShortcut shortcut)
 		{
 			if (shortcut == null)
@@ -92,11 +75,12 @@ namespace NexusLauncher.Presentation
 			await _runner.Run(shortcut.CommandLine);
 		}
 
-		private void GenerateCommandsList()
+		private void Regenerate(IConfigurationProject? project)
 		{
-			var commands = _commands.GetAllDescriptors().OrderBy(d => d.Commandlet);
-
+			Selected = null;
 			Commands.Clear();
+
+			var commands = _commands.GetAllDescriptors().OrderBy(d => d.Commandlet);
 			foreach (var descriptor in commands)
 			{
 				var command = new CommandItem
@@ -118,19 +102,15 @@ namespace NexusLauncher.Presentation
 
 				Commands.Add(command);
 			}
-		}
 
-		private void GenerateShortcutsList(IConfigurationProject? project)
-		{
+			Shortcuts.Clear();
 			if (project == null)
 			{
 				return;
 			}
 
-			var commands = project.Shortcuts.OrderBy(s => s.Key);
-
-			Shortcuts.Clear();
-			foreach (var (label, commandLine) in commands)
+			var shortcuts = project.Shortcuts.OrderBy(s => s.Key);
+			foreach (var (label, commandLine) in shortcuts)
 			{
 				var shortcut = new CommandShortcut
 				{
@@ -140,13 +120,6 @@ namespace NexusLauncher.Presentation
 
 				Shortcuts.Add(shortcut);
 			}
-		}
-
-		private void RefreshExecuteButton()
-		{
-			ExecuteCommand.NotifyCanExecuteChanged();
-			ExectureShortcutCommand.NotifyCanExecuteChanged();
-			OnPropertyChanged(nameof(IsSelectionEnabled));
 		}
 	}
 }

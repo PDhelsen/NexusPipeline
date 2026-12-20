@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NexusPipeline.Commands;
-using NexusPipeline.Execution;
+using NexusLauncher.Misc;
+using NexusPipeline.Configuration;
 using NexusPipeline.Services;
 using System.Collections.ObjectModel;
 
@@ -13,37 +13,37 @@ namespace NexusLauncher.Presentation
 		public LogLevel Level { get; set; }
 	}
 
-	public partial class RunnerModel : ObservableObject, IDisposable
+	public partial class RunnerModel : PipelineFacade
 	{
 		public ObservableCollection<LogEntry> Logs { get; } = new();
 		[ObservableProperty] private string _running = string.Empty;
 
-		private readonly IRunner _runner;
+		protected override IRelayCommand[] RelayCommands => new IRelayCommand[]
+		{
+			CancelCommand
+		};
+
 		private readonly ILogger _logger;
 
-		public RunnerModel(IRunner runner, ILogger logger)
+		public RunnerModel(IRunner runner, IConfigurations configurations, ILogger logger) : base(runner, configurations)
 		{
-			_runner = runner;
 			_logger = logger;
 
-			_runner.OnRun += OnRunAndExecute;
-			_runner.OnExecute += OnRunAndExecute;
 			_logger.OnLog += OnLog;
+
+			Repaint();
 		}
 
-		public void Dispose()
+		public override void Dispose()
 		{
-			_runner.OnRun -= OnRunAndExecute;
-			_runner.OnExecute -= OnRunAndExecute;
 			_logger.OnLog -= OnLog;
+
+			base.Dispose();
 		}
 
-		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) { RefreshRunningLabel(); RefreshCancelButton(); }
 		private void OnLog(string message, LogLevel style) => Print(message, style);
 
-		private bool CanCancel() => _runner.IsRunning;
-
-		[RelayCommand(CanExecute = nameof(CanCancel))]
+		[RelayCommand(CanExecute = nameof(IsRunning))]
 		private void Cancel()
 		{
 			_runner.Cancel();
@@ -55,14 +55,10 @@ namespace NexusLauncher.Presentation
 			Logs.Clear();
 		}
 
-		private void RefreshRunningLabel()
+		protected override void Repaint()
 		{
 			Running = string.Join(" - ", _runner.Running.Select(c => c?.Commandlet ?? string.Empty));
-		}
-
-		private void RefreshCancelButton()
-		{
-			CancelCommand.NotifyCanExecuteChanged();
+			base.Repaint();
 		}
 
 		private void Print(string message, LogLevel style)

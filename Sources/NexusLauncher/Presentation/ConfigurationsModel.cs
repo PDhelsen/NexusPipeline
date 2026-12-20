@@ -16,39 +16,33 @@ namespace NexusLauncher.Presentation
 		public ObjectMemberView Members { get; init; } = null!;
 	}
 
-	public partial class ConfigurationsModel : ObservableObject
+	public partial class ConfigurationsModel : PipelineFacade
 	{
-		private static readonly HashSet<FieldInfo> Excluded = new HashSet<FieldInfo>
+		public ObservableCollection<ConfigurationItem> Configurations { get; } = new();
+
+		[ObservableProperty] private ConfigurationItem? _selected = null;
+
+		protected override IRelayCommand[] RelayCommands => new IRelayCommand[] { SaveConfigurationsCommand };
+
+		private HashSet<FieldInfo> Excluded = new HashSet<FieldInfo>
 		{
 			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.projects))!,
 			typeof(ConfigurationUser).GetField(nameof(ConfigurationUser.active))!
 		};
 
-		public ObservableCollection<ConfigurationItem> Configurations { get; } = new();
-
-		[ObservableProperty] private ConfigurationItem? _selected = null;
-
-		private readonly IConfigurations _configurations;
-		private readonly IRunner _runner;
-
-
-		public ConfigurationsModel(IConfigurations configurations, IRunner runner)
+		public ConfigurationsModel(IRunner runner, IConfigurations configurations) : base(runner, configurations)
 		{
-			_configurations = configurations;
-			_runner = runner;
-
-			GenerateConfigurationsList();
+			Regenerate();
+			Repaint();
 		}
 
-		private bool CanRun() => !_runner.IsRunning;
-
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private void SaveConfigurations()
 		{
-			ApplyConfigurationsList();
+			Apply();
 		}
 
-		private void GenerateConfigurationsList()
+		private void Regenerate()
 		{
 			Configurations.Clear();
 
@@ -75,7 +69,7 @@ namespace NexusLauncher.Presentation
 			}
 		}
 
-		private void ApplyConfigurationsList()
+		private void Apply()
 		{
 			foreach (var setting in Configurations)
 			{

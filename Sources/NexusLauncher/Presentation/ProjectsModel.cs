@@ -1,8 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NexusPipeline.Commands;
+using NexusLauncher.Misc;
 using NexusPipeline.Configuration;
-using NexusPipeline.Execution;
 using NexusPipeline.Services;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -15,62 +14,54 @@ namespace NexusLauncher.Presentation
 		public string Path { get; init; } = string.Empty;
 	}
 
-	public partial class ProjectsModel : ObservableObject, IDisposable
+	public partial class ProjectsModel : PipelineFacade
 	{
 		public ObservableCollection<ProjectItem> Projects { get; } = new();
 
 		[ObservableProperty] private ProjectItem? _selected = null;
 
-		private readonly IConfigurations _configurations;
+		protected override IRelayCommand[] RelayCommands => new IRelayCommand[]
+		{
+			AddProjectCommand,
+			CreateProjectCommand,
+			RemoveProjectCommand,
+			DeleteProjectCommand,
+			SetActiveProjectCommand,
+			ShowInExplorerCommand,
+			OpenConfigurationsCommand
+		};
+
 		private readonly IServices _services;
-		private readonly IRunner _runner;
 		private readonly IInput _input;
 
-		public ProjectsModel(IConfigurations configurations, IServices services, IRunner runner, IInput input)
+		public ProjectsModel(IRunner runner, IConfigurations configurations, IServices services, IInput input) : base(runner, configurations)
 		{
-			_configurations = configurations;
 			_services = services;
-			_runner = runner;
 			_input = input;
 
-			_configurations.OnProjectChanged += OnProjectChanged;
-			_configurations.OnProjectsChanged += OnProjectsChanged;
-			_runner.OnRun += OnRun;
-
-			GenerateProjectList();
+			Regenerate();
+			Repaint();
 		}
 
-		public void Dispose()
-		{
-			_configurations.OnProjectChanged -= OnProjectChanged;
-			_configurations.OnProjectsChanged -= OnProjectsChanged;
-			_runner.OnRun -= OnRun;
-		}
+		partial void OnSelectedChanged(ProjectItem? value) { var _ = SetActiveProject(value); }
+		protected override void OnProjectChanged(IConfigurationProject? project) => Update();
+		protected override void OnProjectsChanged(IConfigurationProject? project, bool state) => Regenerate();
 
-		partial void OnSelectedChanged(ProjectItem? value) { var _ = SetActiveProject(value!); }
-		private void OnProjectChanged(IConfigurationProject? project) => RefreshSelected();
-		private void OnProjectsChanged(IConfigurationProject? project, bool state) => GenerateProjectList();
-		private void OnRun(ExecutorState state, CommandDescriptor? descriptor) => RefreshRunningState();
-
-		public bool IsSelectionEnabled => !_runner.IsRunning;
-		private bool CanRun() => !_runner.IsRunning;
-
-
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task AddProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
 			await _runner.Run($"project.add -path {path}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task CreateProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
 			await _runner.Run($"project.create -path {path}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task RemoveProject(ProjectItem item)
 		{
 			if (item == null)
@@ -81,7 +72,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.remove -path {item.Path}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task DeleteProject(ProjectItem item)
 		{
 			if (item == null)
@@ -92,18 +83,18 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.delete -path {item.Path}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
-		private async Task SetActiveProject(ProjectItem item)
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
+		private async Task SetActiveProject(ProjectItem? item)
 		{
-			if (item == null)
+			if (ProjectAreInSync())
 			{
 				return;
 			}
 
-			await _runner.Run($"project.setactive -path {item.Path}");
+			await _runner.Run($"project.setactive -path {item?.Path ?? string.Empty}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private async Task ShowInExplorer(ProjectItem item)
 		{
 			if (item == null)
@@ -114,7 +105,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.show -path {item.Path}");
 		}
 
-		[RelayCommand(CanExecute = nameof(CanRun))]
+		[RelayCommand(CanExecute = nameof(IsNotRunning))]
 		private void OpenConfigurations()
 		{
 			var window = _services.Create<SettingWindow>();
@@ -122,7 +113,7 @@ namespace NexusLauncher.Presentation
 			window.ShowDialog();
 		}
 
-		private void GenerateProjectList()
+		private void Regenerate()
 		{
 			var projects = _configurations.Projects.OrderBy(p => p.Root);
 
@@ -138,31 +129,25 @@ namespace NexusLauncher.Presentation
 				Projects.Add(item);
 			}
 
-			RefreshSelected();
+			Update();
 		}
 
-		private void RefreshSelected()
+		private void Update()
 		{
-			string path = _configurations.Project?.Root ?? string.Empty;
-			ProjectItem? item = Projects.Where(p => p.Path == path).FirstOrDefault();
-			if (item == Selected)
+			if (ProjectAreInSync())
 			{
 				return;
 			}
 
+			ProjectItem? item = Projects.Where(p => p.Path == _configurations.User.Active).FirstOrDefault();
 			Selected = item;
 		}
 
-		private void RefreshRunningState()
+		private bool ProjectAreInSync()
 		{
-			AddProjectCommand.NotifyCanExecuteChanged();
-			CreateProjectCommand.NotifyCanExecuteChanged();
-			RemoveProjectCommand.NotifyCanExecuteChanged();
-			DeleteProjectCommand.NotifyCanExecuteChanged();
-			SetActiveProjectCommand.NotifyCanExecuteChanged();
-			ShowInExplorerCommand.NotifyCanExecuteChanged();
-			OpenConfigurationsCommand.NotifyCanExecuteChanged();
-			OnPropertyChanged(nameof(IsSelectionEnabled));
+			string activePath = _configurations.Project?.Root ?? string.Empty;
+			string selectedPath = Selected?.Path ?? string.Empty;
+			return selectedPath == activePath;
 		}
 	}
 }
