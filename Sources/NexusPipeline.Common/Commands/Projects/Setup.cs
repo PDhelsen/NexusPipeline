@@ -9,6 +9,7 @@ namespace NexusPipeline.Common.Commands.Projects
 	public class SetupArgs : CommandArgs
 	{
 		[CommandArgument] public string Projects { get; init; } = string.Empty;
+		[CommandArgument] public bool CloneNexusProject { get; init; } = false;
 		[CommandArgument] public string Git { get; init; } = string.Empty;
 		[CommandArgument] public string MSBuild { get; init; } = string.Empty;
 		[CommandArgument] public string DotNet { get; init; } = string.Empty;
@@ -17,16 +18,17 @@ namespace NexusPipeline.Common.Commands.Projects
 	}
 
 	[Command("project.setup")]
-	public class Setup : Command<DefaultResult, SetupArgs>
+	public class Setup : CommandWorkflow<DefaultResult, SetupArgs>
 	{
 		private readonly IConfigurations _configurations;
 
 		private IReadOnlyCollection<string> _paths;
 		private string _installs;
 
-		public Setup(IConfigurations configurations)
+		public Setup(IExecutor executor, IConfigurations configurations) : base(executor) 
 		{
 			_configurations = configurations;
+
 			_paths = Array.Empty<string>();
 			_installs = string.Empty;
 		}
@@ -45,6 +47,14 @@ namespace NexusPipeline.Common.Commands.Projects
 
 			if (!string.IsNullOrEmpty(args.Projects))
 			{
+				if (args.CloneNexusProject)
+				{
+					await Clone(Path.Combine(args.Projects, "NexusFramework"), "https://github.com/PDhelsen/NexusFramework.git", context.GetCancellable(), context.GetToken());
+					await Clone(Path.Combine(args.Projects, "NexusEngine"), "https://github.com/PDhelsen/NexusEngine.git", context.GetCancellable(), context.GetToken());
+					await Clone(Path.Combine(args.Projects, "NexusSandbox"), "https://github.com/PDhelsen/NexusSandbox.git", context.GetCancellable(), context.GetToken());
+					await Clone(Path.Combine(args.Projects, "NexusPipeline"), "https://github.com/PDhelsen/NexusPipeline.git", context.GetCancellable(), context.GetToken());
+				}
+
 				foreach (var project in Directory.EnumerateDirectories(args.Projects))
 				{
 					_configurations.AddProject(project);
@@ -166,7 +176,12 @@ namespace NexusPipeline.Common.Commands.Projects
 
 		#region Utils
 
-		private static IReadOnlyCollection<string> GatherSearchPaths(params string[] additionalPaths)
+		public Task<ExecutorResult> Clone(string path, string repository, CancellationToken cancel, ExecutorToken token)
+		{
+			return _executor.Execute($"git.clone -path {path} -repository {repository}", cancel, token);
+		}
+
+		private IReadOnlyCollection<string> GatherSearchPaths(params string[] additionalPaths)
 		{
 			List<string> paths = new List<string>();
 
@@ -209,7 +224,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			return paths;
 		}
 
-		private static async Task Find(ConfigurationUser config, string key, string path, Func<CancellationToken, Task<string>> fallback, CancellationToken cancel)
+		private async Task Find(ConfigurationUser config, string key, string path, Func<CancellationToken, Task<string>> fallback, CancellationToken cancel)
 		{
 			if (config.programs.TryGetValue(key, out var stored) && File.Exists(stored))
 			{
@@ -230,7 +245,7 @@ namespace NexusPipeline.Common.Commands.Projects
 			}
 		}
 
-		private static async Task<string> Download(string url, string folderPath, string archiveName, string executableName, CancellationToken cancellationToken)
+		private async Task<string> Download(string url, string folderPath, string archiveName, string executableName, CancellationToken cancellationToken)
 		{
 			Directory.CreateDirectory(folderPath);
 			string archivePath = Path.Combine(folderPath, archiveName);

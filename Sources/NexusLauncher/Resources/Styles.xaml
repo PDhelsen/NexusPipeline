@@ -136,6 +136,79 @@
 		</Setter>
 	</Style>
 
+	<Style TargetType="{x:Type CheckBox}">
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+		<Setter Property="Cursor" Value="Hand"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type CheckBox}">
+					<Grid Background="Transparent">
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="20"/>
+							<ColumnDefinition Width="*"/>
+						</Grid.ColumnDefinitions>
+
+						<Border x:Name="CheckBorder"
+                            Grid.Column="0"
+                            Width="18"
+                            Height="18"
+                            CornerRadius="4"
+                            Background="{StaticResource TertiaryBrush}"
+                            BorderBrush="{StaticResource SecondaryBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+
+							<Path x:Name="CheckMark"
+                              Data="M 3,9 L 7,13 L 15,4"
+                              Stroke="{StaticResource TextBrush}"
+                              StrokeThickness="2"
+                              StrokeLineJoin="Round"
+                              Visibility="Collapsed"/>
+						</Border>
+
+						<ContentPresenter Grid.Column="1"
+                                      Margin="8,0,0,0"
+                                      VerticalAlignment="Center"
+                                      RecognizesAccessKey="True"/>
+					</Grid>
+
+					<ControlTemplate.Triggers>
+
+						<Trigger Property="IsChecked" Value="True">
+							<Setter TargetName="CheckBorder"
+                                Property="Background"
+                                Value="{StaticResource PrimaryBrush}"/>
+							<Setter TargetName="CheckMark"
+                                Property="Visibility"
+                                Value="Visible"/>
+						</Trigger>
+
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="CheckBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource PrimaryBrush}"/>
+						</Trigger>
+
+						<Trigger Property="IsEnabled" Value="False">
+							<Setter TargetName="CheckBorder"
+                                Property="Opacity"
+                                Value="0.5"/>
+							<Setter Property="Opacity" Value="0.5"/>
+						</Trigger>
+
+						<Trigger Property="IsPressed" Value="True">
+							<Setter TargetName="CheckBorder"
+                                Property="Opacity"
+                                Value="0.7"/>
+						</Trigger>
+
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
 	<Style TargetType="{x:Type ListBox}">
 		<Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
 		<Setter Property="BorderThickness" Value="0"/>

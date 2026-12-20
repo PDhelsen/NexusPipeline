@@ -21,10 +21,12 @@
 			<Grid.RowDefinitions>
 				<RowDefinition Height="*" />
 				<RowDefinition Height="300" />
+				<RowDefinition Height="300" />
 			</Grid.RowDefinitions>
 
 			<ContentControl Grid.Row="0" Content="{Binding Commands}" />
-			<ContentControl Grid.Row="1" Content="{Binding Runner}" />
+			<ContentControl Grid.Row="1" Content="{Binding Repository}" />
+			<ContentControl Grid.Row="2" Content="{Binding Runner}" />
 		</Grid>
 	</Grid>
 </Window>

@@ -51,6 +51,7 @@ namespace NexusLauncher
 
 			_pipeline.Services.AddService(typeof(MainModel), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(RunnerModel), lifetime: ServiceLifetime.Singleton);
+			_pipeline.Services.AddService(typeof(RepositoryModel), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(CommandModel), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(ProjectsModel), lifetime: ServiceLifetime.Singleton);
 			_pipeline.Services.AddService(typeof(ConfigurationsModel), lifetime: ServiceLifetime.Transient);

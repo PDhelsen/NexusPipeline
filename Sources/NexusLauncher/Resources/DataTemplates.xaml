@@ -6,7 +6,10 @@
 	<DataTemplate DataType="{x:Type presentation:RunnerModel}">
 		<presentation:RunnerPanel />
 	</DataTemplate>
-    <DataTemplate DataType="{x:Type presentation:CommandModel}">
+	<DataTemplate DataType="{x:Type presentation:RepositoryModel}">
+		<presentation:RepositoryPanel />
+	</DataTemplate>
+	<DataTemplate DataType="{x:Type presentation:CommandModel}">
         <presentation:CommandPanel />
     </DataTemplate>
 	<DataTemplate DataType="{x:Type presentation:ProjectsModel}">
