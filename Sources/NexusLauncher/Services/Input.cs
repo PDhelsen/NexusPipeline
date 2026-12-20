@@ -6,14 +6,14 @@ using System.Windows;
 namespace NexusLauncher.Services
 {
 	[Service(ServiceLifetime.Singleton, typeof(IInput))]
-	internal class InputLauncher : Input
+	internal class InputLauncher : IInput
 	{
-		public override Task<string> GetInput()
+		public Task<string> GetInput()
 		{
 			throw new NotImplementedException();
 		}
 
-		public override Task<bool> GetConfirmation(string message = "")
+		public Task<bool> GetConfirmation(string message = "")
 		{
 			MessageBoxResult result = MessageBox.Show(
 				message,
@@ -25,7 +25,7 @@ namespace NexusLauncher.Services
 			return Task.FromResult(result == MessageBoxResult.Yes);
 		}
 
-		public override Task<string> OpenFileDialogue(string title, string path, bool directory = false)
+		public Task<string> OpenFileDialogue(string title, string path, bool directory = false)
 		{
 			if (directory)
 			{

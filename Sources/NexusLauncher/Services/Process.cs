@@ -7,7 +7,7 @@ namespace NexusLauncher.Services
 	[Service(ServiceLifetime.Singleton, typeof(IProcess))]
 	internal class ProcessLauncher : Process
 	{
-		public ProcessLauncher(ILogger logger, IConfigurations configurations, IInput input) : base(logger, configurations, input)
+		public ProcessLauncher(ILogger logger, IConfigurations configurations) : base(logger, configurations)
 		{
 		}
 	}

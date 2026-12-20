@@ -40,13 +40,11 @@ namespace NexusPipeline.Services
 
 		protected readonly ILogger _logger;
 		protected readonly IConfigurations _configurations;
-		protected readonly IInput _input;
 
-		public Process(ILogger logger, IConfigurations configurations, IInput input)
+		public Process(ILogger logger, IConfigurations configurations)
 		{
 			_logger = logger;
 			_configurations = configurations;
-			_input = input;
 		}
 
 		public async Task<ProcessResult> Execute(ProcessInfo info, IConfigurationProject? project, CancellationToken cancellable = default)
@@ -95,19 +93,8 @@ namespace NexusPipeline.Services
 				handle.BeginErrorReadLine();
 			}
 
-			bool createCancellable = cancellable == default;
-			if (createCancellable)
-			{
-				cancellable = _input.CreateCancellable();
-			}
-
 			await handle.WaitForExitAsync(cancellable);
 			handle.WaitForExit(); // Make sure all output has been consumed
-
-			if (createCancellable)
-			{
-				_input.ReleaseCancellable();
-			}
 
 			return new ProcessResult
 			{

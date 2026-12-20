@@ -63,7 +63,7 @@ namespace NexusLauncher.Presentation
 		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) => RefreshExecuteButton();
 		private void OnProjectChanged(IConfigurationProject? project) { GenerateCommandsList(); GenerateShortcutsList(project); }
 
-		public bool IsCommandSelectionEnabled => !_runner.IsRunning;
+		public bool IsSelectionEnabled => !_runner.IsRunning;
 		private bool CanExecuteExecute() => Selected != null && !_runner.IsRunning;
 
 		[RelayCommand(CanExecute = nameof(CanExecuteExecute))]
@@ -146,8 +146,7 @@ namespace NexusLauncher.Presentation
 		{
 			ExecuteCommand.NotifyCanExecuteChanged();
 			ExectureShortcutCommand.NotifyCanExecuteChanged();
-
-			OnPropertyChanged(nameof(IsCommandSelectionEnabled));
+			OnPropertyChanged(nameof(IsSelectionEnabled));
 		}
 	}
 }

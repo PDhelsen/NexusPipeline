@@ -31,15 +31,10 @@ namespace NexusCLI.Presentation
 			while (true)
 			{
 				_logger.Info("Enter a command:");
-
-				var cancellable = _input.CreateCancellable();
 				var line = await _input.GetInput();
-
 				_logger.Log(string.Empty, LogLevel.Info, false);
 
-				ExecutorResult result = await _runner.Run(line, cancellable);
-
-				_input.ReleaseCancellable();
+				ExecutorResult result = await _runner.Run(line);
 				if (result.Status.ShouldTerminate())
 				{
 					return result.ExitCode;

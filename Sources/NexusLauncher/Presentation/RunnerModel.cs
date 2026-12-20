@@ -20,13 +20,11 @@ namespace NexusLauncher.Presentation
 
 		private readonly IRunner _runner;
 		private readonly ILogger _logger;
-		private readonly IInput _input;
 
-		public RunnerModel(IRunner runner, ILogger logger, IInput input)
+		public RunnerModel(IRunner runner, ILogger logger)
 		{
 			_runner = runner;
 			_logger = logger;
-			_input = input;
 
 			_runner.OnRun += OnRunAndExecute;
 			_runner.OnExecute += OnRunAndExecute;
@@ -43,12 +41,12 @@ namespace NexusLauncher.Presentation
 		private void OnRunAndExecute(ExecutorState state, CommandDescriptor? descriptor) { RefreshRunningLabel(); RefreshCancelButton(); }
 		private void OnLog(string message, LogLevel style) => Print(message, style);
 
-		private bool CanCancel() => _input.TryGetCancellable() != CancellationToken.None;
+		private bool CanCancel() => _runner.IsRunning;
 
 		[RelayCommand(CanExecute = nameof(CanCancel))]
 		private void Cancel()
 		{
-			_input.Cancel();
+			_runner.Cancel();
 		}
 
 		[RelayCommand]

@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NexusPipeline.Commands;
 using NexusPipeline.Configuration;
+using NexusPipeline.Execution;
 using NexusPipeline.Services;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -33,6 +35,7 @@ namespace NexusLauncher.Presentation
 
 			_configurations.OnProjectChanged += OnProjectChanged;
 			_configurations.OnProjectsChanged += OnProjectsChanged;
+			_runner.OnRun += OnRun;
 
 			GenerateProjectList();
 		}
@@ -41,27 +44,33 @@ namespace NexusLauncher.Presentation
 		{
 			_configurations.OnProjectChanged -= OnProjectChanged;
 			_configurations.OnProjectsChanged -= OnProjectsChanged;
+			_runner.OnRun -= OnRun;
 		}
 
 		partial void OnSelectedChanged(ProjectItem? value) { var _ = SetActiveProject(value!); }
 		private void OnProjectChanged(IConfigurationProject? project) => RefreshSelected();
 		private void OnProjectsChanged(IConfigurationProject? project, bool state) => GenerateProjectList();
+		private void OnRun(ExecutorState state, CommandDescriptor? descriptor) => RefreshRunningState();
 
-		[RelayCommand]
+		public bool IsSelectionEnabled => !_runner.IsRunning;
+		private bool CanRun() => !_runner.IsRunning;
+
+
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task AddProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
 			await _runner.Run($"project.add -path {path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task CreateProject()
 		{
 			string path = await _input.OpenFileDialogue("Select Project", string.Empty, true);
 			await _runner.Run($"project.create -path {path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task RemoveProject(ProjectItem item)
 		{
 			if (item == null)
@@ -72,7 +81,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.remove -path {item.Path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task DeleteProject(ProjectItem item)
 		{
 			if (item == null)
@@ -83,7 +92,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.delete -path {item.Path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task SetActiveProject(ProjectItem item)
 		{
 			if (item == null)
@@ -94,7 +103,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.setactive -path {item.Path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private async Task ShowInExplorer(ProjectItem item)
 		{
 			if (item == null)
@@ -105,7 +114,7 @@ namespace NexusLauncher.Presentation
 			await _runner.Run($"project.show -path {item.Path}");
 		}
 
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private void OpenConfigurations()
 		{
 			var window = _services.Create<SettingWindow>();
@@ -142,6 +151,18 @@ namespace NexusLauncher.Presentation
 			}
 
 			Selected = item;
+		}
+
+		private void RefreshRunningState()
+		{
+			AddProjectCommand.NotifyCanExecuteChanged();
+			CreateProjectCommand.NotifyCanExecuteChanged();
+			RemoveProjectCommand.NotifyCanExecuteChanged();
+			DeleteProjectCommand.NotifyCanExecuteChanged();
+			SetActiveProjectCommand.NotifyCanExecuteChanged();
+			ShowInExplorerCommand.NotifyCanExecuteChanged();
+			OpenConfigurationsCommand.NotifyCanExecuteChanged();
+			OnPropertyChanged(nameof(IsSelectionEnabled));
 		}
 	}
 }

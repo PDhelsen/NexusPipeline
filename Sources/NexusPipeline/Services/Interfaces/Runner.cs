@@ -15,7 +15,8 @@ namespace NexusPipeline.Services
 		public string RunningBottomLevel { get; }
 		public IReadOnlyList<CommandDescriptor?> Running { get; }
 
-		public Task<ExecutorResult> Run(string cmdline, CancellationToken cancellable = default);
+		public Task<ExecutorResult> Run(string cmdline);
+		public void Cancel();
 	}
 
 	[Service(ServiceLifetime.Singleton, typeof(IRunner))]
@@ -30,18 +31,17 @@ namespace NexusPipeline.Services
 		public IReadOnlyList<CommandDescriptor?> Running => _running;
 
 		private List<CommandDescriptor?> _running = new List<CommandDescriptor?>();
+		private CancellationTokenSource? _cancel = null;
 
 		protected readonly IExecutor _executor;
 		protected readonly ICommands _commands;
 		protected readonly ILogger _logger;
-		protected readonly IInput _input;
 
-		public Runner(IExecutor executor, ICommands commands, ILogger logger, IInput input)
+		public Runner(IExecutor executor, ICommands commands, ILogger logger)
 		{	
 			_executor = executor;
 			_commands = commands;
 			_logger = logger;
-			_input = input;
 
 			_executor.OnExecute += OnExecuted;
 		}
@@ -57,7 +57,7 @@ namespace NexusPipeline.Services
 			OnExecute?.Invoke(state, descriptor);
 		}
 
-		public virtual async Task<ExecutorResult> Run(string cmdline, CancellationToken cancellable = default)
+		public virtual async Task<ExecutorResult> Run(string cmdline)
 		{
 			if (IsRunning)
 			{
@@ -68,26 +68,27 @@ namespace NexusPipeline.Services
 			string commandlet = Parser.ExtractCommandlet(tokens);
 			CommandDescriptor? descriptor = _commands.GetDescriptor(commandlet);
 
+			_cancel = new CancellationTokenSource();
 			OnRun?.Invoke(ExecutorState.BeforeExecuting, descriptor);
 
-			bool createCancellable = cancellable == default;
-			if (createCancellable)
-			{
-				cancellable = _input.CreateCancellable();
-			}
-
-			var result = await _executor.Execute(cmdline, cancellable, CreateToken());
-
+			var result = await _executor.Execute(cmdline, _cancel.Token, CreateToken());
 			LogResult(Parser.ExtractCommandlet(tokens), Parser.ExtractArgs(tokens), result, result.Parsed);
 
-			if (createCancellable)
-			{
-				_input.ReleaseCancellable();
-			}
-
 			OnRun?.Invoke(ExecutorState.AfterExecuting, descriptor);
+			_cancel.Dispose();
+			_cancel = null;
 
 			return result;
+		}
+
+		public void Cancel()
+		{
+			if (_cancel == null)
+			{
+				throw new FlowException("Runner is not running");
+			}
+
+			_cancel?.Cancel();
 		}
 
 		protected virtual void LogResult(string commandlet, Dictionary<string, string> inputs, ExecutorResult result, IReadOnlyDictionary<string, string> outputs)

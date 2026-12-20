@@ -8,7 +8,7 @@ namespace NexusCLI.Services
 	[Service(ServiceLifetime.Singleton, typeof(IProcess))]
 	internal class ProcessCLI : NexusPipeline.Services.Process
 	{
-		public ProcessCLI(ILogger logger, IConfigurations configurations, IInput input) : base(logger, configurations, input)
+		public ProcessCLI(ILogger logger, IConfigurations configurations) : base(logger, configurations)
 		{
 		}
 

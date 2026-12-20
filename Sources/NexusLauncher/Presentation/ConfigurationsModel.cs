@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NexusLauncher.Misc;
 using NexusPipeline.Configuration;
+using NexusPipeline.Services;
 using SharpYaml.Serialization;
 using System.Collections.ObjectModel;
 using System.Reflection;
@@ -28,15 +29,20 @@ namespace NexusLauncher.Presentation
 		[ObservableProperty] private ConfigurationItem? _selected = null;
 
 		private readonly IConfigurations _configurations;
+		private readonly IRunner _runner;
 
-		public ConfigurationsModel(IConfigurations configurations)
+
+		public ConfigurationsModel(IConfigurations configurations, IRunner runner)
 		{
 			_configurations = configurations;
+			_runner = runner;
 
 			GenerateConfigurationsList();
 		}
 
-		[RelayCommand]
+		private bool CanRun() => !_runner.IsRunning;
+
+		[RelayCommand(CanExecute = nameof(CanRun))]
 		private void SaveConfigurations()
 		{
 			ApplyConfigurationsList();
