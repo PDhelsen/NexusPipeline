@@ -7,6 +7,7 @@ using NexusPipeline.Misc;
 using NexusPipeline.Services;
 using NexusPipeline.Services.Interfaces;
 using System.Collections.ObjectModel;
+using Utils = NexusPipeline.Misc.Utils;
 
 namespace NexusLauncher.Presentation
 {
@@ -93,7 +94,7 @@ namespace NexusLauncher.Presentation
 		[RelayCommand(CanExecute = nameof(CanCommit))]
 		private async Task Commit()
 		{
-			ExecutorResult result = await _runner.Run($"git.commit -files {Selected} -message {Message} -amend {Amend}");
+			ExecutorResult result = await _runner.Run($"git.commit -files {Selected} -message {Utils.Quote(Message)} -amend {Amend}");
 			if (result.Status == Status.Succeeded)
 			{
 				await Refresh();

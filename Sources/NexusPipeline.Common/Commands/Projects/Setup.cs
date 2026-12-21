@@ -9,12 +9,13 @@ namespace NexusPipeline.Common.Commands.Projects
 	public class SetupArgs : CommandArgs
 	{
 		[CommandArgument] public string Projects { get; init; } = string.Empty;
-		[CommandArgument] public bool CloneNexusProject { get; init; } = false;
+		[CommandArgument] public bool CloneNexusProject { get; init; } = true;
 		[CommandArgument] public string Git { get; init; } = string.Empty;
 		[CommandArgument] public string MSBuild { get; init; } = string.Empty;
 		[CommandArgument] public string DotNet { get; init; } = string.Empty;
 		[CommandArgument] public string Premake { get; init; } = string.Empty;
 		[CommandArgument] public string Python { get; init; } = string.Empty;
+		[CommandArgument] public bool AddToPath { get; init; } = true;
 	}
 
 	[Command("project.setup")]
@@ -72,6 +73,11 @@ namespace NexusPipeline.Common.Commands.Projects
 				await Find(context, nameof(SetupArgs.MSBuild), args.MSBuild, FindMSBuild);
 				await Find(context, nameof(SetupArgs.Premake), args.Premake,FindPremake);
 				await Find(context, nameof(SetupArgs.Python), args.Python, FindPython);
+			}
+
+			if (args.AddToPath)
+			{
+				Misc.Utils.AddToPath(context.Pipeline.Root);
 			}
 
 			_configurations.Save();
