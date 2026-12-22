@@ -13,7 +13,95 @@ Nexus Launcher is currently supported on **Windows only**, as it relies on WPF.
 # How To install ?
 
 All Nexus projects rely on NexusPipeline for their development workflows, including NexusPipeline itself.
-For this reason, you must first download the prebuilt version available on the [GitHub Releases](https://github.com/PDhelsen/NexusPipeline/releases) page.
+
+Because of this dependency, the initial installation is a bit hacky and requires a few manual steps to bootstrap the pipeline. 
+Once the initial build is complete, all subsequent builds and deployments can be handled directly through NexusPipeline.
+
+## Initial Installation (Bootstrap)
+
+After cloning the NexusPipeline repository, the following temporary modifications are required to perform the initial build.
+
+1. Temporarily modify Configs/Solution/Solution.py.
+
+Add the following lines at the beginning of the file.
+
+"""
+
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[2] / "Scripts"))
+
+"""
+
+This allows the solution generator to locate the pipeline's Python scripts during the initial setup.
+
+2. Temporarily modify Scripts/CSharpGenerator/default.py.
+
+Remove the following MSBuild target from the bottom of the file.
+
+"""
+
+Exec Command="nexuscli.exe $(NexusRoot) generate.postbuild -name $(MSBuildProjectName) -platform $(Platform) -configuration $(Configuration)" 
+
+"""
+
+This prevents the initial build from attempting to execute the Nexus CLI before it has been built and deployed.
+
+
+3. Generate the Visual Studio solution.
+
+From the repository root, execute:
+
+"""
+
+python Configs/Solution/Solution.py
+
+"""
+
+4. Build the solution.
+
+Open the generated solution in Visual Studio and build it using your desired configuration.
+
+5. Manually deploy the NexusPipeline extension.
+
+
+Copy the contents of:
+
+build/binaries/NexusPipeline.Extension_AnyCPU_#Config#
+
+into:
+
+build/artifacts
+
+Replace #Config# with the selected build configuration (Debug or Release).
+
+This step makes the extension available to the Launcher during the initial bootstrap.
+
+6. Launch Nexus Launcher.
+
+Start Nexus Launcher using Visual Studio (F5) or by executing its built executable.
+
+7. Package and deploy NexusPipeline.
+
+From the Launcher, execute the following commands:
+
+generate.package
+
+Packages NexusPipeline into a standalone distribution.
+
+project.deploy
+
+Deploys the generated package to the specified destination directory. Set AddToPath to true to automatically add the deployment directory to your system's PATH environment variable.
+
+Once these steps are complete, NexusPipeline and its CLI should be available from the deployment directory.
+
+8. Revert the temporary modifications.
+
+Restore the original contents of the two files modified during the bootstrap process.
+
+
+The initial installation is now complete. All subsequent builds, packaging, and deployments can be performed using the deployed version of NexusPipeline.
+
 
 # How To setup ?
 
